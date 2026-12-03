@@ -10,6 +10,8 @@ import { describe, expect, it } from 'vitest';
 
 import { ProtocolVersion } from '../../../../../../../src/Valkyrja/Http/Message/Enum/ProtocolVersion.ts';
 import { RequestMethod } from '../../../../../../../src/Valkyrja/Http/Message/Enum/RequestMethod.ts';
+import { UploadedFileCollection } from '../../../../../../../src/Valkyrja/Http/Message/File/Collection/UploadedFileCollection.ts';
+import { ParsedJsonParamCollection } from '../../../../../../../src/Valkyrja/Http/Message/Param/ParsedJsonParamCollection.ts';
 import { JsonServerRequest } from '../../../../../../../src/Valkyrja/Http/Message/Request/JsonServerRequest.ts';
 import { ServerRequest } from '../../../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
 import { RequestFactory } from '../../../../../../../src/Valkyrja/Http/Message/Request/Factory/RequestFactory.ts';
@@ -56,7 +58,14 @@ describe('RequestFactory', () => {
     });
 
     it('builds a json server request', () => {
-        expect(RequestFactory.jsonFromNodeRequest(nodeRequest())).toBeInstanceOf(JsonServerRequest);
+        const request = RequestFactory.jsonFromNodeRequest(nodeRequest());
+
+        expect(request).toBeInstanceOf(JsonServerRequest);
+        expect(request.getUri().getHost()).toBe('example.com');
+        expect(request.getCookieParams().get('session')).toBe('abc');
+        expect(request.getQueryParams().get('single')).toBe('x');
+        expect(request.getParsedJson()).toBeInstanceOf(ParsedJsonParamCollection);
+        expect(request.getUploadedFiles()).toBeInstanceOf(UploadedFileCollection);
     });
 
     it('uses https when the socket is encrypted', () => {

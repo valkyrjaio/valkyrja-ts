@@ -15,6 +15,7 @@ import { CookieParamCollection } from '../../Param/CookieParamCollection.ts';
 import { QueryParamCollection } from '../../Param/QueryParamCollection.ts';
 import { ServerParamCollection } from '../../Param/ServerParamCollection.ts';
 import { ParsedBodyParamCollection } from '../../Param/ParsedBodyParamCollection.ts';
+import { ParsedJsonParamCollection } from '../../Param/ParsedJsonParamCollection.ts';
 import { UploadedFileCollection } from '../../File/Collection/UploadedFileCollection.ts';
 import { CookieFactory } from '../../Header/Factory/CookieFactory.ts';
 import { ProtocolVersion } from '../../Enum/ProtocolVersion.ts';
@@ -24,14 +25,28 @@ import { UriFactory } from '../../Uri/Factory/UriFactory.ts';
 
 export abstract class RequestFactory {
     static fromNodeRequest(req: IncomingMessage): ServerRequest {
-        return RequestFactory.buildFromNodeRequest(req, ServerRequest);
+        return RequestFactory.buildFromNodeRequest(req);
     }
 
     static jsonFromNodeRequest(req: IncomingMessage): JsonServerRequest {
-        return RequestFactory.buildFromNodeRequest(req, JsonServerRequest) as JsonServerRequest;
+        const request = RequestFactory.fromNodeRequest(req);
+
+        return new JsonServerRequest(
+            request.getUri(),
+            request.getMethod(),
+            request.getBody(),
+            request.getHeaders(),
+            request.getProtocolVersion(),
+            request.getServerParams(),
+            request.getCookieParams(),
+            request.getQueryParams(),
+            request.getParsedBody(),
+            new ParsedJsonParamCollection(),
+            request.getUploadedFiles(),
+        );
     }
 
-    protected static buildFromNodeRequest(req: IncomingMessage, RequestClass: typeof ServerRequest): ServerRequest {
+    protected static buildFromNodeRequest(req: IncomingMessage): ServerRequest {
         const rawHeaders = req.headers;
         const headers: Header[] = [];
 
@@ -74,7 +89,7 @@ export abstract class RequestFactory {
         const protocol = RequestFactory.getProtocolVersion(req.httpVersion);
         const method = RequestMethod[(req.method ?? 'GET').toUpperCase() as keyof typeof RequestMethod];
 
-        return new RequestClass(
+        return new ServerRequest(
             uri,
             method,
             new Stream(),
