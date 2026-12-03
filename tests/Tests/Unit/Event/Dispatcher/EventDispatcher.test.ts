@@ -6,7 +6,7 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import { describe, expect, it } from 'vitest';
+import { assert, describe, expect, it } from 'vitest';
 
 import { Container } from '../../../../../src/Valkyrja/Container/Manager/Container.ts';
 import { ListenerCollection } from '../../../../../src/Valkyrja/Event/Collection/ListenerCollection.ts';
@@ -131,8 +131,8 @@ describe('EventDispatcher', () => {
 
         const event = dispatcher.dispatchById(collectableEventId);
 
-        expect(event).toBeInstanceOf(DispatchCollectableEventFixture);
-        expect((event as DispatchCollectableEventFixture).getDispatches()).toStrictEqual(['test']);
+        assert.instanceOf(event, DispatchCollectableEventFixture);
+        expect(event.getDispatches()).toStrictEqual(['test']);
     });
 
     it('dispatchById fills an arguments capable event with the arguments', () => {
@@ -140,8 +140,8 @@ describe('EventDispatcher', () => {
 
         const event = dispatcher.dispatchById(ArgumentsCapableEventFixture.EVENT_ID, ['first', 'second']);
 
-        expect(event).toBeInstanceOf(ArgumentsCapableEventFixture);
-        expect((event as ArgumentsCapableEventFixture).getArguments()).toStrictEqual(['first', 'second']);
+        assert.instanceOf(event, ArgumentsCapableEventFixture);
+        expect(event.getArguments()).toStrictEqual(['first', 'second']);
     });
 
     it('dispatchById leaves an event that takes no arguments alone', () => {
@@ -166,14 +166,15 @@ describe('EventDispatcher', () => {
 
         const withoutListeners = dispatcher.dispatchByIdIfHasListeners(collectableEventId);
 
-        expect(withoutListeners).toBeInstanceOf(DispatchCollectableEventFixture);
-        expect((withoutListeners as DispatchCollectableEventFixture).getDispatches()).toStrictEqual([]);
+        assert.instanceOf(withoutListeners, DispatchCollectableEventFixture);
+        expect(withoutListeners.getDispatches()).toStrictEqual([]);
 
         collection.addListener(makeListener('listener', collectableEventId));
 
         const withListeners = dispatcher.dispatchByIdIfHasListeners(collectableEventId);
 
-        expect((withListeners as DispatchCollectableEventFixture).getDispatches()).toStrictEqual(['test']);
+        assert.instanceOf(withListeners, DispatchCollectableEventFixture);
+        expect(withListeners.getDispatches()).toStrictEqual(['test']);
     });
 
     it('dispatchByIdIfHasListeners fills an arguments capable event when it has no listeners', () => {
@@ -181,7 +182,8 @@ describe('EventDispatcher', () => {
 
         const event = dispatcher.dispatchByIdIfHasListeners(ArgumentsCapableEventFixture.EVENT_ID, ['first']);
 
-        expect((event as ArgumentsCapableEventFixture).getArguments()).toStrictEqual(['first']);
+        assert.instanceOf(event, ArgumentsCapableEventFixture);
+        expect(event.getArguments()).toStrictEqual(['first']);
     });
 
     it('a stoppable event stops the dispatcher before the next listener', () => {

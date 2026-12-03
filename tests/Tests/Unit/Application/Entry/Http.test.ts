@@ -6,7 +6,7 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import type { IncomingMessage, Server, ServerResponse } from 'node:http';
+import { type IncomingMessage, Server, type ServerResponse } from 'node:http';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -16,6 +16,7 @@ import { ServerRequest } from '../../../../../src/Valkyrja/Http/Message/Request/
 import { HttpServerServiceId } from '../../../../../src/Valkyrja/Http/Server/Constant/HttpServerServiceId.ts';
 import { Container } from '../../../../../src/Valkyrja/Container/Manager/Container.ts';
 import { NodeServerRequestFixture } from '../../../Fixtures/Application/Entry/NodeServerRequestFixture.ts';
+import { NodeServerResponseFixture } from '../../../Fixtures/Application/Entry/NodeServerResponseFixture.ts';
 
 import type { ApplicationContract } from '../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
 import type { HttpConfigContract } from '../../../../../src/Valkyrja/Application/Data/Contract/HttpConfigContract.ts';
@@ -40,7 +41,7 @@ describe('Http', () => {
 
         // Double the runtime seams so no real socket is created or bound.
         let capturedHandler: ((request: IncomingMessage, response: ServerResponse) => void) | undefined;
-        const server = {} as Server;
+        const server = new Server();
         const createServer = vi.spyOn(Http, 'createServer').mockImplementation((handler) => {
             capturedHandler = handler;
 
@@ -54,7 +55,7 @@ describe('Http', () => {
         expect(listen).toHaveBeenCalledWith(server, 8080);
 
         // Drive the captured connection handler to cover the request callback.
-        capturedHandler?.(nodeRequest, {} as ServerResponse);
+        capturedHandler?.(nodeRequest, new NodeServerResponseFixture().asServerResponse());
         expect(requestHandler.run).toHaveBeenCalledTimes(1);
     });
 
@@ -63,7 +64,7 @@ describe('Http', () => {
         container.setSingleton(HttpServerServiceId.RequestHandlerContract, { run: vi.fn() });
         const app = { getContainer: () => container, getDebugMode: () => false } as unknown as ApplicationContract;
         vi.spyOn(Http, 'start').mockReturnValue(app);
-        vi.spyOn(Http, 'createServer').mockReturnValue({} as Server);
+        vi.spyOn(Http, 'createServer').mockReturnValue(new Server());
         const listen = vi.spyOn(Http, 'listen').mockImplementation(() => {});
 
         Http.run(new Config() as unknown as HttpConfigContract);
@@ -78,7 +79,11 @@ describe('Http', () => {
         const app = { getContainer: () => container, getDebugMode: () => false } as unknown as ApplicationContract;
         vi.spyOn(Http, 'start').mockReturnValue(app);
 
-        Http.handle(new Config() as unknown as HttpConfigContract, nodeRequest, {} as ServerResponse);
+        Http.handle(
+            new Config() as unknown as HttpConfigContract,
+            nodeRequest,
+            new NodeServerResponseFixture().asServerResponse(),
+        );
 
         expect(requestHandler.run).toHaveBeenCalledTimes(1);
     });
