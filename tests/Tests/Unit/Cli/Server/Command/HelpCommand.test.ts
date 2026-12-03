@@ -12,6 +12,7 @@ import { CliConfig } from '../../../../../../src/Valkyrja/Application/Data/CliCo
 import { CliInteractionConfig } from '../../../../../../src/Valkyrja/Cli/Interaction/Data/CliInteractionConfig.ts';
 import { ExitCode } from '../../../../../../src/Valkyrja/Cli/Interaction/Enum/ExitCode.ts';
 import { Message } from '../../../../../../src/Valkyrja/Cli/Interaction/Message/Message.ts';
+import type { MessageContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Message/Contract/MessageContract.ts';
 import { Option } from '../../../../../../src/Valkyrja/Cli/Interaction/Option/Option.ts';
 import { OutputFactory } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Factory/OutputFactory.ts';
 import { RouteCollection } from '../../../../../../src/Valkyrja/Cli/Routing/Collection/RouteCollection.ts';
@@ -42,8 +43,8 @@ function textOf(output: OutputContract): string {
 }
 
 class TestableHelpCommand extends HelpCommand {
-    public indent(message: Message): Message {
-        return this.getIndentedText(message) as Message;
+    public indent(message: Message): MessageContract {
+        return this.getIndentedText(message);
     }
 }
 

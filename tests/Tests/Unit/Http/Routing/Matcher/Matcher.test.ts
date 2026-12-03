@@ -23,6 +23,7 @@ import { Cast } from '../../../../../../src/Valkyrja/Type/Data/Cast.ts';
 import { TypeFixture } from '../../../../Fixtures/Type/TypeFixture.ts';
 
 import type { DynamicRouteContract } from '../../../../../../src/Valkyrja/Http/Routing/Data/Contract/DynamicRouteContract.ts';
+import type { RouteContract } from '../../../../../../src/Valkyrja/Http/Routing/Data/Contract/RouteContract.ts';
 import type { ResponseContract } from '../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
 
 const handler = (): ResponseContract => ({}) as unknown as ResponseContract;
@@ -175,8 +176,8 @@ describe('Matcher', () => {
         name: string,
         parameters: Parameter[],
         methods: RequestMethod[] = [RequestMethod.GET],
-    ): DynamicRoute {
-        return processor.route(new DynamicRoute(path, name, '', parameters, handler, methods)) as DynamicRoute;
+    ): RouteContract {
+        return processor.route(new DynamicRoute(path, name, '', parameters, handler, methods));
     }
 
     function paramValue(route: DynamicRouteContract, name: string): unknown {

@@ -16,6 +16,7 @@ import { ResponseStructMiddleware } from '../../../../../../../src/Valkyrja/Http
 
 import type { ServerRequestContract } from '../../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
 import type { ResponseContract } from '../../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
+import type { JsonResponseContract } from '../../../../../../../src/Valkyrja/Http/Message/Response/Contract/JsonResponseContract.ts';
 import type { RouteContract } from '../../../../../../../src/Valkyrja/Http/Routing/Data/Contract/RouteContract.ts';
 import type { RouteDispatchedHandlerContract } from '../../../../../../../src/Valkyrja/Http/Middleware/Handler/Contract/RouteDispatchedHandlerContract.ts';
 import type { ResponseStructContract } from '../../../../../../../src/Valkyrja/Http/Struct/Response/Contract/ResponseStructContract.ts';
@@ -49,7 +50,7 @@ describe('ResponseStructMiddleware', () => {
             response,
             route,
             handler,
-        ) as JsonResponse;
+        ) as JsonResponseContract;
 
         expect(result.getBodyAsJson()).toStrictEqual({ a: 1, wrapped: true });
     });
