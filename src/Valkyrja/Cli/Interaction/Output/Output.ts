@@ -143,7 +143,8 @@ export class Output implements OutputContract {
     protected writeMessageViaWriter(message: MessageContract): this {
         for (const writer of this.writers) {
             if (writer.shouldWriteMessage(message)) {
-                return writer.write(this, message) as this;
+                // A writer returns the output it wrote to, so the result keeps this output's type.
+                return writer.write(this, message) as unknown as this;
             }
         }
 

@@ -6,7 +6,7 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import type { IncomingMessage, Server, ServerResponse } from 'node:http';
+import { type IncomingMessage, Server, type ServerResponse } from 'node:http';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -24,12 +24,13 @@ import { RouteCollection } from '../../../../../src/Valkyrja/Http/Routing/Collec
 import { HttpRoutingServiceId } from '../../../../../src/Valkyrja/Http/Routing/Constant/HttpRoutingServiceId.ts';
 import { HttpServerServiceId } from '../../../../../src/Valkyrja/Http/Server/Constant/HttpServerServiceId.ts';
 import { NodeServerRequestFixture } from '../../../Fixtures/Application/Entry/NodeServerRequestFixture.ts';
+import { NodeServerResponseFixture } from '../../../Fixtures/Application/Entry/NodeServerResponseFixture.ts';
 
 import type { ApplicationContract } from '../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
 import type { HttpConfigContract } from '../../../../../src/Valkyrja/Application/Data/Contract/HttpConfigContract.ts';
 
 const nodeRequest = NodeServerRequestFixture.make();
-const nodeResponse = {} as ServerResponse;
+const nodeResponse = new NodeServerResponseFixture().asServerResponse();
 
 describe('WorkerHttp', () => {
     let parentContainer: Container;
@@ -57,7 +58,7 @@ describe('WorkerHttp', () => {
 
         // Double the runtime seams so no real socket is created or bound.
         let capturedHandler: ((request: IncomingMessage, response: ServerResponse) => void) | undefined;
-        const server = {} as Server;
+        const server = new Server();
         const createServer = vi.spyOn(WorkerHttp, 'createServer').mockImplementation((handler) => {
             capturedHandler = handler;
 
@@ -81,7 +82,7 @@ describe('WorkerHttp', () => {
         } as unknown as ApplicationContract;
         vi.spyOn(WorkerHttp, 'bootstrap').mockReturnValue(bootstrapped);
         vi.spyOn(WorkerHttp, 'handle').mockImplementation(() => {});
-        vi.spyOn(WorkerHttp, 'createServer').mockReturnValue({} as Server);
+        vi.spyOn(WorkerHttp, 'createServer').mockReturnValue(new Server());
         const listen = vi.spyOn(WorkerHttp, 'listen').mockImplementation(() => {});
 
         WorkerHttp.run(new Config() as unknown as HttpConfigContract);

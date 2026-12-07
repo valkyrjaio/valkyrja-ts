@@ -6,7 +6,7 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import type { IncomingMessage, Server, ServerResponse } from 'node:http';
+import { type IncomingMessage, Server, type ServerResponse } from 'node:http';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -89,7 +89,7 @@ describe('Http (functional)', () => {
         vi.spyOn(Http, 'createServer').mockImplementation((handler) => {
             connectionHandler = handler;
 
-            return {} as Server;
+            return new Server();
         });
         vi.spyOn(Http, 'listen').mockImplementation(() => {});
 
