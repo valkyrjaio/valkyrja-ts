@@ -10,17 +10,17 @@ import { type IncomingMessage, Server, type ServerResponse } from 'node:http';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ApplicationServiceId } from '../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
-import { HttpConfig } from '../../../../../src/Valkyrja/Application/Data/HttpConfig.ts';
-import { HttpApplicationComponentProvider } from '../../../../../src/Valkyrja/Application/Provider/HttpApplicationComponentProvider.ts';
-import { Directory } from '../../../../../src/Valkyrja/Application/Directory/Directory.ts';
-import { WorkerHttp } from '../../../../../src/Valkyrja/Application/Entry/WorkerHttp.ts';
-import { ContainerServiceId } from '../../../../../src/Valkyrja/Container/Constant/ContainerServiceId.ts';
-import { Container } from '../../../../../src/Valkyrja/Container/Manager/Container.ts';
-import { StatusCode } from '../../../../../src/Valkyrja/Http/Message/Enum/StatusCode.ts';
-import { NodeServerRequestFixture } from '../../../Fixtures/Application/Entry/NodeServerRequestFixture.ts';
-import { NodeServerResponseFixture } from '../../../Fixtures/Application/Entry/NodeServerResponseFixture.ts';
-import { WelcomeComponentProviderFixture } from '../../../Fixtures/Application/Entry/WelcomeComponentProviderFixture.ts';
+import { ApplicationServiceId } from '../../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
+import { HttpConfig } from '../../../../../../src/Valkyrja/Application/Data/HttpConfig.ts';
+import { HttpApplicationComponentProvider } from '../../../../../../src/Valkyrja/Application/Provider/HttpApplicationComponentProvider.ts';
+import { Directory } from '../../../../../../src/Valkyrja/Application/Directory/Directory.ts';
+import { WorkerHttp } from '../../../../../../src/Valkyrja/Application/Entry/Abstract/WorkerHttp.ts';
+import { ContainerServiceId } from '../../../../../../src/Valkyrja/Container/Constant/ContainerServiceId.ts';
+import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
+import { StatusCode } from '../../../../../../src/Valkyrja/Http/Message/Enum/StatusCode.ts';
+import { NodeServerRequestFixture } from '../../../../Fixtures/Application/Entry/NodeServerRequestFixture.ts';
+import { NodeServerResponseFixture } from '../../../../Fixtures/Application/Entry/NodeServerResponseFixture.ts';
+import { WelcomeComponentProviderFixture } from '../../../../Fixtures/Application/Entry/WelcomeComponentProviderFixture.ts';
 
 // A debug config discovers routes at runtime, so it functions against an empty data cache.
 const welcomeConfig = (): HttpConfig =>
