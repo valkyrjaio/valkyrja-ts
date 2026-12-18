@@ -11,15 +11,15 @@ the provider tree. See [Container](../Container/README.md) for the container.
 
 ## Entry points
 
-The component ships three entry classes over one abstract base. `WorkerHttp`
-sits in `Entry/Abstract/`, beside `App`:
+The component ships two entry classes over two abstract bases. `WorkerHttp` sits
+in `Entry/Abstract/`, beside `App`, and a persistent entry extends `WorkerHttp`:
 
 | Class        | Runtime                           | Boots             |
 | :----------- | :-------------------------------- | :---------------- |
 | `Http`       | Node `http`, one boot per request | On each request   |
 | `WorkerHttp` | Node `http`, persistent, abstract | Once, at startup  |
 | `Cli`        | A command-line process            | Once, per process |
-| `App`        | The abstract base                 | —                 |
+| `App`        | The abstract base of every entry  | —                 |
 
 **This port ships no OpenSwoole, RoadRunner, or FrankenPHP entry.** The PHP
 reference ships all three.
