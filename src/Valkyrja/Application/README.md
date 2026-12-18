@@ -361,9 +361,6 @@ two separate instances of one provider class. Two providers that each return
 Each of the last three extends `ApplicationComponentProvider` and overrides
 `getComponentProviders()`.
 
-Note that `PublishableComponentProviderContract` is declared, and nothing in
-this port implements or reads it.
-
 ### Writing a component provider
 
 Return the providers for your component, and return an empty array for each kind
