@@ -140,34 +140,55 @@ describe('RequestHandler', () => {
         expect(() => handler.handle(request)).toThrow('boom');
     });
 
-    it('writes the response to a node response when sending', () => {
-        const { handler } = build({});
-        const response = new Response(undefined, StatusCode.OK, new HeaderCollection(new Header('X-Test', 'value')));
+    it('runs the sending response stage, then writes and returns the response the stage returns', () => {
+        const container = new Container();
+        const given = new Response(undefined, StatusCode.OK);
+        const staged = new Response(undefined, StatusCode.CREATED, new HeaderCollection(new Header('X-Test', 'value')));
+        const sendingResponse = vi.fn((): ResponseContract => staged);
+        const handler = new RequestHandler(
+            container,
+            { dispatch: () => given } as unknown as RouterContract,
+            passRequestReceived,
+            { throwableCaught: (_r: ServerRequestContract, r: ResponseContract) => r } as never,
+            { sendingResponse } as never,
+            { responseSent: vi.fn() } as never,
+        );
         const nodeResponse = { statusCode: 0, statusMessage: '', setHeader: vi.fn(), end: vi.fn() };
 
-        handler.send(response, nodeResponse as never);
+        const sent = handler.send(request, given, nodeResponse as never);
 
-        expect(nodeResponse.statusCode).toBe(StatusCode.OK);
+        expect(sendingResponse).toHaveBeenCalledTimes(1);
+        expect(sendingResponse).toHaveBeenCalledWith(request, given);
+        expect(sent).toBe(staged);
+        expect(container.getSingleton(Response.name)).toBe(staged);
+        expect(nodeResponse.statusCode).toBe(StatusCode.CREATED);
+        expect(nodeResponse.statusMessage).toBe(staged.getReasonPhrase());
         expect(nodeResponse.setHeader).toHaveBeenCalledWith('X-Test', 'value');
         expect(nodeResponse.end).toHaveBeenCalledTimes(1);
     });
 
-    it('runs the full request lifecycle', () => {
+    it('runs the full request lifecycle, and terminates with the response that is sent', () => {
         const responseSent = vi.fn();
-        const response = new Response();
+        const handled = new Response(undefined, StatusCode.OK);
+        const staged = new Response(undefined, StatusCode.ACCEPTED);
+        const sendingResponse = vi.fn((): ResponseContract => staged);
         const handler = new RequestHandler(
             new Container(),
-            { dispatch: () => response } as unknown as RouterContract,
+            { dispatch: () => handled } as unknown as RouterContract,
             passRequestReceived,
             { throwableCaught: (_r: ServerRequestContract, r: ResponseContract) => r } as never,
-            { sendingResponse: (_r: ServerRequestContract, r: ResponseContract) => r } as never,
+            { sendingResponse } as never,
             { responseSent } as never,
         );
         const nodeResponse = { statusCode: 0, statusMessage: '', setHeader: vi.fn(), end: vi.fn() };
 
         handler.run(request, nodeResponse as never);
 
+        expect(sendingResponse).toHaveBeenCalledTimes(1);
+        expect(sendingResponse).toHaveBeenCalledWith(request, handled);
+        expect(nodeResponse.statusCode).toBe(StatusCode.ACCEPTED);
         expect(nodeResponse.end).toHaveBeenCalledTimes(1);
         expect(responseSent).toHaveBeenCalledTimes(1);
+        expect(responseSent).toHaveBeenCalledWith(request, staged);
     });
 });

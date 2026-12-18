@@ -51,11 +51,8 @@ Each list is empty by default.
 
 ```ts
 run(request: ServerRequestContract, nodeResponse: ServerResponse): void {
-    let response = this.handle(request);
+    const response = this.send(request, this.handle(request), nodeResponse);
 
-    response = this.sendingResponseHandler.sendingResponse(request, response);
-    this.container.setSingleton(Response.name, response);
-    this.send(response, nodeResponse);
     this.terminate(request, response);
 }
 ```
@@ -63,9 +60,12 @@ run(request: ServerRequestContract, nodeResponse: ServerResponse): void {
 | Method        | Does                                                         |
 | :------------ | :----------------------------------------------------------- |
 | `handle()`    | Run the middleware and the router, and catch every throwable |
-| `send()`      | Write the status, the headers, and the body to Node          |
+| `send()`      | Run the `SendingResponse` stage, then write to Node          |
 | `terminate()` | Run the `ResponseSent` stage                                 |
 | `run()`       | Call each of the three, in order                             |
+
+`send()` returns the response that it writes to Node. `run()` gives that
+response to `terminate()`.
 
 `handle()` registers the request under
 `HttpMessageServiceId.ServerRequestContract`, so a route handler resolves it

@@ -13,7 +13,14 @@ import type { ResponseContract } from '../../../Message/Response/Contract/Respon
 
 export interface RequestHandlerContract {
     handle(request: ServerRequestContract): ResponseContract;
-    send(response: ResponseContract, nodeResponse: ServerResponse): this;
+    /**
+     * Send the response, and return the response that is sent.
+     *
+     * @param request      The request
+     * @param response     The response
+     * @param nodeResponse The Node server response
+     */
+    send(request: ServerRequestContract, response: ResponseContract, nodeResponse: ServerResponse): ResponseContract;
     terminate(request: ServerRequestContract, response: ResponseContract): void;
     run(request: ServerRequestContract, nodeResponse: ServerResponse): void;
 }

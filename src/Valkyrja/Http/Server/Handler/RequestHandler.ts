@@ -58,23 +58,27 @@ export class RequestHandler implements RequestHandlerContract {
         return response;
     }
 
-    send(response: ResponseContract, nodeResponse: ServerResponse): this {
-        const statusCode = response.getStatusCode();
+    send(request: ServerRequestContract, response: ResponseContract, nodeResponse: ServerResponse): ResponseContract {
+        const sendingResponse = this.sendingResponseHandler.sendingResponse(request, response);
+
+        this.container.setSingleton(Response.name, sendingResponse);
+
+        const statusCode = sendingResponse.getStatusCode();
 
         nodeResponse.statusCode = statusCode;
-        nodeResponse.statusMessage = response.getReasonPhrase();
+        nodeResponse.statusMessage = sendingResponse.getReasonPhrase();
 
-        const headers = response.getHeaders().getAll();
+        const headers = sendingResponse.getHeaders().getAll();
 
         for (const header of Object.values(headers)) {
             nodeResponse.setHeader(header.getName(), header.getHeaderLine());
         }
 
-        const body = response.getBody();
+        const body = sendingResponse.getBody();
         body.rewind();
         nodeResponse.end(body.getContents());
 
-        return this;
+        return sendingResponse;
     }
 
     terminate(request: ServerRequestContract, response: ResponseContract): void {
@@ -82,13 +86,8 @@ export class RequestHandler implements RequestHandlerContract {
     }
 
     run(request: ServerRequestContract, nodeResponse: ServerResponse): void {
-        let response = this.handle(request);
+        const response = this.send(request, this.handle(request), nodeResponse);
 
-        response = this.sendingResponseHandler.sendingResponse(request, response);
-
-        this.container.setSingleton(Response.name, response);
-
-        this.send(response, nodeResponse);
         this.terminate(request, response);
     }
 
