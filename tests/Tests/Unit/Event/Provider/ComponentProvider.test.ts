@@ -8,6 +8,8 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { CliComponentProviderContract } from '../../../../../src/Valkyrja/Application/Provider/Contract/CliComponentProviderContract.ts';
+import { HttpComponentProviderContract } from '../../../../../src/Valkyrja/Application/Provider/Contract/HttpComponentProviderContract.ts';
 import { EventComponentProvider } from '../../../../../src/Valkyrja/Event/Provider/EventComponentProvider.ts';
 import { EventServiceProvider } from '../../../../../src/Valkyrja/Event/Provider/EventServiceProvider.ts';
 
@@ -31,11 +33,11 @@ describe('EventComponentProvider', () => {
         expect(new EventComponentProvider().getEventProviders(app)).toHaveLength(0);
     });
 
-    it('getCliProviders is empty', () => {
-        expect(new EventComponentProvider().getCliProviders(app)).toHaveLength(0);
+    it('does not implement CliComponentProviderContract', () => {
+        expect(CliComponentProviderContract.instanceOf(new EventComponentProvider())).toBe(false);
     });
 
-    it('getHttpProviders is empty', () => {
-        expect(new EventComponentProvider().getHttpProviders(app)).toHaveLength(0);
+    it('does not implement HttpComponentProviderContract', () => {
+        expect(HttpComponentProviderContract.instanceOf(new EventComponentProvider())).toBe(false);
     });
 });

@@ -9,8 +9,12 @@
 import { App } from './Abstract/App.ts';
 import { InputFactory } from '../../Cli/Interaction/Input/Factory/InputFactory.ts';
 import { CliServerServiceId } from '../../Cli/Server/Constant/CliServerServiceId.ts';
+import { CliValkyrja } from '../Kernel/CliValkyrja.ts';
 
 import type { CliConfigContract } from '../Data/Contract/CliConfigContract.ts';
+import type { ConfigContract } from '../Data/Contract/ConfigContract.ts';
+import type { CliApplicationContract } from '../Kernel/Contract/CliApplicationContract.ts';
+import type { ContainerContract } from '../../Container/Manager/Contract/ContainerContract.ts';
 import type { InputContract } from '../../Cli/Interaction/Input/Contract/InputContract.ts';
 import type { InputHandlerContract } from '../../Cli/Server/Handler/Contract/InputHandlerContract.ts';
 
@@ -25,6 +29,10 @@ export class Cli extends App {
         const input = this.getInput(config);
 
         handler.run(input);
+    }
+
+    static getApplication(container: ContainerContract, config: ConfigContract): CliApplicationContract {
+        return new CliValkyrja(container, config);
     }
 
     static getInput(config: CliConfigContract): InputContract {

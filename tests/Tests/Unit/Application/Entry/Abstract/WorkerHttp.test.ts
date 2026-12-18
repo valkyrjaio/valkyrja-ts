@@ -13,8 +13,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApplicationServiceId } from '../../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
 import { Config } from '../../../../../../src/Valkyrja/Application/Data/Config.ts';
 import { WorkerHttp } from '../../../../../../src/Valkyrja/Application/Entry/Abstract/WorkerHttp.ts';
-import { ChildApplication } from '../../../../../../src/Valkyrja/Application/Kernel/ChildApplication.ts';
-import { Valkyrja } from '../../../../../../src/Valkyrja/Application/Kernel/Valkyrja.ts';
+import { HttpChildApplication } from '../../../../../../src/Valkyrja/Application/Kernel/HttpChildApplication.ts';
+import { HttpValkyrja } from '../../../../../../src/Valkyrja/Application/Kernel/HttpValkyrja.ts';
 import { ContainerServiceId } from '../../../../../../src/Valkyrja/Container/Constant/ContainerServiceId.ts';
 import { ContainerData } from '../../../../../../src/Valkyrja/Container/Data/ContainerData.ts';
 import { ChildContainer } from '../../../../../../src/Valkyrja/Container/Manager/ChildContainer.ts';
@@ -26,7 +26,7 @@ import { HttpServerServiceId } from '../../../../../../src/Valkyrja/Http/Server/
 import { NodeServerRequestFixture } from '../../../../Fixtures/Application/Entry/NodeServerRequestFixture.ts';
 import { NodeServerResponseFixture } from '../../../../Fixtures/Application/Entry/NodeServerResponseFixture.ts';
 
-import type { ApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
+import type { HttpApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/HttpApplicationContract.ts';
 import type { HttpConfigContract } from '../../../../../../src/Valkyrja/Application/Data/Contract/HttpConfigContract.ts';
 
 const nodeRequest = NodeServerRequestFixture.make();
@@ -34,12 +34,12 @@ const nodeResponse = new NodeServerResponseFixture().asServerResponse();
 
 describe('WorkerHttp', () => {
     let parentContainer: Container;
-    let app: Valkyrja;
+    let app: HttpValkyrja;
     let requestHandler: { run: ReturnType<typeof vi.fn> };
 
     beforeEach(() => {
         parentContainer = new Container();
-        app = new Valkyrja(parentContainer, new Config());
+        app = new HttpValkyrja(parentContainer, new Config());
         requestHandler = { run: vi.fn() };
         parentContainer.setSingleton(HttpServerServiceId.RequestHandlerContract, requestHandler);
         parentContainer.setSingleton(HttpRoutingServiceId.RouteCollectionContract, new RouteCollection());
@@ -52,7 +52,7 @@ describe('WorkerHttp', () => {
     it('run bootstraps once and starts a server that dispatches to child scopes', () => {
         const bootstrapped = {
             getContainer: () => ({ getData: () => new ContainerData() }),
-        } as unknown as ApplicationContract;
+        } as unknown as HttpApplicationContract;
         vi.spyOn(WorkerHttp, 'bootstrap').mockReturnValue(bootstrapped);
         const handleSpy = vi.spyOn(WorkerHttp, 'handle').mockImplementation(() => {});
 
@@ -79,7 +79,7 @@ describe('WorkerHttp', () => {
     it('run defaults to port 3000 when none is given', () => {
         const bootstrapped = {
             getContainer: () => ({ getData: () => new ContainerData() }),
-        } as unknown as ApplicationContract;
+        } as unknown as HttpApplicationContract;
         vi.spyOn(WorkerHttp, 'bootstrap').mockReturnValue(bootstrapped);
         vi.spyOn(WorkerHttp, 'handle').mockImplementation(() => {});
         vi.spyOn(WorkerHttp, 'createServer').mockReturnValue(new Server());
@@ -94,17 +94,22 @@ describe('WorkerHttp', () => {
         expect(WorkerHttp.getChildContainer(app, new ContainerData())).toBeInstanceOf(ChildContainer);
     });
 
-    it('getChildApplication creates a ChildApplication', () => {
-        expect(WorkerHttp.getChildApplication(app, new Container())).toBeInstanceOf(ChildApplication);
+    it('getApplication creates an HttpValkyrja', () => {
+        expect(WorkerHttp.getApplication(new Container(), new Config())).toBeInstanceOf(HttpValkyrja);
     });
 
-    it('bootstrapChildContainer registers the application and container singletons', () => {
+    it('getChildApplication creates an HttpChildApplication', () => {
+        expect(WorkerHttp.getChildApplication(app, new Container())).toBeInstanceOf(HttpChildApplication);
+    });
+
+    it('bootstrapChildContainer registers the child application, under both contracts, and the container', () => {
         const childContainer = new ChildContainer(parentContainer, new ContainerData());
         const childApp = WorkerHttp.getChildApplication(app, childContainer);
 
         WorkerHttp.bootstrapChildContainer(childApp, childContainer);
 
         expect(childContainer.getSingleton(ApplicationServiceId.ApplicationContract)).toBe(childApp);
+        expect(childContainer.getSingleton(ApplicationServiceId.HttpApplicationContract)).toBe(childApp);
         expect(childContainer.getSingleton(ContainerServiceId.Contract)).toBe(childContainer);
     });
 

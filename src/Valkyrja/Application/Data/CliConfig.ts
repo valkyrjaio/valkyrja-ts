@@ -8,7 +8,7 @@
 
 import { ApplicationInfo } from '../Constant/ApplicationInfo.ts';
 import { ApplicationServiceId } from '../Constant/ApplicationServiceId.ts';
-import { CliWithHttpApplicationComponentProvider } from '../Provider/CliWithHttpApplicationComponentProvider.ts';
+import { CliApplicationComponentProvider } from '../Provider/CliApplicationComponentProvider.ts';
 import { CliServerServiceId } from '../../Cli/Server/Constant/CliServerServiceId.ts';
 import { CliCommandName } from '../../Cli/Server/Constant/CommandName.ts';
 
@@ -31,7 +31,7 @@ export class CliConfig implements CliConfigContract {
         public readonly dataNamespace: string = 'App/Provider/Data',
         public readonly applicationName: string = 'valkyrja',
         public readonly defaultCommandName: string = CliCommandName.LIST,
-        public readonly providers: ComponentProviderContract[] = [new CliWithHttpApplicationComponentProvider()],
+        public readonly providers: ComponentProviderContract[] = [new CliApplicationComponentProvider()],
         public readonly callbacks: ((app: ApplicationContract) => void)[] = [],
         public readonly inputReceivedMiddleware: string[] = [
             CliServerServiceId.CheckForHelpOptionsMiddleware,

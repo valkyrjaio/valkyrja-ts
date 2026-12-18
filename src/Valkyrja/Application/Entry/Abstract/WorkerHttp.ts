@@ -9,7 +9,7 @@
 import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 
-import { ChildApplication } from '../../Kernel/ChildApplication.ts';
+import { HttpChildApplication } from '../../Kernel/HttpChildApplication.ts';
 import { ChildContainer } from '../../../Container/Manager/ChildContainer.ts';
 import { ApplicationServiceId } from '../../Constant/ApplicationServiceId.ts';
 import { ContainerServiceId } from '../../../Container/Constant/ContainerServiceId.ts';
@@ -17,8 +17,10 @@ import { HttpServerServiceId } from '../../../Http/Server/Constant/HttpServerSer
 import { HttpRoutingServiceId } from '../../../Http/Routing/Constant/HttpRoutingServiceId.ts';
 import { RequestFactory } from '../../../Http/Message/Request/Factory/RequestFactory.ts';
 import { App } from './App.ts';
+import { HttpValkyrja } from '../../Kernel/HttpValkyrja.ts';
 
-import type { ApplicationContract } from '../../Kernel/Contract/ApplicationContract.ts';
+import type { ConfigContract } from '../../Data/Contract/ConfigContract.ts';
+import type { HttpApplicationContract } from '../../Kernel/Contract/HttpApplicationContract.ts';
 import type { ContainerContract } from '../../../Container/Manager/Contract/ContainerContract.ts';
 import type { ContainerData } from '../../../Container/Data/ContainerData.ts';
 import type { HttpConfigContract } from '../../Data/Contract/HttpConfigContract.ts';
@@ -38,7 +40,11 @@ export abstract class WorkerHttp extends App {
         this.listen(server, port);
     }
 
-    static bootstrap(config: HttpConfigContract): ApplicationContract {
+    static getApplication(container: ContainerContract, config: ConfigContract): HttpApplicationContract {
+        return new HttpValkyrja(container, config);
+    }
+
+    static bootstrap(config: HttpConfigContract): HttpApplicationContract {
         const app = this.start(config);
         const container = app.getContainer();
 
@@ -49,7 +55,7 @@ export abstract class WorkerHttp extends App {
     }
 
     static handle(
-        app: ApplicationContract,
+        app: HttpApplicationContract,
         data: ContainerData,
         nodeRequest: IncomingMessage,
         nodeResponse: ServerResponse,
@@ -62,16 +68,17 @@ export abstract class WorkerHttp extends App {
         this.handleRequest(childContainer, request, nodeResponse);
     }
 
-    static getChildApplication(app: ApplicationContract, container: ContainerContract): ApplicationContract {
-        return new ChildApplication(app, container);
+    static getChildApplication(app: HttpApplicationContract, container: ContainerContract): HttpApplicationContract {
+        return new HttpChildApplication(app, container);
     }
 
-    static getChildContainer(app: ApplicationContract, data: ContainerData): ContainerContract {
+    static getChildContainer(app: HttpApplicationContract, data: ContainerData): ContainerContract {
         return new ChildContainer(app.getContainer(), data);
     }
 
-    static bootstrapChildContainer(app: ApplicationContract, container: ContainerContract): void {
+    static bootstrapChildContainer(app: HttpApplicationContract, container: ContainerContract): void {
         container.setSingleton(ApplicationServiceId.ApplicationContract, app);
+        container.setSingleton(ApplicationServiceId.HttpApplicationContract, app);
         container.setSingleton(ContainerServiceId.Contract, container);
     }
 
@@ -88,7 +95,7 @@ export abstract class WorkerHttp extends App {
         return RequestFactory.fromNodeRequest(nodeRequest);
     }
 
-    static bootstrapParentServices(app: ApplicationContract): void {
+    static bootstrapParentServices(app: HttpApplicationContract): void {
         app.getContainer().getSingleton<RouteCollectionContract>(HttpRoutingServiceId.RouteCollectionContract);
     }
 

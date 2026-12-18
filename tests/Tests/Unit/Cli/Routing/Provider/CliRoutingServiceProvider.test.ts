@@ -25,7 +25,7 @@ import { CliRoutingServiceProvider } from '../../../../../../src/Valkyrja/Cli/Ro
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 import { attachMetadata, methodDecoratorContext } from '../../../../Fixtures/Attribute/DecoratorContextFixture.ts';
 
-import type { ApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
+import type { CliApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/CliApplicationContract.ts';
 import type { OutputContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Contract/OutputContract.ts';
 
 const handler = (): OutputContract => new OutputFactory().createOutput();
@@ -44,15 +44,21 @@ CliRouteAttribute({ name: 'test', description: 'Test command' })(
 RouteHandler([() => TestCommand, 'testHandler'])(undefined, methodDecoratorContext('run', testCommandMetadata));
 attachMetadata(TestCommand, testCommandMetadata);
 
+// The routing reads the Cli application contract, and the debug mode from the shared one.
+function bindApp(container: Container, app: CliApplicationContract): void {
+    container.setSingleton(ApplicationServiceId.ApplicationContract, app);
+    container.setSingleton(ApplicationServiceId.CliApplicationContract, app);
+}
+
 function appWith(
     debugMode: boolean,
     routes: Route[] = [],
     controllers: Array<new (...args: unknown[]) => unknown> = [],
-): ApplicationContract {
+): CliApplicationContract {
     return {
         getDebugMode: () => debugMode,
         getCliProviders: () => [{ getControllerClasses: () => controllers, getRoutes: () => routes }],
-    } as unknown as ApplicationContract;
+    } as unknown as CliApplicationContract;
 }
 
 describe('CliRoutingServiceProvider', () => {
@@ -87,7 +93,7 @@ describe('CliRoutingServiceProvider', () => {
     it('publishData collects decorator commands from controller classes', () => {
         const container = new Container();
         container.setSingleton(CliRoutingServiceId.RouteCollectionContract, new RouteCollection());
-        container.setSingleton(ApplicationServiceId.ApplicationContract, appWith(true, [], [TestCommand]));
+        bindApp(container, appWith(true, [], [TestCommand]));
         container.setSingleton(CliRoutingServiceId.RouteCollectorContract, new AttributeRouteCollector());
 
         CliRoutingServiceProvider.publishData(container);
@@ -118,10 +124,7 @@ describe('CliRoutingServiceProvider', () => {
     it('publishData collects routes from the application providers', () => {
         const container = new Container();
         container.setSingleton(CliRoutingServiceId.RouteCollectionContract, new RouteCollection());
-        container.setSingleton(
-            ApplicationServiceId.ApplicationContract,
-            appWith(false, [new Route('build', 'd', handler)]),
-        );
+        bindApp(container, appWith(false, [new Route('build', 'd', handler)]));
 
         CliRoutingServiceProvider.publishData(container);
 
@@ -131,10 +134,7 @@ describe('CliRoutingServiceProvider', () => {
 
     it('publishRouteCollection rebuilds data in debug mode', () => {
         const container = new Container();
-        container.setSingleton(
-            ApplicationServiceId.ApplicationContract,
-            appWith(true, [new Route('build', 'd', handler)]),
-        );
+        bindApp(container, appWith(true, [new Route('build', 'd', handler)]));
 
         CliRoutingServiceProvider.publishRouteCollection(container);
 
@@ -144,7 +144,7 @@ describe('CliRoutingServiceProvider', () => {
 
     it('publishRouteCollection loads precompiled data outside debug mode', () => {
         const container = new Container();
-        container.setSingleton(ApplicationServiceId.ApplicationContract, appWith(false));
+        bindApp(container, appWith(false));
         container.setSingleton(
             CliRoutingServiceId.CliRoutingData,
             new CliRoutingData({ cached: () => new Route('cached', 'd', handler) }),

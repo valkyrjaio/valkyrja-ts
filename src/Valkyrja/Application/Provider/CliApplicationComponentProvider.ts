@@ -6,7 +6,6 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import { ContainerComponentProvider } from '../../Container/Provider/ContainerComponentProvider.ts';
 import { CliInteractionComponentProvider } from '../../Cli/Interaction/Provider/CliInteractionComponentProvider.ts';
 import { CliMiddlewareComponentProvider } from '../../Cli/Middleware/Provider/CliMiddlewareComponentProvider.ts';
 import { CliRoutingComponentProvider } from '../../Cli/Routing/Provider/CliRoutingComponentProvider.ts';
@@ -19,7 +18,7 @@ import type { ComponentProviderContract } from './Contract/ComponentProviderCont
 export class CliApplicationComponentProvider extends ApplicationComponentProvider {
     override getComponentProviders(_app: ApplicationContract): ComponentProviderContract[] {
         return [
-            new ContainerComponentProvider(),
+            new ApplicationComponentProvider(),
             new CliInteractionComponentProvider(),
             new CliMiddlewareComponentProvider(),
             new CliRoutingComponentProvider(),

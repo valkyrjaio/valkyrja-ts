@@ -6,13 +6,15 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import { Valkyrja } from '../../Kernel/Valkyrja.ts';
 import { Directory } from '../../Directory/Directory.ts';
 import { ContainerServiceProvider } from '../../../Container/Provider/ContainerServiceProvider.ts';
 import { Container } from '../../../Container/Manager/Container.ts';
 import { ApplicationServiceId } from '../../Constant/ApplicationServiceId.ts';
 import { ContainerServiceId } from '../../../Container/Constant/ContainerServiceId.ts';
 import { ThrowableServiceId } from '../../../Throwable/Constant/ThrowableServiceId.ts';
+import { CliHttpConfigContract } from '../../Data/Contract/CliHttpConfigContract.ts';
+import { CliApplicationContract } from '../../Kernel/Contract/CliApplicationContract.ts';
+import { HttpApplicationContract } from '../../Kernel/Contract/HttpApplicationContract.ts';
 
 import type { ApplicationContract } from '../../Kernel/Contract/ApplicationContract.ts';
 import type { ConfigContract } from '../../Data/Contract/ConfigContract.ts';
@@ -22,8 +24,14 @@ import type { ThrowableHandlerContract } from '../../../Throwable/Handler/Contra
 
 let appStartTime: number | undefined;
 
+// A static method cannot be abstract, so start and app type this as an entry that builds its
+// protocol's application. The compiler then rejects a call on an entry that builds none.
+type ProtocolApp<T extends ApplicationContract> = typeof App & {
+    getApplication(container: ContainerContract, config: ConfigContract): T;
+};
+
 export abstract class App {
-    static start(config: ConfigContract): ApplicationContract {
+    static start<T extends ApplicationContract>(this: ProtocolApp<T>, config: ConfigContract): T {
         if (config.debugMode) {
             this.defaultExceptionHandler();
         }
@@ -44,17 +52,13 @@ export abstract class App {
         Directory.basePath = dir;
     }
 
-    static app(config: ConfigContract): ApplicationContract {
+    static app<T extends ApplicationContract>(this: ProtocolApp<T>, config: ConfigContract): T {
         const container = this.getContainer();
         const app = this.getApplication(container, config);
 
         this.bootstrapServices(app, container, config);
 
         return app;
-    }
-
-    static getApplication(container: ContainerContract, config: ConfigContract): ApplicationContract {
-        return new Valkyrja(container, config);
     }
 
     static bootstrapServices(app: ApplicationContract, container: ContainerContract, config: ConfigContract): void {
@@ -67,8 +71,20 @@ export abstract class App {
             container.setSingleton(concreteConfigId, config);
         }
 
+        if (CliHttpConfigContract.instanceOf(config)) {
+            container.setSingleton(ApplicationServiceId.CliHttpConfigContract, config);
+        }
+
         container.setSingleton(ContainerServiceId.Contract, container);
         container.setSingleton(ApplicationServiceId.ApplicationContract, app);
+
+        if (CliApplicationContract.instanceOf(app)) {
+            container.setSingleton(ApplicationServiceId.CliApplicationContract, app);
+        }
+
+        if (HttpApplicationContract.instanceOf(app)) {
+            container.setSingleton(ApplicationServiceId.HttpApplicationContract, app);
+        }
 
         app.publishProviderCallbacks();
 

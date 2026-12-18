@@ -12,8 +12,12 @@ import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { App } from './Abstract/App.ts';
 import { HttpServerServiceId } from '../../Http/Server/Constant/HttpServerServiceId.ts';
 import { RequestFactory } from '../../Http/Message/Request/Factory/RequestFactory.ts';
+import { HttpValkyrja } from '../Kernel/HttpValkyrja.ts';
 
+import type { ConfigContract } from '../Data/Contract/ConfigContract.ts';
 import type { HttpConfigContract } from '../Data/Contract/HttpConfigContract.ts';
+import type { HttpApplicationContract } from '../Kernel/Contract/HttpApplicationContract.ts';
+import type { ContainerContract } from '../../Container/Manager/Contract/ContainerContract.ts';
 import type { ServerRequestContract } from '../../Http/Message/Request/Contract/ServerRequestContract.ts';
 import type { RequestHandlerContract } from '../../Http/Server/Handler/Contract/RequestHandlerContract.ts';
 
@@ -35,6 +39,10 @@ export class Http extends App {
         const handler = container.getSingleton<RequestHandlerContract>(HttpServerServiceId.RequestHandlerContract);
 
         handler.run(this.getRequest(nodeRequest), nodeResponse);
+    }
+
+    static getApplication(container: ContainerContract, config: ConfigContract): HttpApplicationContract {
+        return new HttpValkyrja(container, config);
     }
 
     static getRequest(nodeRequest: IncomingMessage): ServerRequestContract {

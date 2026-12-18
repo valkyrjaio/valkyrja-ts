@@ -8,29 +8,29 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Config } from '../../../../../src/Valkyrja/Application/Data/Config.ts';
-import { ChildApplication } from '../../../../../src/Valkyrja/Application/Kernel/ChildApplication.ts';
-import { Valkyrja } from '../../../../../src/Valkyrja/Application/Kernel/Valkyrja.ts';
-import { ContainerData } from '../../../../../src/Valkyrja/Container/Data/ContainerData.ts';
-import { ChildContainer } from '../../../../../src/Valkyrja/Container/Manager/ChildContainer.ts';
-import { Container } from '../../../../../src/Valkyrja/Container/Manager/Container.ts';
-import { SingletonFixture } from '../../../Fixtures/Container/SingletonFixture.ts';
+import { Config } from '../../../../../../src/Valkyrja/Application/Data/Config.ts';
+import { ContainerData } from '../../../../../../src/Valkyrja/Container/Data/ContainerData.ts';
+import { ChildContainer } from '../../../../../../src/Valkyrja/Container/Manager/ChildContainer.ts';
+import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
+import { SingletonFixture } from '../../../../Fixtures/Container/SingletonFixture.ts';
+import { ChildApplicationFixture } from '../../../../Fixtures/Application/Kernel/ChildApplicationFixture.ts';
+import { ValkyrjaFixture } from '../../../../Fixtures/Application/Kernel/ValkyrjaFixture.ts';
 
-import type { ApplicationContract } from '../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
+import type { ApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
 
 const SINGLETON_ID = 'SingletonFixture';
 
 describe('ChildApplication', () => {
     let parentContainer: Container;
-    let parent: Valkyrja;
+    let parent: ValkyrjaFixture;
     let childContainer: ChildContainer;
-    let child: ChildApplication;
+    let child: ChildApplicationFixture;
 
     beforeEach(() => {
         parentContainer = new Container();
-        parent = new Valkyrja(parentContainer, new Config());
+        parent = new ValkyrjaFixture(parentContainer, new Config());
         childContainer = new ChildContainer(parentContainer, new ContainerData());
-        child = new ChildApplication(parent, childContainer);
+        child = new ChildApplicationFixture(parent, childContainer);
     });
 
     it('getContainer returns the child container, not the parent container', () => {
@@ -42,7 +42,7 @@ describe('ChildApplication', () => {
         let received: ApplicationContract | null = null;
 
         const callbackParentContainer = new Container();
-        const callbackParent = new Valkyrja(
+        const callbackParent = new ValkyrjaFixture(
             callbackParentContainer,
             new Config(
                 undefined,
@@ -62,7 +62,7 @@ describe('ChildApplication', () => {
                 ],
             ),
         );
-        const callbackChild = new ChildApplication(
+        const callbackChild = new ChildApplicationFixture(
             callbackParent,
             new ChildContainer(callbackParentContainer, new ContainerData()),
         );
@@ -97,22 +97,6 @@ describe('ChildApplication', () => {
         expect(spy).toHaveBeenCalledOnce();
     });
 
-    it('getCliProviders delegates to the parent', () => {
-        const value = parent.getCliProviders();
-        const spy = vi.spyOn(parent, 'getCliProviders').mockReturnValue(value);
-
-        expect(child.getCliProviders()).toBe(value);
-        expect(spy).toHaveBeenCalledOnce();
-    });
-
-    it('getHttpProviders delegates to the parent', () => {
-        const value = parent.getHttpProviders();
-        const spy = vi.spyOn(parent, 'getHttpProviders').mockReturnValue(value);
-
-        expect(child.getHttpProviders()).toBe(value);
-        expect(spy).toHaveBeenCalledOnce();
-    });
-
     it('getDebugMode delegates to the parent', () => {
         expect(child.getDebugMode()).toBe(parent.getDebugMode());
     });
@@ -139,14 +123,14 @@ describe('ChildApplication', () => {
     });
 
     it('multiple children have independent containers but share parent delegation', () => {
-        const child2 = new ChildApplication(parent, new ChildContainer(parentContainer, new ContainerData()));
+        const child2 = new ChildApplicationFixture(parent, new ChildContainer(parentContainer, new ContainerData()));
 
         expect(child.getContainer()).not.toBe(child2.getContainer());
         expect(child.getEnvironment()).toBe(child2.getEnvironment());
     });
 
     it('writes to one child container are isolated from sibling children', () => {
-        const child2 = new ChildApplication(parent, new ChildContainer(parentContainer, new ContainerData()));
+        const child2 = new ChildApplicationFixture(parent, new ChildContainer(parentContainer, new ContainerData()));
 
         child.getContainer().setSingleton(SINGLETON_ID, new SingletonFixture());
 

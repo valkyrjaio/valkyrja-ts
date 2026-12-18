@@ -8,11 +8,12 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { CliComponentProviderContract } from '../../../../../src/Valkyrja/Application/Provider/Contract/CliComponentProviderContract.ts';
+import { HttpComponentProviderContract } from '../../../../../src/Valkyrja/Application/Provider/Contract/HttpComponentProviderContract.ts';
+import { ApplicationComponentProvider } from '../../../../../src/Valkyrja/Application/Provider/ApplicationComponentProvider.ts';
 import { HttpApplicationComponentProvider } from '../../../../../src/Valkyrja/Application/Provider/HttpApplicationComponentProvider.ts';
-import { ContainerComponentProvider } from '../../../../../src/Valkyrja/Container/Provider/ContainerComponentProvider.ts';
 import { HttpMessageComponentProvider } from '../../../../../src/Valkyrja/Http/Message/Provider/HttpMessageComponentProvider.ts';
 import { HttpMiddlewareComponentProvider } from '../../../../../src/Valkyrja/Http/Middleware/Provider/HttpMiddlewareComponentProvider.ts';
-import { HttpRoutingCliComponentProvider } from '../../../../../src/Valkyrja/Http/Routing/Provider/HttpRoutingCliComponentProvider.ts';
 import { HttpRoutingComponentProvider } from '../../../../../src/Valkyrja/Http/Routing/Provider/HttpRoutingComponentProvider.ts';
 import { HttpServerComponentProvider } from '../../../../../src/Valkyrja/Http/Server/Provider/HttpServerComponentProvider.ts';
 
@@ -24,13 +25,12 @@ describe('HttpApplicationComponentProvider', () => {
     it('getComponentProviders returns the http serving component providers', () => {
         const providers = new HttpApplicationComponentProvider().getComponentProviders(app);
 
-        expect(providers).toHaveLength(6);
-        expect(providers[0]).toBeInstanceOf(ContainerComponentProvider);
+        expect(providers).toHaveLength(5);
+        expect(providers[0]).toBeInstanceOf(ApplicationComponentProvider);
         expect(providers[1]).toBeInstanceOf(HttpMessageComponentProvider);
         expect(providers[2]).toBeInstanceOf(HttpMiddlewareComponentProvider);
         expect(providers[3]).toBeInstanceOf(HttpRoutingComponentProvider);
-        expect(providers[4]).toBeInstanceOf(HttpRoutingCliComponentProvider);
-        expect(providers[5]).toBeInstanceOf(HttpServerComponentProvider);
+        expect(providers[4]).toBeInstanceOf(HttpServerComponentProvider);
     });
 
     it('getContainerProviders is empty', () => {
@@ -41,11 +41,11 @@ describe('HttpApplicationComponentProvider', () => {
         expect(new HttpApplicationComponentProvider().getEventProviders(app)).toHaveLength(0);
     });
 
-    it('getCliProviders is empty', () => {
-        expect(new HttpApplicationComponentProvider().getCliProviders(app)).toHaveLength(0);
+    it('does not implement CliComponentProviderContract', () => {
+        expect(CliComponentProviderContract.instanceOf(new HttpApplicationComponentProvider())).toBe(false);
     });
 
-    it('getHttpProviders is empty', () => {
-        expect(new HttpApplicationComponentProvider().getHttpProviders(app)).toHaveLength(0);
+    it('does not implement HttpComponentProviderContract', () => {
+        expect(HttpComponentProviderContract.instanceOf(new HttpApplicationComponentProvider())).toBe(false);
     });
 });

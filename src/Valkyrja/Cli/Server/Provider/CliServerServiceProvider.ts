@@ -8,6 +8,7 @@
 
 import { ApplicationServiceId } from '../../../Application/Constant/ApplicationServiceId.ts';
 import type { CliConfigContract } from '../../../Application/Data/Contract/CliConfigContract.ts';
+import type { CliHttpConfigContract } from '../../../Application/Data/Contract/CliHttpConfigContract.ts';
 import type { ConfigContract } from '../../../Application/Data/Contract/ConfigContract.ts';
 import type { ContainerContract } from '../../../Container/Manager/Contract/ContainerContract.ts';
 import type { ServiceProviderContract } from '../../../Container/Provider/Contract/ServiceProviderContract.ts';
@@ -25,6 +26,7 @@ import type { RouterContract } from '../../Routing/Dispatcher/Contract/RouterCon
 import { OptionName } from '../../Routing/Constant/OptionName.ts';
 import { OptionShortName } from '../../Routing/Constant/OptionShortName.ts';
 import { HelpCommand } from '../Command/HelpCommand.ts';
+import { HttpListCommand } from '../Command/HttpListCommand.ts';
 import { ListBashCommand } from '../Command/ListBashCommand.ts';
 import { ListCommand } from '../Command/ListCommand.ts';
 import { VersionCommand } from '../Command/VersionCommand.ts';
@@ -54,6 +56,7 @@ export class CliServerServiceProvider implements ServiceProviderContract {
             [CliServerServiceId.ListBashCommand]: CliServerServiceProvider.publishListBashCommand,
             [CliServerServiceId.ListCommand]: CliServerServiceProvider.publishListCommand,
             [CliServerServiceId.VersionCommand]: CliServerServiceProvider.publishVersionCommand,
+            [CliServerServiceId.HttpListCommand]: CliServerServiceProvider.publishHttpListCommand,
             [CliServerServiceId.LogThrowableCaughtMiddleware]:
                 CliServerServiceProvider.publishLogThrowableCaughtMiddleware,
             [CliServerServiceId.OutputThrowableCaughtMiddleware]:
@@ -133,6 +136,20 @@ export class CliServerServiceProvider implements ServiceProviderContract {
                 container.getSingleton<OutputFactoryContract>(CliInteractionServiceId.OutputFactoryContract),
                 container.getSingleton<CliConfigContract>(ApplicationServiceId.CliConfigContract),
                 container.getSingleton<RouteContract>(CliRoutingServiceId.RouteContract),
+            ),
+        );
+    }
+
+    static publishHttpListCommand(this: void, container: ContainerContract): void {
+        container.setSingleton<HttpListCommand>(
+            CliServerServiceId.HttpListCommand,
+            new HttpListCommand(
+                container.getSingleton<CliConfigContract>(ApplicationServiceId.CliConfigContract),
+                container.getSingleton<RouteContract>(CliRoutingServiceId.RouteContract),
+                container.getSingleton<OutputFactoryContract>(CliInteractionServiceId.OutputFactoryContract),
+                container.isSingleton(ApplicationServiceId.CliHttpConfigContract)
+                    ? container.getSingleton<CliHttpConfigContract>(ApplicationServiceId.CliHttpConfigContract)
+                    : null,
             ),
         );
     }

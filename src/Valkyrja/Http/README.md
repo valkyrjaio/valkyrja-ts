@@ -112,7 +112,10 @@ export interface HttpRouteProviderContract {
 }
 ```
 
-The application returns each provider from `getHttpProviders()`.
+A component that returns HTTP routes implements `HttpComponentProviderContract`,
+and returns its route providers from `getHttpProviders()`. The HTTP application
+collects them from each component provider that implements that contract. See
+[Application](../Application/README.md).
 
 ### Decorator registration
 
@@ -497,9 +500,8 @@ standards.
 | `HttpMiddlewareServiceId.*HandlerContract`     | One handler for each of the seven stages |
 
 Note that `HttpServerServiceId.ExceptionResponseHandlerContract` is declared,
-and no provider publishes it. `HttpRoutingServiceId.ListCommand` names the CLI
-command that lists the routes, and `HttpRoutingCliRouteProvider` builds that
-command instead of publishing it.
+and no provider publishes it. The command that lists the routes is `http:list`,
+and Cli ships it. See [Cli](../Cli/README.md).
 
 Like the Event and CLI components, the route collection publisher takes one of
 two paths. In debug mode it walks every route provider and builds the data

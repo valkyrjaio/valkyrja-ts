@@ -10,13 +10,18 @@ import { describe, expect, it } from 'vitest';
 
 import { ApplicationServiceId } from '../../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
 import { Config } from '../../../../../../src/Valkyrja/Application/Data/Config.ts';
+import { HttpConfig } from '../../../../../../src/Valkyrja/Application/Data/HttpConfig.ts';
 import { Directory } from '../../../../../../src/Valkyrja/Application/Directory/Directory.ts';
 import { App } from '../../../../../../src/Valkyrja/Application/Entry/Abstract/App.ts';
-import { Valkyrja } from '../../../../../../src/Valkyrja/Application/Kernel/Valkyrja.ts';
+import { CliValkyrja } from '../../../../../../src/Valkyrja/Application/Kernel/CliValkyrja.ts';
+import { HttpValkyrja } from '../../../../../../src/Valkyrja/Application/Kernel/HttpValkyrja.ts';
 import { ThrowableServiceId } from '../../../../../../src/Valkyrja/Throwable/Constant/ThrowableServiceId.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 import { ContainerData } from '../../../../../../src/Valkyrja/Container/Data/ContainerData.ts';
 import { ContainerServiceId } from '../../../../../../src/Valkyrja/Container/Constant/ContainerServiceId.ts';
+
+import { AppFixture } from '../../../../Fixtures/Application/Entry/AppFixture.ts';
+import { ValkyrjaFixture } from '../../../../Fixtures/Application/Kernel/ValkyrjaFixture.ts';
 
 import type { ApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
 
@@ -36,15 +41,6 @@ describe('App', () => {
 
     it('getContainer returns a new container', () => {
         expect(App.getContainer()).toBeInstanceOf(Container);
-    });
-
-    it('getApplication returns a Valkyrja using the given container', () => {
-        const container = new Container();
-
-        const app = App.getApplication(container, new Config());
-
-        expect(app).toBeInstanceOf(Valkyrja);
-        expect(app.getContainer()).toBe(container);
     });
 
     it('getThrowableHandler returns an enableable handler', () => {
@@ -74,24 +70,75 @@ describe('App', () => {
     it('app bootstraps an application and registers the config', () => {
         const config = new Config();
 
-        const app = App.app(config);
+        const app = AppFixture.app(config);
 
-        expect(app).toBeInstanceOf(Valkyrja);
+        expect(app).toBeInstanceOf(ValkyrjaFixture);
         expect(app.getContainer().getSingleton(ApplicationServiceId.Config)).toBe(config);
+        expect(app.getContainer().getSingleton(ApplicationServiceId.ApplicationContract)).toBe(app);
+    });
+
+    it('bootstrapServices binds an application with no protocol reader under the shared contract only', () => {
+        const container = new Container();
+        const app = new ValkyrjaFixture(container, new Config());
+
+        App.bootstrapServices(app, container, new Config());
+
+        expect(container.getSingleton(ApplicationServiceId.ApplicationContract)).toBe(app);
+        expect(container.isSingleton(ApplicationServiceId.HttpApplicationContract)).toBe(false);
+        expect(container.isSingleton(ApplicationServiceId.CliApplicationContract)).toBe(false);
+    });
+
+    it('bootstrapServices binds a config that implements CliHttpConfigContract under that contract', () => {
+        const container = new Container();
+        const config = Object.assign(new Config(), { httpConfig: new HttpConfig() });
+
+        App.bootstrapServices(new ValkyrjaFixture(container, config), container, config);
+
+        expect(container.getSingleton(ApplicationServiceId.CliHttpConfigContract)).toBe(config);
+    });
+
+    it('bootstrapServices does not bind CliHttpConfigContract for a config that does not implement it', () => {
+        const container = new Container();
+
+        App.bootstrapServices(new ValkyrjaFixture(container, new Config()), container, new Config());
+
+        expect(container.isSingleton(ApplicationServiceId.CliHttpConfigContract)).toBe(false);
+    });
+
+    it('bootstrapServices binds an Http application under the shared and the Http contract', () => {
+        const container = new Container();
+        const app = new HttpValkyrja(container, new Config());
+
+        App.bootstrapServices(app, container, new Config());
+
+        expect(container.getSingleton(ApplicationServiceId.ApplicationContract)).toBe(app);
+        expect(container.getSingleton(ApplicationServiceId.HttpApplicationContract)).toBe(app);
+        expect(container.isSingleton(ApplicationServiceId.CliApplicationContract)).toBe(false);
+    });
+
+    it('bootstrapServices binds a Cli application under the shared and the Cli contract', () => {
+        const container = new Container();
+        const app = new CliValkyrja(container, new Config());
+
+        App.bootstrapServices(app, container, new Config());
+
+        expect(container.getSingleton(ApplicationServiceId.ApplicationContract)).toBe(app);
+        expect(container.getSingleton(ApplicationServiceId.CliApplicationContract)).toBe(app);
+        expect(container.isSingleton(ApplicationServiceId.HttpApplicationContract)).toBe(false);
     });
 
     it('start bootstraps the application without debug mode', () => {
-        const app = App.start(new Config());
+        const app = AppFixture.start(new Config());
 
-        expect(app).toBeInstanceOf(Valkyrja);
+        expect(app).toBeInstanceOf(ValkyrjaFixture);
     });
 
     it('start invokes the default exception handler in debug mode', () => {
         const config = new Config('App', process.cwd(), undefined, undefined, true);
 
-        const app = App.start(config);
+        const app = AppFixture.start(config);
 
-        expect(app).toBeInstanceOf(Valkyrja);
+        expect(app).toBeInstanceOf(ValkyrjaFixture);
         expect(app.getDebugMode()).toBe(true);
     });
 

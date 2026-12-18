@@ -10,14 +10,14 @@ import { CliContainerDataProviderFixture } from './CliContainerDataProviderFixtu
 import { CliRoutingDataProviderFixture } from './CliRoutingDataProviderFixture.ts';
 import { CliRouteProviderFixture } from './CliRouteProviderFixture.ts';
 
+import type { CliComponentProviderContract } from '../../../../../src/Valkyrja/Application/Provider/Contract/CliComponentProviderContract.ts';
 import type { ComponentProviderContract } from '../../../../../src/Valkyrja/Application/Provider/Contract/ComponentProviderContract.ts';
 import type { ApplicationContract } from '../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
 import type { ServiceProviderContract } from '../../../../../src/Valkyrja/Container/Provider/Contract/ServiceProviderContract.ts';
 import type { ListenerProviderContract } from '../../../../../src/Valkyrja/Event/Provider/Contract/ListenerProviderContract.ts';
 import type { CliRouteProviderContract } from '../../../../../src/Valkyrja/Cli/Routing/Provider/Contract/CliRouteProviderContract.ts';
-import type { HttpRouteProviderContract } from '../../../../../src/Valkyrja/Http/Routing/Provider/Contract/HttpRouteProviderContract.ts';
 
-export class CliComponentProviderFixture implements ComponentProviderContract {
+export class CliComponentProviderFixture implements CliComponentProviderContract {
     getComponentProviders(_app: ApplicationContract): ComponentProviderContract[] {
         return [];
     }
@@ -32,9 +32,5 @@ export class CliComponentProviderFixture implements ComponentProviderContract {
 
     getCliProviders(_app: ApplicationContract): CliRouteProviderContract[] {
         return [new CliRouteProviderFixture()];
-    }
-
-    getHttpProviders(_app: ApplicationContract): HttpRouteProviderContract[] {
-        return [];
     }
 }

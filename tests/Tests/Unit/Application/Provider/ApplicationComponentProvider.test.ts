@@ -8,6 +8,8 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { CliComponentProviderContract } from '../../../../../src/Valkyrja/Application/Provider/Contract/CliComponentProviderContract.ts';
+import { HttpComponentProviderContract } from '../../../../../src/Valkyrja/Application/Provider/Contract/HttpComponentProviderContract.ts';
 import { ApplicationComponentProvider } from '../../../../../src/Valkyrja/Application/Provider/ApplicationComponentProvider.ts';
 import { ContainerComponentProvider } from '../../../../../src/Valkyrja/Container/Provider/ContainerComponentProvider.ts';
 import { EventComponentProvider } from '../../../../../src/Valkyrja/Event/Provider/EventComponentProvider.ts';
@@ -33,11 +35,11 @@ describe('ApplicationComponentProvider', () => {
         expect(new ApplicationComponentProvider().getEventProviders(app)).toHaveLength(0);
     });
 
-    it('getCliProviders is empty', () => {
-        expect(new ApplicationComponentProvider().getCliProviders(app)).toHaveLength(0);
+    it('does not implement CliComponentProviderContract', () => {
+        expect(CliComponentProviderContract.instanceOf(new ApplicationComponentProvider())).toBe(false);
     });
 
-    it('getHttpProviders is empty', () => {
-        expect(new ApplicationComponentProvider().getHttpProviders(app)).toHaveLength(0);
+    it('does not implement HttpComponentProviderContract', () => {
+        expect(HttpComponentProviderContract.instanceOf(new ApplicationComponentProvider())).toBe(false);
     });
 });

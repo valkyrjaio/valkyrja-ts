@@ -53,6 +53,7 @@ describe('WorkerHttp (functional)', () => {
         expect(container.has(ApplicationServiceId.CliConfigContract)).toBe(false);
         expect(container.has(ContainerServiceId.Contract)).toBe(true);
         expect(container.has(ApplicationServiceId.ApplicationContract)).toBe(true);
+        expect(container.getSingleton(ApplicationServiceId.HttpApplicationContract)).toBe(app);
     });
 
     it('serves a live GET / end to end through run(), writing the response back', () => {

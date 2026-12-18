@@ -8,6 +8,7 @@
 
 import { ApplicationServiceId } from '../../../Application/Constant/ApplicationServiceId.ts';
 import type { ApplicationContract } from '../../../Application/Kernel/Contract/ApplicationContract.ts';
+import type { HttpApplicationContract } from '../../../Application/Kernel/Contract/HttpApplicationContract.ts';
 import type { ContainerContract } from '../../../Container/Manager/Contract/ContainerContract.ts';
 import type { ServiceProviderContract } from '../../../Container/Provider/Contract/ServiceProviderContract.ts';
 import { HttpMessageServiceId } from '../../Message/Constant/HttpMessageServiceId.ts';
@@ -143,7 +144,7 @@ export class HttpRoutingServiceProvider implements ServiceProviderContract {
         const collection = container.getSingleton<RouteCollectionContract>(
             HttpRoutingServiceId.RouteCollectionContract,
         );
-        const app = container.getSingleton<ApplicationContract>(ApplicationServiceId.ApplicationContract);
+        const app = container.getSingleton<HttpApplicationContract>(ApplicationServiceId.HttpApplicationContract);
         const processor = container.getSingleton<ProcessorContract>(HttpRoutingServiceId.ProcessorContract);
 
         const controllers: Array<new (...args: unknown[]) => unknown> = [];

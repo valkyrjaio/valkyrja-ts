@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { ApplicationInfo } from '../../../src/Valkyrja/Application/Constant/ApplicationInfo.ts';
 import { Config } from '../../../src/Valkyrja/Application/Data/Config.ts';
 import { Directory } from '../../../src/Valkyrja/Application/Directory/Directory.ts';
-import { App } from '../../../src/Valkyrja/Application/Entry/Abstract/App.ts';
+import { Http } from '../../../src/Valkyrja/Application/Entry/Http.ts';
 import { Container } from '../../../src/Valkyrja/Container/Manager/Container.ts';
 
 import type { ApplicationContract } from '../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
@@ -21,9 +21,9 @@ describe('Application (functional)', () => {
     let config: Config;
 
     beforeEach(() => {
-        App.directory(Directory.basePath);
+        Http.directory(Directory.basePath);
         config = new Config();
-        app = App.app(config);
+        app = Http.app(config);
     });
 
     it('container returns the application container', () => {

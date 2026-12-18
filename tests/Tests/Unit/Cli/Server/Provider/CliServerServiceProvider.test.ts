@@ -29,6 +29,9 @@ import { CheckGlobalInteractionOptionsMiddleware } from '../../../../../../src/V
 import { CheckCommandForTypoMiddleware } from '../../../../../../src/Valkyrja/Cli/Server/Middleware/RouteNotMatched/CheckCommandForTypoMiddleware.ts';
 import { LogThrowableCaughtMiddleware } from '../../../../../../src/Valkyrja/Cli/Server/Middleware/ThrowableCaught/LogThrowableCaughtMiddleware.ts';
 import { OutputThrowableCaughtMiddleware } from '../../../../../../src/Valkyrja/Cli/Server/Middleware/ThrowableCaught/OutputThrowableCaughtMiddleware.ts';
+import { HttpListCommand } from '../../../../../../src/Valkyrja/Cli/Server/Command/HttpListCommand.ts';
+import { ExitCode } from '../../../../../../src/Valkyrja/Cli/Interaction/Enum/ExitCode.ts';
+import { HttpConfig } from '../../../../../../src/Valkyrja/Application/Data/HttpConfig.ts';
 import { CliServerServiceProvider } from '../../../../../../src/Valkyrja/Cli/Server/Provider/CliServerServiceProvider.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 import { LoggerContractId } from '../../../../../../src/Valkyrja/Log/Logger/Contract/LoggerContract.ts';
@@ -55,8 +58,8 @@ function fullContainer(config: object = { namespace: 'App' }): Container {
 }
 
 describe('CliServerServiceProvider', () => {
-    it('publishes all eleven server ids', () => {
-        expect(Object.keys(new CliServerServiceProvider().publishers())).toHaveLength(11);
+    it('publishes all twelve server ids', () => {
+        expect(Object.keys(new CliServerServiceProvider().publishers())).toHaveLength(12);
     });
 
     it.each([
@@ -86,6 +89,29 @@ describe('CliServerServiceProvider', () => {
         publish(container);
 
         expect(container.getSingleton(id)).toBeInstanceOf(Expected);
+    });
+
+    it('publishes an Http list command that reports Http as not configured without the binding', () => {
+        const container = fullContainer();
+
+        CliServerServiceProvider.publishHttpListCommand(container);
+
+        const command = container.getSingleton<HttpListCommand>(CliServerServiceId.HttpListCommand);
+
+        expect(command).toBeInstanceOf(HttpListCommand);
+        expect(command.run().getExitCode()).toBe(ExitCode.ERROR);
+    });
+
+    it('publishes an Http list command that reads the bound CliHttpConfigContract', () => {
+        const container = fullContainer();
+        const cliHttpConfig = { httpConfig: new HttpConfig() };
+        container.setSingleton(ApplicationServiceId.CliHttpConfigContract, cliHttpConfig);
+
+        CliServerServiceProvider.publishHttpListCommand(container);
+
+        const command = container.getSingleton<HttpListCommand>(CliServerServiceId.HttpListCommand);
+
+        expect((command as unknown as { cliHttpConfig: unknown }).cliHttpConfig).toBe(cliHttpConfig);
     });
 
     it('uses default option names when the config does not customize them', () => {

@@ -12,6 +12,7 @@ import type { RouteContract } from '../Data/Contract/RouteContract.ts';
 import type { CliRouteProviderContract } from './Contract/CliRouteProviderContract.ts';
 import type { HelpCommand } from '../../Server/Command/HelpCommand.ts';
 import type { ListBashCommand } from '../../Server/Command/ListBashCommand.ts';
+import type { HttpListCommand } from '../../Server/Command/HttpListCommand.ts';
 import type { ListCommand } from '../../Server/Command/ListCommand.ts';
 import type { VersionCommand } from '../../Server/Command/VersionCommand.ts';
 import { Message } from '../../Interaction/Message/Message.ts';
@@ -93,6 +94,12 @@ export class CliRoutingCliRouteProvider implements CliRouteProviderContract {
                     new OptionParameter('plain', 'Output version info without the banner', '', null, '', ['p']),
                 ],
             ),
+            new Route(
+                CliCommandName.HTTP_LIST,
+                'List all routes',
+                CliRoutingCliRouteProvider.httpListHandler,
+                () => new Message('A command to list all the routes present within the Http component.'),
+            ),
         ];
     }
 
@@ -106,6 +113,10 @@ export class CliRoutingCliRouteProvider implements CliRouteProviderContract {
 
     static helpHandler(this: void, container: ContainerContract, _route: RouteContract): OutputContract {
         return container.getSingleton<HelpCommand>(CliServerServiceId.HelpCommand).run();
+    }
+
+    static httpListHandler(this: void, container: ContainerContract, _route: RouteContract): OutputContract {
+        return container.getSingleton<HttpListCommand>(CliServerServiceId.HttpListCommand).run();
     }
 
     static versionHandler(this: void, container: ContainerContract, _route: RouteContract): OutputContract {

@@ -149,7 +149,9 @@ export interface CliRouteProviderContract {
 }
 ```
 
-The application returns each provider from `getCliProviders()`. See
+A component that returns CLI routes implements `CliComponentProviderContract`,
+and returns its route providers from `getCliProviders()`. The CLI application
+collects them from each component provider that implements that contract. See
 [Application](../Application/README.md).
 
 ### Decorator registration
@@ -602,14 +604,40 @@ list, because the input handler runs that stage before it matches a route.
 
 ## Built-in commands
 
-`CliServerServiceProvider` publishes four commands:
+`CliServerServiceProvider` publishes five commands:
 
-| Command     | Class             | Does                                   |
-| :---------- | :---------------- | :------------------------------------- |
-| `help`      | `HelpCommand`     | Print the help text for a command      |
-| `list`      | `ListCommand`     | List every command                     |
-| `list:bash` | `ListBashCommand` | List every command for bash completion |
-| `version`   | `VersionCommand`  | Print the framework version            |
+| Command     | Class             | Does                                             |
+| :---------- | :---------------- | :----------------------------------------------- |
+| `help`      | `HelpCommand`     | Print the help text for a command                |
+| `list`      | `ListCommand`     | List every command                               |
+| `list:bash` | `ListBashCommand` | List every command for bash completion           |
+| `version`   | `VersionCommand`  | Print the framework version                      |
+| `http:list` | `HttpListCommand` | List the routes of the application's HTTP config |
+
+### Reading HTTP
+
+`http:list` reads the HTTP routes. Cli does not register the HTTP components to
+do it. The command boots a fresh HTTP application from the HTTP config that your
+CLI config holds, and reads the route collection from that application's
+container. So the HTTP application's bindings never reach the CLI application.
+
+Implement `CliHttpConfigContract` on your CLI config class:
+
+```ts
+export class AppCliConfig extends CliConfig implements CliHttpConfigContract {
+    readonly httpConfig = new AppHttpConfig();
+}
+```
+
+The command boots the HTTP application with `Http.app()`. That step skips the
+process-wide steps of `start()`, so the CLI process keeps its own throwable
+handler, base directory, and start time.
+
+Warning: constructing an application sets `process.env.TZ`, and the timezone is
+process-wide. Give the HTTP config the same `timezone` as the CLI config.
+
+A config that does not implement `CliHttpConfigContract` makes `http:list` write
+an error and end with `ExitCode.ERROR`.
 
 `CliCommandName` also declares `data:generate`. **This port ships no
 `data:generate` command.** `sindri` owns that command.

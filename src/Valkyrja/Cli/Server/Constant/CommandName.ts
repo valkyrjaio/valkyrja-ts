@@ -11,5 +11,6 @@ export class CliCommandName {
     static readonly LIST: string = 'list' as const;
     static readonly LIST_BASH: string = 'list:bash' as const;
     static readonly VERSION: string = 'version' as const;
+    static readonly HTTP_LIST: string = 'http:list' as const;
     static readonly DATA_GENERATE: string = 'data:generate' as const;
 }

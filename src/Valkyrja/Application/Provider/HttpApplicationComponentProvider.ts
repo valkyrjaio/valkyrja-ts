@@ -6,10 +6,8 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import { ContainerComponentProvider } from '../../Container/Provider/ContainerComponentProvider.ts';
 import { HttpMessageComponentProvider } from '../../Http/Message/Provider/HttpMessageComponentProvider.ts';
 import { HttpMiddlewareComponentProvider } from '../../Http/Middleware/Provider/HttpMiddlewareComponentProvider.ts';
-import { HttpRoutingCliComponentProvider } from '../../Http/Routing/Provider/HttpRoutingCliComponentProvider.ts';
 import { HttpRoutingComponentProvider } from '../../Http/Routing/Provider/HttpRoutingComponentProvider.ts';
 import { HttpServerComponentProvider } from '../../Http/Server/Provider/HttpServerComponentProvider.ts';
 import { ApplicationComponentProvider } from './ApplicationComponentProvider.ts';
@@ -20,11 +18,10 @@ import type { ComponentProviderContract } from './Contract/ComponentProviderCont
 export class HttpApplicationComponentProvider extends ApplicationComponentProvider {
     override getComponentProviders(_app: ApplicationContract): ComponentProviderContract[] {
         return [
-            new ContainerComponentProvider(),
+            new ApplicationComponentProvider(),
             new HttpMessageComponentProvider(),
             new HttpMiddlewareComponentProvider(),
             new HttpRoutingComponentProvider(),
-            new HttpRoutingCliComponentProvider(),
             new HttpServerComponentProvider(),
         ];
     }

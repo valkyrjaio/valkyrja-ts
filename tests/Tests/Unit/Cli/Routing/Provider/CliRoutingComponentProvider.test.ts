@@ -8,6 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { HttpComponentProviderContract } from '../../../../../../src/Valkyrja/Application/Provider/Contract/HttpComponentProviderContract.ts';
 import { CliRoutingCliRouteProvider } from '../../../../../../src/Valkyrja/Cli/Routing/Provider/CliRoutingCliRouteProvider.ts';
 import { CliRoutingComponentProvider } from '../../../../../../src/Valkyrja/Cli/Routing/Provider/CliRoutingComponentProvider.ts';
 import { CliRoutingServiceProvider } from '../../../../../../src/Valkyrja/Cli/Routing/Provider/CliRoutingServiceProvider.ts';
@@ -24,9 +25,9 @@ describe('CliRoutingComponentProvider', () => {
         expect(provider.getCliProviders(app)[0]).toBeInstanceOf(CliRoutingCliRouteProvider);
     });
 
-    it('returns no component, event, or http providers', () => {
+    it('returns no component, or event providers, and no Http routes', () => {
         expect(provider.getComponentProviders(app)).toHaveLength(0);
         expect(provider.getEventProviders(app)).toHaveLength(0);
-        expect(provider.getHttpProviders(app)).toHaveLength(0);
+        expect(HttpComponentProviderContract.instanceOf(provider)).toBe(false);
     });
 });

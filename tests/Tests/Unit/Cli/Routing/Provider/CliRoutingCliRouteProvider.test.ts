@@ -23,13 +23,14 @@ describe('CliRoutingCliRouteProvider', () => {
         expect(new CliRoutingCliRouteProvider().getControllerClasses()).toStrictEqual([]);
     });
 
-    it('provides the help, list, list:bash, and version routes', () => {
+    it('provides the help, list, list:bash, version, and http:list routes', () => {
         const names = new CliRoutingCliRouteProvider().getRoutes().map((r) => r.getName());
 
         expect(names).toContain(CliCommandName.HELP);
         expect(names).toContain(CliCommandName.LIST);
         expect(names).toContain(CliCommandName.LIST_BASH);
         expect(names).toContain(CliCommandName.VERSION);
+        expect(names).toContain(CliCommandName.HTTP_LIST);
     });
 
     it('provides help text for every route', () => {
@@ -43,6 +44,7 @@ describe('CliRoutingCliRouteProvider', () => {
         ['listBashHandler', CliRoutingCliRouteProvider.listBashHandler, CliServerServiceId.ListBashCommand],
         ['helpHandler', CliRoutingCliRouteProvider.helpHandler, CliServerServiceId.HelpCommand],
         ['versionHandler', CliRoutingCliRouteProvider.versionHandler, CliServerServiceId.VersionCommand],
+        ['httpListHandler', CliRoutingCliRouteProvider.httpListHandler, CliServerServiceId.HttpListCommand],
     ])('%s resolves and runs its command', (_name, handler, id) => {
         const output = new Output();
         const container = new Container();

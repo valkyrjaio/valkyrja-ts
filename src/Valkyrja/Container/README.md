@@ -384,7 +384,7 @@ publishes a deferred id, and caches a singleton, when it answers a lookup a
 child handed to it:
 
 ```ts
-static getChildContainer(app: ApplicationContract, data: ContainerData): ContainerContract {
+static getChildContainer(app: HttpApplicationContract, data: ContainerData): ContainerContract {
     return new ChildContainer(app.getContainer(), data);
 }
 ```
@@ -460,7 +460,7 @@ protected override getSingletonWithoutChecks<T extends object>(id: string): T | 
 collection once in the parent, so every child reads one collection:
 
 ```ts
-static bootstrapParentServices(app: ApplicationContract): void {
+static bootstrapParentServices(app: HttpApplicationContract): void {
     app.getContainer().getSingleton<RouteCollectionContract>(HttpRoutingServiceId.RouteCollectionContract);
 }
 ```

@@ -6,21 +6,17 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import type { ApplicationContract } from './Contract/ApplicationContract.ts';
-import type { ConfigContract } from '../Data/Contract/ConfigContract.ts';
-import type { ComponentProviderContract } from '../Provider/Contract/ComponentProviderContract.ts';
-import type { ContainerContract } from '../../Container/Manager/Contract/ContainerContract.ts';
-import type { ServiceProviderContract } from '../../Container/Provider/Contract/ServiceProviderContract.ts';
-import type { ListenerProviderContract } from '../../Event/Provider/Contract/ListenerProviderContract.ts';
-import type { CliRouteProviderContract } from '../../Cli/Routing/Provider/Contract/CliRouteProviderContract.ts';
-import type { HttpRouteProviderContract } from '../../Http/Routing/Provider/Contract/HttpRouteProviderContract.ts';
+import type { ApplicationContract } from '../Contract/ApplicationContract.ts';
+import type { ConfigContract } from '../../Data/Contract/ConfigContract.ts';
+import type { ComponentProviderContract } from '../../Provider/Contract/ComponentProviderContract.ts';
+import type { ContainerContract } from '../../../Container/Manager/Contract/ContainerContract.ts';
+import type { ServiceProviderContract } from '../../../Container/Provider/Contract/ServiceProviderContract.ts';
+import type { ListenerProviderContract } from '../../../Event/Provider/Contract/ListenerProviderContract.ts';
 
-export class Valkyrja implements ApplicationContract {
+export abstract class Valkyrja implements ApplicationContract {
     protected providers: ComponentProviderContract[] = [];
     protected serviceProviders: ServiceProviderContract[] = [];
     protected eventProviders: ListenerProviderContract[] = [];
-    protected cliRouteProviders: CliRouteProviderContract[] = [];
-    protected httpRouteProviders: HttpRouteProviderContract[] = [];
 
     constructor(
         protected readonly container: ContainerContract,
@@ -89,38 +85,6 @@ export class Valkyrja implements ApplicationContract {
         this.eventProviders = [...new Set(providers.flat())];
 
         return this.eventProviders;
-    }
-
-    getCliProviders(): CliRouteProviderContract[] {
-        if (this.cliRouteProviders.length > 0) {
-            return this.cliRouteProviders;
-        }
-
-        const providers: CliRouteProviderContract[][] = [];
-
-        for (const provider of this.getProviders()) {
-            providers.push(provider.getCliProviders(this));
-        }
-
-        this.cliRouteProviders = [...new Set(providers.flat())];
-
-        return this.cliRouteProviders;
-    }
-
-    getHttpProviders(): HttpRouteProviderContract[] {
-        if (this.httpRouteProviders.length > 0) {
-            return this.httpRouteProviders;
-        }
-
-        const providers: HttpRouteProviderContract[][] = [];
-
-        for (const provider of this.getProviders()) {
-            providers.push(provider.getHttpProviders(this));
-        }
-
-        this.httpRouteProviders = [...new Set(providers.flat())];
-
-        return this.httpRouteProviders;
     }
 
     getDebugMode(): boolean {

@@ -12,6 +12,7 @@ export class CliServerServiceId {
     static readonly ListBashCommand = 'Valkyrja.Cli.Server.Command.ListBashCommand' as const;
     static readonly ListCommand = 'Valkyrja.Cli.Server.Command.ListCommand' as const;
     static readonly VersionCommand = 'Valkyrja.Cli.Server.Command.VersionCommand' as const;
+    static readonly HttpListCommand = 'Valkyrja.Cli.Server.Command.HttpListCommand' as const;
     static readonly LogThrowableCaughtMiddleware =
         'Valkyrja.Cli.Server.Middleware.ThrowableCaught.LogThrowableCaughtMiddleware' as const;
     static readonly OutputThrowableCaughtMiddleware =

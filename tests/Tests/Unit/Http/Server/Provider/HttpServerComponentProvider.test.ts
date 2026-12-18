@@ -8,6 +8,8 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { CliComponentProviderContract } from '../../../../../../src/Valkyrja/Application/Provider/Contract/CliComponentProviderContract.ts';
+import { HttpComponentProviderContract } from '../../../../../../src/Valkyrja/Application/Provider/Contract/HttpComponentProviderContract.ts';
 import { HttpServerComponentProvider } from '../../../../../../src/Valkyrja/Http/Server/Provider/HttpServerComponentProvider.ts';
 import { HttpServerServiceProvider } from '../../../../../../src/Valkyrja/Http/Server/Provider/HttpServerServiceProvider.ts';
 
@@ -22,10 +24,10 @@ describe('HttpServerComponentProvider', () => {
         expect(provider.getContainerProviders(app)[0]).toBeInstanceOf(HttpServerServiceProvider);
     });
 
-    it('returns no component, event, cli, or http providers', () => {
+    it('returns no component, event, or protocol providers', () => {
         expect(provider.getComponentProviders(app)).toHaveLength(0);
         expect(provider.getEventProviders(app)).toHaveLength(0);
-        expect(provider.getCliProviders(app)).toHaveLength(0);
-        expect(provider.getHttpProviders(app)).toHaveLength(0);
+        expect(CliComponentProviderContract.instanceOf(provider)).toBe(false);
+        expect(HttpComponentProviderContract.instanceOf(provider)).toBe(false);
     });
 });

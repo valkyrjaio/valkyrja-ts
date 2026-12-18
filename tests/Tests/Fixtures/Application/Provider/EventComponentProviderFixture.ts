@@ -12,8 +12,6 @@ import type { ComponentProviderContract } from '../../../../../src/Valkyrja/Appl
 import type { ApplicationContract } from '../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
 import type { ServiceProviderContract } from '../../../../../src/Valkyrja/Container/Provider/Contract/ServiceProviderContract.ts';
 import type { ListenerProviderContract } from '../../../../../src/Valkyrja/Event/Provider/Contract/ListenerProviderContract.ts';
-import type { CliRouteProviderContract } from '../../../../../src/Valkyrja/Cli/Routing/Provider/Contract/CliRouteProviderContract.ts';
-import type { HttpRouteProviderContract } from '../../../../../src/Valkyrja/Http/Routing/Provider/Contract/HttpRouteProviderContract.ts';
 
 export class EventComponentProviderFixture implements ComponentProviderContract {
     getComponentProviders(_app: ApplicationContract): ComponentProviderContract[] {
@@ -26,13 +24,5 @@ export class EventComponentProviderFixture implements ComponentProviderContract 
 
     getEventProviders(_app: ApplicationContract): ListenerProviderContract[] {
         return [new ListenerProviderFixture()];
-    }
-
-    getCliProviders(_app: ApplicationContract): CliRouteProviderContract[] {
-        return [];
-    }
-
-    getHttpProviders(_app: ApplicationContract): HttpRouteProviderContract[] {
-        return [];
     }
 }

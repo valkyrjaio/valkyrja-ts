@@ -12,8 +12,6 @@ import type { ApplicationContract } from '../../Application/Kernel/Contract/Appl
 import type { ComponentProviderContract } from '../../Application/Provider/Contract/ComponentProviderContract.ts';
 import type { ServiceProviderContract } from './Contract/ServiceProviderContract.ts';
 import type { ListenerProviderContract } from '../../Event/Provider/Contract/ListenerProviderContract.ts';
-import type { CliRouteProviderContract } from '../../Cli/Routing/Provider/Contract/CliRouteProviderContract.ts';
-import type { HttpRouteProviderContract } from '../../Http/Routing/Provider/Contract/HttpRouteProviderContract.ts';
 
 export class ContainerComponentProvider implements ComponentProviderContract {
     getComponentProviders(_app: ApplicationContract): ComponentProviderContract[] {
@@ -25,14 +23,6 @@ export class ContainerComponentProvider implements ComponentProviderContract {
     }
 
     getEventProviders(_app: ApplicationContract): ListenerProviderContract[] {
-        return [];
-    }
-
-    getCliProviders(_app: ApplicationContract): CliRouteProviderContract[] {
-        return [];
-    }
-
-    getHttpProviders(_app: ApplicationContract): HttpRouteProviderContract[] {
         return [];
     }
 }

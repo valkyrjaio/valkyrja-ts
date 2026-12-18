@@ -42,7 +42,7 @@ import { Route as RouteAttribute } from '../../../../../../src/Valkyrja/Http/Rou
 import { RouteHandler } from '../../../../../../src/Valkyrja/Http/Routing/Attribute/Route/RouteHandler.ts';
 import { attachMetadata, methodDecoratorContext } from '../../../../Fixtures/Attribute/DecoratorContextFixture.ts';
 
-import type { ApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
+import type { HttpApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/HttpApplicationContract.ts';
 import type { DynamicRouteContract } from '../../../../../../src/Valkyrja/Http/Routing/Data/Contract/DynamicRouteContract.ts';
 import type { MatcherContract } from '../../../../../../src/Valkyrja/Http/Routing/Matcher/Contract/MatcherContract.ts';
 import type { HttpRouteProviderContract } from '../../../../../../src/Valkyrja/Http/Routing/Provider/Contract/HttpRouteProviderContract.ts';
@@ -82,17 +82,18 @@ class ControllerRouteProvider implements HttpRouteProviderContract {
     }
 }
 
-function appStub(debugMode: boolean, httpProviders: HttpRouteProviderContract[] = []): ApplicationContract {
+function appStub(debugMode: boolean, httpProviders: HttpRouteProviderContract[] = []): HttpApplicationContract {
     return {
         getDebugMode: () => debugMode,
         getHttpProviders: () => httpProviders,
-    } as unknown as ApplicationContract;
+    } as unknown as HttpApplicationContract;
 }
 
-function baseContainer(app: ApplicationContract): Container {
+function baseContainer(app: HttpApplicationContract): Container {
     const container = new Container();
 
     container.setSingleton(ApplicationServiceId.ApplicationContract, app);
+    container.setSingleton(ApplicationServiceId.HttpApplicationContract, app);
     container.setSingleton(HttpMessageServiceId.ResponseFactoryContract, new ResponseFactory());
 
     return container;

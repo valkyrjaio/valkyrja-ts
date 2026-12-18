@@ -11,8 +11,8 @@ the provider tree. See [Container](../Container/README.md) for the container.
 
 ## Entry points
 
-The component ships two entry classes over two abstract bases. `WorkerHttp` sits
-in `Entry/Abstract/`, beside `App`, and a persistent entry extends it:
+The component ships three entry classes over one abstract base. `WorkerHttp`
+sits in `Entry/Abstract/`, beside `App`:
 
 | Class        | Runtime                           | Boots             |
 | :----------- | :-------------------------------- | :---------------- |
@@ -78,7 +78,9 @@ The child container keeps request state out of the parent. See
 child copies.
 
 `bootstrapParentServices()` resolves the route collection once in the parent, so
-every child reads one collection.
+every child reads one collection. `bootstrapChildContainer()` binds the child
+application under `ApplicationContract` and under `HttpApplicationContract`, so
+neither resolves to the parent.
 
 ### Customizing an entry class
 
@@ -137,11 +139,11 @@ application config.
 
 ### The three config classes
 
-| Class        | Implements           | Default root provider                     |
-| :----------- | :------------------- | :---------------------------------------- |
-| `Config`     | `ConfigContract`     | `ApplicationComponentProvider`            |
-| `HttpConfig` | `HttpConfigContract` | `HttpApplicationComponentProvider`        |
-| `CliConfig`  | `CliConfigContract`  | `CliWithHttpApplicationComponentProvider` |
+| Class        | Implements           | Default root provider              |
+| :----------- | :------------------- | :--------------------------------- |
+| `Config`     | `ConfigContract`     | `ApplicationComponentProvider`     |
+| `HttpConfig` | `HttpConfigContract` | `HttpApplicationComponentProvider` |
+| `CliConfig`  | `CliConfigContract`  | `CliApplicationComponentProvider`  |
 
 `HttpConfig` and `CliConfig` each add the middleware lists for their protocol.
 Each list holds binding keys, and not classes:
@@ -169,6 +171,22 @@ six lists. `CliConfig` ships a default for three of them:
 
 `HttpConfig` ships an empty list for each of its seven. See
 [Http](../Http/README.md) and [Cli](../Cli/README.md) for what each stage does.
+
+### Reading HTTP from the CLI
+
+`CliHttpConfigContract` declares the HTTP config that a command reads to boot an
+HTTP application:
+
+```ts
+export interface CliHttpConfigContract {
+    readonly httpConfig: HttpConfigContract;
+}
+```
+
+The contract has no default implementation, because no HTTP config is a usable
+default. Implement it on the application's CLI config class. The boot binds the
+config under `ApplicationServiceId.CliHttpConfigContract` when the config
+implements the contract.
 
 ### Your own config class
 
@@ -244,17 +262,30 @@ static start(config: ConfigContract): ApplicationContract {
    call keeps the first value.
 3. **The base directory.** `directory()` writes `config.dir` to
    `Directory.basePath`.
-4. **The application.** `app()` builds the container, builds the `Valkyrja`
-   application, and registers the services.
+4. **The application.** `app()` builds the container, builds the protocol's
+   application through `getApplication()`, and registers the services.
 
 `bootstrapServices()` then does the rest:
 
 1. Register the config under `ConfigContract`, under `Config`, and under the
    concrete id.
-2. Register the container under `ContainerServiceId.Contract`.
-3. Register the application under `ApplicationServiceId.ApplicationContract`.
-4. Run the config callbacks.
-5. Load the container data.
+2. Register the config under `CliHttpConfigContract`, when the config
+   implements that contract.
+3. Register the container under `ContainerServiceId.Contract`.
+4. Register the application under `ApplicationServiceId.ApplicationContract`,
+   and under the contract of its protocol.
+5. Run the config callbacks.
+6. Load the container data.
+
+A static method cannot be abstract, so `App` declares no `getApplication()`.
+`start()` and `app()` type `this` as an entry that declares one. The compiler
+therefore rejects `App.start()`, and accepts `Http.start()`:
+
+```ts
+const app = Http.start(new HttpConfig());
+
+app.getHttpProviders();
+```
 
 `loadContainerData()` publishes the data when the container does not hold it
 already, then merges it:
@@ -273,7 +304,7 @@ static loadContainerData(container: ContainerContract): void {
 
 ## The application
 
-`ApplicationContract` declares ten methods:
+`ApplicationContract` declares eight methods, and no protocol reader:
 
 ```ts
 export interface ApplicationContract {
@@ -282,24 +313,60 @@ export interface ApplicationContract {
     getProviders(): ComponentProviderContract[];
     getContainerProviders(): ServiceProviderContract[];
     getEventProviders(): ListenerProviderContract[];
-    getCliProviders(): CliRouteProviderContract[];
-    getHttpProviders(): HttpRouteProviderContract[];
     getDebugMode(): boolean;
     getEnvironment(): string;
     getVersion(): string;
 }
 ```
 
-`Valkyrja` is the implementation. It caches each provider list, so a second call
-for a list that holds one entry or more does no work.
+Each protocol gets its own application contract. The contract extends
+`ApplicationContract` and declares the reader for the routes of that protocol:
+
+```ts
+export interface HttpApplicationContract extends ApplicationContract {
+    getHttpProviders(): HttpRouteProviderContract[];
+}
+```
+
+| Contract                  | Declares             |
+| :------------------------ | :------------------- |
+| `HttpApplicationContract` | `getHttpProviders()` |
+| `CliApplicationContract`  | `getCliProviders()`  |
+
+TypeScript has no interface at run time. Each contract has an `instanceOf()`
+type guard, and the guard checks for the protocol getter:
+
+```ts
+if (HttpApplicationContract.instanceOf(app)) {
+    app.getHttpProviders();
+}
+```
+
+`Kernel/Abstract/Valkyrja` holds the shared logic. `HttpValkyrja` and
+`CliValkyrja` extend it, and each one adds the reader for its protocol. The
+reader collects from each provider that implements the protocol's component
+provider contract, and passes over every other provider.
+
+Each entry builds the application for its protocol:
+
+| Entry        | Builds         |
+| :----------- | :------------- |
+| `Http`       | `HttpValkyrja` |
+| `WorkerHttp` | `HttpValkyrja` |
+| `Cli`        | `CliValkyrja`  |
+
+The application caches each provider list, so a second call for a list that
+holds one entry or more does no work.
 
 Warning: each cache guard tests the list for a length. A list that resolves to
 empty therefore has no cached state, and every later call builds it again. An
 application that registers no listener provider rebuilds the event provider list
 on each `getEventProviders()` call.
 
-`ChildApplication` wraps a parent and one container. Every method delegates to
-the parent, and `getContainer()` returns the child container.
+`HttpChildApplication` wraps an HTTP parent and one container. Every method
+delegates to the parent, and `getContainer()` returns the child container. The
+shared forwarding sits in `Kernel/Abstract/ChildApplication`. Cli has no child,
+because a Cli process runs one command and exits.
 
 ## The provider hierarchy
 
@@ -310,8 +377,6 @@ export interface ComponentProviderContract {
     getComponentProviders(app: ApplicationContract): ComponentProviderContract[];
     getContainerProviders(app: ApplicationContract): ServiceProviderContract[];
     getEventProviders(app: ApplicationContract): ListenerProviderContract[];
-    getCliProviders(app: ApplicationContract): CliRouteProviderContract[];
-    getHttpProviders(app: ApplicationContract): HttpRouteProviderContract[];
 }
 ```
 
@@ -320,8 +385,20 @@ export interface ComponentProviderContract {
 | `getComponentProviders()` | The component providers this one depends on                    |
 | `getContainerProviders()` | The service providers, see [Container](../Container/README.md) |
 | `getEventProviders()`     | The listener providers, see [Event](../Event/README.md)        |
-| `getCliProviders()`       | The CLI route providers, see [Cli](../Cli/README.md)           |
-| `getHttpProviders()`      | The HTTP route providers, see [Http](../Http/README.md)        |
+
+Each protocol also gets its own component provider contract. The contract
+extends `ComponentProviderContract` and declares the getter for the routes of
+that protocol:
+
+| Contract                        | Declares             |
+| :------------------------------ | :------------------- |
+| `HttpComponentProviderContract` | `getHttpProviders()` |
+| `CliComponentProviderContract`  | `getCliProviders()`  |
+
+Each contract has an `instanceOf()` type guard that checks for the protocol
+getter, so a provider implements the contract when it declares that getter. A
+component implements only the protocol contracts it returns routes for. See
+[Http](../Http/README.md) and [Cli](../Cli/README.md) for the route providers.
 
 ### Loading order
 
@@ -340,7 +417,7 @@ protected collectProviders(provider: ComponentProviderContract): void {
 
 A component that another component depends on therefore registers first.
 
-Each of the four typed lists is flattened and deduplicated:
+Each typed list is flattened and deduplicated:
 
 ```ts
 this.serviceProviders = [...new Set(providers.flat())];
@@ -352,23 +429,24 @@ two separate instances of one provider class. Two providers that each return
 
 ### The built-in component providers
 
-| Class                                     | Returns                                                                                 |
-| :---------------------------------------- | :-------------------------------------------------------------------------------------- |
-| `ApplicationComponentProvider`            | Container and Event                                                                     |
-| `HttpApplicationComponentProvider`        | Container, and the HTTP message, middleware, routing, routing CLI, and server providers |
-| `CliApplicationComponentProvider`         | Container and the four CLI components                                                   |
-| `CliWithHttpApplicationComponentProvider` | The CLI set, and the HTTP routing CLI provider                                          |
+| Class                              | Returns                                                                                         |
+| :--------------------------------- | :---------------------------------------------------------------------------------------------- |
+| `ApplicationComponentProvider`     | Container and Event                                                                             |
+| `HttpApplicationComponentProvider` | `ApplicationComponentProvider`, and the HTTP message, middleware, routing, and server providers |
+| `CliApplicationComponentProvider`  | `ApplicationComponentProvider`, and the four CLI components                                     |
 
-Each of the last three extends `ApplicationComponentProvider` and overrides
-`getComponentProviders()`.
+Each of the last two extends `ApplicationComponentProvider` and overrides
+`getComponentProviders()`. The port ships no provider for a combination of
+protocols. Cli reads HTTP by booting an HTTP application. See
+[Cli](../Cli/README.md).
 
 ### Writing a component provider
 
-Return the providers for your component, and return an empty array for each kind
-your component does not use:
+Return the providers for your component. Implement the contract of each
+protocol your component returns routes for, and only those:
 
 ```ts
-export class AppComponentProvider implements ComponentProviderContract {
+export class AppComponentProvider implements HttpComponentProviderContract {
     getComponentProviders(_app: ApplicationContract): ComponentProviderContract[] {
         return [new HttpApplicationComponentProvider()];
     }
@@ -381,12 +459,8 @@ export class AppComponentProvider implements ComponentProviderContract {
         return [];
     }
 
-    getCliProviders(_app: ApplicationContract): CliRouteProviderContract[] {
-        return [];
-    }
-
     getHttpProviders(_app: ApplicationContract): HttpRouteProviderContract[] {
-        return [];
+        return [new AppHttpRouteProvider()];
     }
 }
 ```
@@ -463,13 +537,16 @@ on each start.
 
 ## Container bindings
 
-| Id                                         | Holds                      |
-| :----------------------------------------- | :------------------------- |
-| `ApplicationServiceId.ApplicationContract` | The application            |
-| `ApplicationServiceId.ConfigContract`      | The config                 |
-| `ApplicationServiceId.Config`              | The config                 |
-| `ApplicationServiceId.HttpConfigContract`  | An `HttpConfig`, when used |
-| `ApplicationServiceId.CliConfigContract`   | A `CliConfig`, when used   |
+| Id                                             | Holds                                            |
+| :--------------------------------------------- | :----------------------------------------------- |
+| `ApplicationServiceId.ApplicationContract`     | The application                                  |
+| `ApplicationServiceId.HttpApplicationContract` | An HTTP application                              |
+| `ApplicationServiceId.CliApplicationContract`  | A CLI application                                |
+| `ApplicationServiceId.ConfigContract`          | The config                                       |
+| `ApplicationServiceId.Config`                  | The config                                       |
+| `ApplicationServiceId.HttpConfigContract`      | An `HttpConfig`, when used                       |
+| `ApplicationServiceId.CliConfigContract`       | A `CliConfig`, when used                         |
+| `ApplicationServiceId.CliHttpConfigContract`   | A config that implements `CliHttpConfigContract` |
 
 The entry point registers each of these directly. No service provider publishes
 them.
