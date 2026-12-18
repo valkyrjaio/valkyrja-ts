@@ -8,6 +8,12 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { ApplicationServiceId } from '../../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
+import { Directory } from '../../../../../../src/Valkyrja/Application/Directory/Directory.ts';
+import { Cli } from '../../../../../../src/Valkyrja/Application/Entry/Cli.ts';
+import { Http } from '../../../../../../src/Valkyrja/Application/Entry/Http.ts';
+import { CliRoutingServiceId } from '../../../../../../src/Valkyrja/Cli/Routing/Constant/CliRoutingServiceId.ts';
+import { CliServerServiceId } from '../../../../../../src/Valkyrja/Cli/Server/Constant/CliServerServiceId.ts';
 import { CliConfig } from '../../../../../../src/Valkyrja/Application/Data/CliConfig.ts';
 import { HttpConfig } from '../../../../../../src/Valkyrja/Application/Data/HttpConfig.ts';
 import { HttpApplicationComponentProvider } from '../../../../../../src/Valkyrja/Application/Provider/HttpApplicationComponentProvider.ts';
@@ -73,7 +79,11 @@ describe('HttpListCommand', () => {
         const text = textOf(output);
         expect(text).toContain('/users');
         expect(text).toContain('users.index');
-        expect(text).toContain('Regex:');
+        // Only the dynamic route with a built regex prints a Regex line.
+        expect(text.split('Regex:')).toHaveLength(2);
+        expect(text).toContain('/users/(\\d+)');
+        // The routes print sorted by path, so the posts block ends where the first users route starts.
+        expect(text.slice(text.indexOf('/posts/{id}'), text.indexOf('/users'))).not.toContain('Regex:');
     });
 
     it('returns an error when there are no routes', () => {
@@ -110,6 +120,44 @@ describe('HttpListCommand', () => {
 
         expect(output.getExitCode()).toBe(ExitCode.SUCCESS);
         expect(textOf(output)).toContain('welcome');
+    });
+
+    it('boots Http in its own container and leaves the Cli process state alone', () => {
+        const httpConfig = new HttpConfig(
+            'App',
+            process.cwd(),
+            '1.0.0',
+            'production',
+            false,
+            'UTC',
+            'some_secret_app_key',
+            'App/Provider/Data',
+            'App/Provider/Data',
+            [new HttpApplicationComponentProvider(), new WelcomeComponentProviderFixture()],
+        );
+        const cliConfig = Object.assign(new CliConfig(), { httpConfig });
+        const cliApp = Cli.app(cliConfig);
+        const cliContainer = cliApp.getContainer();
+        cliContainer.setSingleton(CliRoutingServiceId.RouteContract, cliRoute);
+
+        const basePath = Directory.basePath;
+        const appStart = vi.spyOn(Http, 'appStart');
+        const directory = vi.spyOn(Http, 'directory');
+        const throwableHandler = vi.spyOn(Http, 'bootstrapThrowableHandler');
+
+        const output = cliContainer.getSingleton<HttpListCommand>(CliServerServiceId.HttpListCommand).run();
+
+        expect(output.getExitCode()).toBe(ExitCode.SUCCESS);
+        expect(textOf(output)).toContain('welcome');
+        expect(cliContainer.getSingleton(ApplicationServiceId.ApplicationContract)).toBe(cliApp);
+        expect(cliContainer.isSingleton(ApplicationServiceId.HttpApplicationContract)).toBe(false);
+        expect(cliContainer.isSingleton(ApplicationServiceId.HttpConfigContract)).toBe(false);
+        expect(cliContainer.isSingleton(HttpRoutingServiceId.RouteCollectionContract)).toBe(false);
+        expect(cliContainer.has(HttpRoutingServiceId.RouteCollectionContract)).toBe(false);
+        expect(Directory.basePath).toBe(basePath);
+        expect(appStart).not.toHaveBeenCalled();
+        expect(directory).not.toHaveBeenCalled();
+        expect(throwableHandler).not.toHaveBeenCalled();
     });
 
     it('exposes help text', () => {
