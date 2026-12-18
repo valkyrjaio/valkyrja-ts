@@ -143,6 +143,14 @@ export function statusCodeIsRedirect(code: StatusCode): boolean {
 }
 
 export function statusCodeIsError(code: StatusCode): boolean {
+    return statusCodeIsClientError(code) || statusCodeIsServerError(code);
+}
+
+export function statusCodeIsClientError(code: StatusCode): boolean {
+    return code >= StatusCode.BAD_REQUEST && code < StatusCode.INTERNAL_SERVER_ERROR;
+}
+
+export function statusCodeIsServerError(code: StatusCode): boolean {
     return code >= StatusCode.INTERNAL_SERVER_ERROR;
 }
 
