@@ -70,7 +70,7 @@ jobs:
   # as `CI / Tools / <Tool> / …`.
   tools:
     name: Tools
-    uses: valkyrjaio/.github/.github/workflows/_ts-ci-tools.yml@c5a0bd4edba01474c01e513f13510097f505b324
+    uses: valkyrjaio/.github/.github/workflows/_ts-ci-tools.yml@fb7fa7f7a27df3accaa4a227e89787146c61ab71
     with:
       eslint-additional-directory: '.github/ci/typescript'
       source-paths: |
