@@ -59,7 +59,7 @@ container for each request:
 
 ```ts
 static handle(
-    app: ApplicationContract,
+    app: HttpApplicationContract,
     data: ContainerData,
     nodeRequest: IncomingMessage,
     nodeResponse: ServerResponse,
@@ -244,7 +244,7 @@ A callback takes the application, so it reaches the container through
 `App.start()` runs four steps:
 
 ```ts
-static start(config: ConfigContract): ApplicationContract {
+static start<T extends ApplicationContract>(this: ProtocolApp<T>, config: ConfigContract): T {
     if (config.debugMode) {
         this.defaultExceptionHandler();
     }
