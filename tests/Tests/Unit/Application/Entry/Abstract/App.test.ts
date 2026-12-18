@@ -43,6 +43,20 @@ describe('App', () => {
         expect(App.getContainer()).toBeInstanceOf(Container);
     });
 
+    it('start does not compile on the abstract entry, which builds no application', () => {
+        expect(() => {
+            // @ts-expect-error -- App declares no getApplication, so the this type rejects the call.
+            App.start(new Config());
+        }).toThrow(TypeError);
+    });
+
+    it('app does not compile on the abstract entry, which builds no application', () => {
+        expect(() => {
+            // @ts-expect-error -- App declares no getApplication, so the this type rejects the call.
+            App.app(new Config());
+        }).toThrow(TypeError);
+    });
+
     it('getThrowableHandler returns an enableable handler', () => {
         const handler = App.getThrowableHandler();
 
