@@ -342,6 +342,9 @@ export interface ResponseFactoryContract {
 ```
 
 `StatusCode` and `StatusText` hold the status codes and their reason phrases.
+The status class functions follow RFC 9110: `statusCodeIsRedirect` covers
+3xx, `statusCodeIsClientError` covers 4xx, `statusCodeIsServerError` covers
+5xx, and `statusCodeIsError` covers 4xx and 5xx together.
 `ProtocolVersion`, `Scheme`, and `SameSite` hold the other message enums.
 
 ## Structs
