@@ -9,6 +9,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { Header } from '../../../../../../src/Valkyrja/Http/Message/Header/Header.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 import { HttpHeaderInvalidNameException } from '../../../../../../src/Valkyrja/Http/Message/Header/Throwable/Exception/HttpHeaderInvalidNameException.ts';
 
 import type { ValueContract } from '../../../../../../src/Valkyrja/Http/Message/Header/Value/Contract/ValueContract.ts';
@@ -70,4 +72,21 @@ describe('Header', () => {
         expect(header.getValues()).toStrictEqual([value]);
         expect(header.getHeaderLine()).toBe('application/json');
     });
+
+    it.for(VectorLoaderFixture.provide('http.message.header.header.from-value'))(
+        'from-value: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const header = Header.fromValue(String(input));
+
+                return {
+                    name: header.getName(),
+                    normalizedName: header.getNormalizedName(),
+                    values: header.getValues().map(String),
+                    headerLine: header.getHeaderLine(),
+                    string: header.toString(),
+                };
+            });
+        },
+    );
 });

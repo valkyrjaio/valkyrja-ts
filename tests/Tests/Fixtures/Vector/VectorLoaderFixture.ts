@@ -1,0 +1,238 @@
+/*
+ * This file is part of the Valkyrja Framework package.
+ *
+ * Copyright (c) 2016-present Melech Mizrachi
+ *
+ * Released under the MIT License. See LICENSE.md for details.
+ */
+
+import { execFileSync } from 'node:child_process';
+import {
+    copyFileSync,
+    existsSync,
+    mkdtempSync,
+    readdirSync,
+    readFileSync,
+    realpathSync,
+    rmSync,
+    statSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import type { VectorCaseContract } from './Contract/VectorCaseContract.ts';
+
+export class VectorLoaderFixture {
+    /**
+     * The environment variable that holds the path to the architecture checkout.
+     */
+    static readonly PATH_VARIABLE = 'VALKYRJA_VECTORS_PATH';
+
+    /**
+     * The fixture copies that this test process made, removed when the process ends.
+     */
+    private static readonly copies: string[] = [];
+
+    /**
+     * @param architecturePath The absolute path to the architecture checkout
+     * @param manifestPath     The absolute path to parity.json
+     */
+    constructor(
+        private readonly architecturePath: string,
+        private readonly manifestPath: string,
+    ) {}
+
+    /**
+     * Create a loader from the environment and the manifest at the root of this repository.
+     */
+    static fromEnvironment(): VectorLoaderFixture {
+        const path = process.env[VectorLoaderFixture.PATH_VARIABLE];
+
+        if (path === undefined || path === '' || !VectorLoaderFixture.isDirectory(join(path, 'component'))) {
+            throw new Error(
+                `Set ${VectorLoaderFixture.PATH_VARIABLE} to the absolute path of an architecture checkout at the pinned revision`,
+            );
+        }
+
+        return new VectorLoaderFixture(path, fileURLToPath(new URL('../../../../parity.json', import.meta.url)));
+    }
+
+    /**
+     * Get the cases of one operation as data provider rows.
+     */
+    static provide(operation: string): VectorCaseContract[] {
+        const loader = VectorLoaderFixture.fromEnvironment();
+        const component = operation.split('.')[0] ?? '';
+        const file = join(
+            loader.architecturePath,
+            'component',
+            component,
+            'vectors',
+            `${operation.slice(component.length + 1)}.json`,
+        );
+
+        if (!existsSync(file)) {
+            throw new Error(`No vectors exist for the operation \`${operation}\``);
+        }
+
+        const vector = loader.readJson(file);
+        const compare = vector['compare'] === 'subset' ? 'subset' : 'exact';
+        const declared = loader.getDeclaredComponents().includes(component);
+        const cases = Array.isArray(vector['cases']) ? (vector['cases'] as Record<string, unknown>[]) : [];
+
+        return cases.map((vectorCase: Record<string, unknown>): VectorCaseContract => {
+            const row: Record<string, unknown> = { ...vectorCase, compare, declared };
+
+            if ('input' in vectorCase) {
+                row['input'] = loader.resolveFixtures(component, vectorCase['input']);
+            }
+
+            return row as unknown as VectorCaseContract;
+        });
+    }
+
+    /**
+     * Report whether a path is a directory.
+     */
+    private static isDirectory(path: string): boolean {
+        return existsSync(path) && statSync(path).isDirectory();
+    }
+
+    /**
+     * Remove a fixture copy and its directory when the test process ends.
+     */
+    private static removeOnExit(directory: string): void {
+        if (VectorLoaderFixture.copies.length === 0) {
+            process.on('exit', (): void => {
+                for (const copy of VectorLoaderFixture.copies) {
+                    rmSync(copy, { recursive: true, force: true });
+                }
+            });
+        }
+
+        VectorLoaderFixture.copies.push(directory);
+    }
+
+    /**
+     * Get the architecture revision that the manifest pins.
+     */
+    getPinnedRevision(): string {
+        const vectors = this.readJson(this.manifestPath)['vectors'];
+
+        return typeof vectors === 'string' ? vectors : '';
+    }
+
+    /**
+     * Get the revision of the architecture checkout, or null when the checkout is not a git checkout of its own.
+     */
+    getCheckoutRevision(): string | null {
+        // A copy inside another repository would report that repository's revision, so the top level must be the checkout.
+        const topLevel = this.runGit(['rev-parse', '--show-toplevel']);
+
+        if (topLevel === null || realpathSync(topLevel[0] ?? '') !== realpathSync(this.architecturePath)) {
+            return null;
+        }
+
+        return this.runGit(['rev-parse', 'HEAD'])?.[0] ?? null;
+    }
+
+    /**
+     * Get the paths that differ from the checkout's revision.
+     */
+    getCheckoutChanges(): string[] {
+        return this.runGit(['status', '--porcelain', '--', 'component']) ?? [];
+    }
+
+    /**
+     * Get the components that the manifest declares.
+     */
+    getDeclaredComponents(): string[] {
+        const components = this.readJson(this.manifestPath)['components'];
+
+        return Array.isArray(components) ? components.map(String) : [];
+    }
+
+    /**
+     * Get the components that have vectors in the architecture checkout.
+     */
+    getKnownComponents(): string[] {
+        const directory = join(this.architecturePath, 'component');
+
+        return readdirSync(directory)
+            .filter((component: string): boolean =>
+                VectorLoaderFixture.isDirectory(join(directory, component, 'vectors')),
+            )
+            .sort();
+    }
+
+    /**
+     * Get the operation ids of one component.
+     */
+    getOperations(component: string): string[] {
+        const directory = join(this.architecturePath, 'component', component, 'vectors');
+
+        return readdirSync(directory)
+            .filter((file: string): boolean => file.endsWith('.json'))
+            .map((file: string): string => {
+                const operation = this.readJson(join(directory, file))['operation'];
+
+                return typeof operation === 'string' ? operation : '';
+            })
+            .sort();
+    }
+
+    /**
+     * Run a git command in the architecture checkout, and get its output lines, or null when the command fails.
+     */
+    private runGit(args: string[]): string[] | null {
+        try {
+            const output = execFileSync('git', ['-C', this.architecturePath, ...args], {
+                encoding: 'utf8',
+                stdio: ['ignore', 'pipe', 'ignore'],
+            });
+
+            return output.split('\n').filter((line: string): boolean => line !== '');
+        } catch {
+            return null;
+        }
+    }
+
+    /**
+     * Replace each fixture reference in an input with the path of a fresh copy of the fixture.
+     */
+    private resolveFixtures(component: string, input: unknown): unknown {
+        if (Array.isArray(input)) {
+            return input.map((value: unknown): unknown => this.resolveFixtures(component, value));
+        }
+
+        if (input === null || typeof input !== 'object') {
+            return input;
+        }
+
+        const map = input as Record<string, unknown>;
+        const keys = Object.keys(map);
+
+        if (keys.length === 1 && keys[0] === 'fixture') {
+            const source = join(this.architecturePath, 'component', component, 'fixtures', String(map['fixture']));
+            const directory = mkdtempSync(join(tmpdir(), 'valkyrja-vector-'));
+            const target = join(directory, basename(source));
+
+            VectorLoaderFixture.removeOnExit(directory);
+            copyFileSync(source, target);
+
+            return target;
+        }
+
+        return Object.fromEntries(
+            keys.map((key: string): [string, unknown] => [key, this.resolveFixtures(component, map[key])]),
+        );
+    }
+
+    /**
+     * Read a JSON file into a map.
+     */
+    private readJson(path: string): Record<string, unknown> {
+        return JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>;
+    }
+}
