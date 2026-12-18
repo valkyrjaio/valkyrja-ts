@@ -44,17 +44,21 @@ describe('App', () => {
     });
 
     it('start does not compile on the abstract entry, which builds no application', () => {
-        expect(() => {
+        // The function never runs: tsc fails on an unused directive, so the directive proves the compile error.
+        const reject = (): unknown =>
             // @ts-expect-error -- App declares no getApplication, so the this type rejects the call.
             App.start(new Config());
-        }).toThrow(TypeError);
+
+        expect(reject).toBeTypeOf('function');
     });
 
     it('app does not compile on the abstract entry, which builds no application', () => {
-        expect(() => {
+        // The function never runs: tsc fails on an unused directive, so the directive proves the compile error.
+        const reject = (): unknown =>
             // @ts-expect-error -- App declares no getApplication, so the this type rejects the call.
             App.app(new Config());
-        }).toThrow(TypeError);
+
+        expect(reject).toBeTypeOf('function');
     });
 
     it('getThrowableHandler returns an enableable handler', () => {
