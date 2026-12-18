@@ -10,6 +10,8 @@ import { describe, expect, it } from 'vitest';
 
 import { Port } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Type/Port.ts';
 import { HttpUriInvalidPortException } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Throwable/Exception/HttpUriInvalidPortException.ts';
+import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 describe('Port', () => {
     it('accepts a valid port and exposes its value', () => {
@@ -31,4 +33,15 @@ describe('Port', () => {
     it('rejects non-numeric values', () => {
         expect(() => Port.fromValue('80')).toThrow(HttpUriInvalidPortException);
     });
+});
+
+describe('Port vectors', () => {
+    it.for(VectorLoaderFixture.provide('http.message.uri.type.port.from-value'))(
+        'from-value: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                return Port.fromValue(input).asValue();
+            });
+        },
+    );
 });

@@ -16,6 +16,37 @@ import { HttpStreamStreamTellException } from '../../../../../../src/Valkyrja/Ht
 import { HttpStreamUnreadableStreamException } from '../../../../../../src/Valkyrja/Http/Message/Stream/Throwable/Exception/HttpStreamUnreadableStreamException.ts';
 import { HttpStreamUnseekableStreamException } from '../../../../../../src/Valkyrja/Http/Message/Stream/Throwable/Exception/HttpStreamUnseekableStreamException.ts';
 import { HttpStreamUnwritableStreamException } from '../../../../../../src/Valkyrja/Http/Message/Stream/Throwable/Exception/HttpStreamUnwritableStreamException.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorConsumerExceptionFixture } from '../../../../Fixtures/Vector/VectorConsumerExceptionFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+import type { VectorStepContract } from '../../../../Fixtures/Vector/Contract/VectorStepContract.ts';
+
+/**
+ * Build the stream that a vector input names, run its steps, and project each result.
+ */
+function runStreamVector(input: unknown): unknown[] {
+    const { mode, steps } = input as { mode?: string; steps: VectorStepContract[] };
+    const modeCase = Object.values(Mode).find((value: Mode): boolean => value === mode);
+
+    if (mode !== undefined && modeCase === undefined) {
+        throw new VectorConsumerExceptionFixture(`The mode \`${mode}\` is not a Mode case`);
+    }
+
+    const stream = modeCase === undefined ? new Stream() : new Stream('', modeCase);
+
+    return VectorAssertFixture.runVectorSteps(stream, steps, (call: string, result: unknown): unknown => {
+        if (call === 'detach') {
+            return result !== null;
+        }
+
+        if (call === 'getMetadata') {
+            return Object.keys(result as Record<string, unknown>).length;
+        }
+
+        return result ?? null;
+    });
+}
 
 describe('Stream', () => {
     it('reads its contents and reports its size', () => {
@@ -103,4 +134,97 @@ describe('Stream', () => {
         expect(() => writeOnly.read(1)).toThrow(HttpStreamUnreadableStreamException);
         expect(writeOnly.toString()).toBe('');
     });
+
+    it.for(VectorLoaderFixture.provide('http.message.stream.stream.close'))(
+        'close: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, runStreamVector);
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.stream.stream.detach'))(
+        'detach: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, runStreamVector);
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.stream.stream.eof'))('eof: $id', async (vectorCase, context) => {
+        await VectorAssertFixture.assertVector(vectorCase, context, runStreamVector);
+    });
+
+    it.for(VectorLoaderFixture.provide('http.message.stream.stream.get-contents'))(
+        'get-contents: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, runStreamVector);
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.stream.stream.get-metadata-item'))(
+        'get-metadata-item: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, runStreamVector);
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.stream.stream.get-size'))(
+        'get-size: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, runStreamVector);
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.stream.stream.is-readable'))(
+        'is-readable: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, runStreamVector);
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.stream.stream.is-seekable'))(
+        'is-seekable: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, runStreamVector);
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.stream.stream.is-writable'))(
+        'is-writable: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, runStreamVector);
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.stream.stream.read'))('read: $id', async (vectorCase, context) => {
+        await VectorAssertFixture.assertVector(vectorCase, context, runStreamVector);
+    });
+
+    it.for(VectorLoaderFixture.provide('http.message.stream.stream.rewind'))(
+        'rewind: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, runStreamVector);
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.stream.stream.seek'))('seek: $id', async (vectorCase, context) => {
+        await VectorAssertFixture.assertVector(vectorCase, context, runStreamVector);
+    });
+
+    it.for(VectorLoaderFixture.provide('http.message.stream.stream.tell'))('tell: $id', async (vectorCase, context) => {
+        await VectorAssertFixture.assertVector(vectorCase, context, runStreamVector);
+    });
+
+    it.for(VectorLoaderFixture.provide('http.message.stream.stream.to-string'))(
+        'to-string: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, runStreamVector);
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.stream.stream.write'))(
+        'write: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, runStreamVector);
+        },
+    );
 });

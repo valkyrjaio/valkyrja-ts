@@ -6,10 +6,57 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { SameSite } from '../../../../../../../src/Valkyrja/Http/Message/Enum/SameSite.ts';
 import { Cookie } from '../../../../../../../src/Valkyrja/Http/Message/Header/Value/Cookie.ts';
+import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+interface CookieVectorInput {
+    readonly now: number;
+    readonly cookie: {
+        readonly name: string;
+        readonly value?: string;
+        readonly expire?: number;
+        readonly path?: string;
+        readonly domain?: string;
+        readonly secure?: boolean;
+        readonly httpOnly?: boolean;
+        readonly raw?: boolean;
+        readonly sameSite?: string;
+    };
+}
+
+/**
+ * Build the cookie of a vector input with the clock frozen at the input's `now`, and project it.
+ */
+function withFrozenVectorTime(input: unknown, project: (cookie: Cookie) => unknown): unknown {
+    const { now, cookie } = input as CookieVectorInput;
+
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(now * 1000);
+
+    try {
+        return project(
+            new Cookie(
+                cookie.name,
+                cookie.value,
+                cookie.expire,
+                cookie.path,
+                cookie.domain,
+                cookie.secure,
+                cookie.httpOnly,
+                cookie.raw,
+                cookie.sameSite === undefined
+                    ? undefined
+                    : SameSite[cookie.sameSite.toUpperCase() as keyof typeof SameSite],
+            ),
+        );
+    } finally {
+        vi.useRealTimers();
+    }
+}
 
 describe('Cookie', () => {
     it('exposes its defaults', () => {
@@ -76,4 +123,51 @@ describe('Cookie', () => {
     it('omits the httponly flag when the cookie is not http-only', () => {
         expect(new Cookie('session', 'abc').withHttpOnly(false).toString()).not.toContain('httponly');
     });
+
+    it.for(VectorLoaderFixture.provide('http.message.header.value.cookie.construct'))(
+        'construct: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+                withFrozenVectorTime(input, (cookie: Cookie) => ({
+                    name: cookie.getName(),
+                    value: cookie.getValue(),
+                    expire: cookie.getExpire(),
+                    path: cookie.getPath(),
+                    domain: cookie.getDomain(),
+                    secure: cookie.isSecure(),
+                    httpOnly: cookie.isHttpOnly(),
+                    raw: cookie.isRaw(),
+                    sameSite: cookie.getSameSite(),
+                    maxAge: cookie.getMaxAge(),
+                })),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.value.cookie.delete'))(
+        'delete: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+                withFrozenVectorTime(input, (cookie: Cookie) => cookie.delete().toString()),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.value.cookie.get-max-age'))(
+        'get-max-age: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+                withFrozenVectorTime(input, (cookie: Cookie) => cookie.getMaxAge()),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.value.cookie.to-string'))(
+        'to-string: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+                withFrozenVectorTime(input, (cookie: Cookie) => cookie.toString()),
+            );
+        },
+    );
 });

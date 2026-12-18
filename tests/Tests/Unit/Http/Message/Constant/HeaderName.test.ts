@@ -1,0 +1,26 @@
+/*
+ * This file is part of the Valkyrja Framework package.
+ *
+ * Copyright (c) 2016-present Melech Mizrachi
+ *
+ * Released under the MIT License. See LICENSE.md for details.
+ */
+
+import { describe, it } from 'vitest';
+
+import { HeaderName } from '../../../../../../src/Valkyrja/Http/Message/Constant/HeaderName.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+describe('HeaderName', () => {
+    it.for(VectorLoaderFixture.provide('http.message.constant.header-name.value'))(
+        'value: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(
+                vectorCase,
+                context,
+                (input: unknown) => (HeaderName as unknown as Record<string, unknown>)[String(input)],
+            );
+        },
+    );
+});

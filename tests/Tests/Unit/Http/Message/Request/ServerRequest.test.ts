@@ -15,6 +15,21 @@ import { QueryParamCollection } from '../../../../../../src/Valkyrja/Http/Messag
 import { ServerParamCollection } from '../../../../../../src/Valkyrja/Http/Message/Param/ServerParamCollection.ts';
 import { ServerRequest } from '../../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
 import { UploadedFileCollection } from '../../../../../../src/Valkyrja/Http/Message/File/Collection/UploadedFileCollection.ts';
+import { HeaderCollection } from '../../../../../../src/Valkyrja/Http/Message/Header/Collection/HeaderCollection.ts';
+import { Header } from '../../../../../../src/Valkyrja/Http/Message/Header/Header.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+interface VectorHeader {
+    readonly name: string;
+    readonly values: string[];
+}
+
+function vectorHeaderCollection(headers: VectorHeader[]): HeaderCollection {
+    return new HeaderCollection(
+        ...headers.map((header: VectorHeader): Header => new Header(header.name, ...header.values)),
+    );
+}
 
 describe('ServerRequest', () => {
     it('exposes empty parameter collections by default', () => {
@@ -67,4 +82,15 @@ describe('ServerRequest', () => {
     it('reports whether it is an XHR request', () => {
         expect(new ServerRequest().isXmlHttpRequest()).toBe(false);
     });
+
+    it.for(VectorLoaderFixture.provide('http.message.request.server-request.is-xml-http-request'))(
+        'is-xml-http-request: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const headers = vectorHeaderCollection((input as { headers?: VectorHeader[] }).headers ?? []);
+
+                return new ServerRequest(undefined, undefined, undefined, headers).isXmlHttpRequest();
+            });
+        },
+    );
 });

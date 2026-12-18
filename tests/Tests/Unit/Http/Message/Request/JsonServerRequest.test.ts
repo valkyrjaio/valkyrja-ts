@@ -17,6 +17,9 @@ import { ParsedJsonParamCollection } from '../../../../../../src/Valkyrja/Http/M
 import { JsonServerRequest } from '../../../../../../src/Valkyrja/Http/Message/Request/JsonServerRequest.ts';
 import { Stream } from '../../../../../../src/Valkyrja/Http/Message/Stream/Stream.ts';
 import { Uri } from '../../../../../../src/Valkyrja/Http/Message/Uri/Uri.ts';
+import { ParsedBodyParamCollection } from '../../../../../../src/Valkyrja/Http/Message/Param/ParsedBodyParamCollection.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 function jsonRequest(body: string, contentType: string = ContentTypeValue.APPLICATION_JSON): JsonServerRequest {
     return new JsonServerRequest(
@@ -24,6 +27,41 @@ function jsonRequest(body: string, contentType: string = ContentTypeValue.APPLIC
         RequestMethod.POST,
         new Stream(body),
         new HeaderCollection(new Header(HeaderName.CONTENT_TYPE, contentType)),
+    );
+}
+
+interface VectorHeader {
+    readonly name: string;
+    readonly values: string[];
+}
+
+function vectorHeaderCollection(headers: VectorHeader[]): HeaderCollection {
+    return new HeaderCollection(
+        ...headers.map((header: VectorHeader): Header => new Header(header.name, ...header.values)),
+    );
+}
+
+interface VectorJsonRequestInput {
+    readonly body?: string;
+    readonly contentType?: string;
+    readonly parsedBody?: Record<string, string[]>;
+    readonly parsedJson?: Record<string, unknown>;
+    readonly newHeaders?: VectorHeader[];
+}
+
+function vectorJsonServerRequest(input: VectorJsonRequestInput): JsonServerRequest {
+    return new JsonServerRequest(
+        undefined,
+        undefined,
+        input.body === undefined ? undefined : new Stream(input.body),
+        input.contentType === undefined
+            ? undefined
+            : new HeaderCollection(new Header(HeaderName.CONTENT_TYPE, input.contentType)),
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        input.parsedBody === undefined ? undefined : new ParsedBodyParamCollection(input.parsedBody),
     );
 }
 
@@ -49,4 +87,51 @@ describe('JsonServerRequest', () => {
 
         expect(request.getParsedJson().get('b')).toBe(2);
     });
+
+    it.for(VectorLoaderFixture.provide('http.message.request.json-server-request.construct'))(
+        'construct: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const request = vectorJsonServerRequest(input as VectorJsonRequestInput);
+
+                return {
+                    parsedJson: request.getParsedJson().getAll(),
+                    parsedBody: request.getParsedBody().getAll(),
+                };
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.request.json-server-request.with-parsed-json'))(
+        'with-parsed-json: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const vectorInput = input as VectorJsonRequestInput;
+                const request = vectorJsonServerRequest(vectorInput).withParsedJson(
+                    new ParsedJsonParamCollection(vectorInput.parsedJson),
+                );
+
+                return {
+                    parsedJson: request.getParsedJson().getAll(),
+                    parsedBody: request.getParsedBody().getAll(),
+                };
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.request.json-server-request.with-headers'))(
+        'with-headers: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const vectorInput = input as VectorJsonRequestInput;
+                const request = vectorJsonServerRequest(vectorInput)
+                    .withParsedJson(new ParsedJsonParamCollection(vectorInput.parsedJson))
+                    .withHeaders(vectorHeaderCollection(vectorInput.newHeaders ?? []));
+
+                return {
+                    parsedJson: request.getParsedJson().getAll(),
+                };
+            });
+        },
+    );
 });

@@ -14,6 +14,49 @@ import { Request } from '../../../../../../src/Valkyrja/Http/Message/Request/Req
 import { HttpRequestInvalidRequestTargetException } from '../../../../../../src/Valkyrja/Http/Message/Request/Throwable/Exception/HttpRequestInvalidRequestTargetException.ts';
 import { Scheme } from '../../../../../../src/Valkyrja/Http/Message/Uri/Enum/Scheme.ts';
 import { Uri } from '../../../../../../src/Valkyrja/Http/Message/Uri/Uri.ts';
+import { HeaderCollection } from '../../../../../../src/Valkyrja/Http/Message/Header/Collection/HeaderCollection.ts';
+import { Header } from '../../../../../../src/Valkyrja/Http/Message/Header/Header.ts';
+import { UriFactory } from '../../../../../../src/Valkyrja/Http/Message/Uri/Factory/UriFactory.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+interface VectorHeader {
+    readonly name: string;
+    readonly values: string[];
+}
+
+function vectorHeaderCollection(headers: VectorHeader[]): HeaderCollection {
+    return new HeaderCollection(
+        ...headers.map((header: VectorHeader): Header => new Header(header.name, ...header.values)),
+    );
+}
+
+interface VectorRequestInput {
+    readonly uri?: string;
+    readonly headers?: VectorHeader[];
+    readonly method?: string;
+    readonly requestTarget?: string;
+    readonly newUri?: string;
+    readonly preserveHost?: boolean;
+}
+
+function vectorRequest(input: VectorRequestInput): Request {
+    return new Request(
+        input.uri === undefined ? undefined : UriFactory.fromString(input.uri),
+        undefined,
+        undefined,
+        input.headers === undefined ? undefined : vectorHeaderCollection(input.headers),
+    );
+}
+
+function vectorRequestProjection(request: Request): Record<string, string> {
+    return {
+        method: request.getMethod(),
+        requestTarget: request.getRequestTarget(),
+        uri: request.getUri().toString(),
+        host: request.getHeaders().getHeaderLine(HeaderName.HOST),
+    };
+}
 
 describe('Request', () => {
     it('defaults to a GET request and adds a host header from the uri', () => {
@@ -59,4 +102,57 @@ describe('Request', () => {
                 .getHeaderLine(HeaderName.HOST),
         ).toContain('example.com');
     });
+
+    it.for(VectorLoaderFixture.provide('http.message.request.request.construct'))(
+        'construct: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+                vectorRequestProjection(vectorRequest(input as VectorRequestInput)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.request.request.with-method'))(
+        'with-method: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+                new Request()
+                    .withMethod(
+                        RequestMethod[String((input as VectorRequestInput).method) as keyof typeof RequestMethod],
+                    )
+                    .getMethod(),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.request.request.with-request-target'))(
+        'with-request-target: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const vectorInput = input as VectorRequestInput;
+
+                return vectorRequest(vectorInput)
+                    .withRequestTarget(String(vectorInput.requestTarget))
+                    .getRequestTarget();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.request.request.with-uri'))(
+        'with-uri: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const vectorInput = input as VectorRequestInput;
+                const request = vectorRequest(vectorInput).withUri(
+                    UriFactory.fromString(String(vectorInput.newUri)),
+                    vectorInput.preserveHost ?? false,
+                );
+
+                return {
+                    uri: request.getUri().toString(),
+                    host: request.getHeaders().getHeaderLine(HeaderName.HOST),
+                };
+            });
+        },
+    );
 });

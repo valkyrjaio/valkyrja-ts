@@ -17,6 +17,15 @@ import {
     statusCodeIsRedirect,
 } from '../../../../../../src/Valkyrja/Http/Message/Enum/StatusCode.ts';
 import { StatusText } from '../../../../../../src/Valkyrja/Http/Message/Enum/StatusText.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+/**
+ * Resolve the integer input of a vector case to the StatusCode case that holds it.
+ */
+function vectorStatusCode(input: unknown): StatusCode {
+    return StatusCode[StatusCode[Number(input)] as keyof typeof StatusCode];
+}
 
 describe('StatusCode', () => {
     it('exposes well-known status code values', () => {
@@ -60,4 +69,60 @@ describe('StatusCode', () => {
         expect(statusCodeAsPhrase(StatusCode.OK)).toBe(StatusText.OK);
         expect(statusCodeAsPhrase(StatusCode.NOT_FOUND)).toBe(StatusText.NOT_FOUND);
     });
+
+    it.for(VectorLoaderFixture.provide('http.message.enum.status-code.code'))(
+        'code: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(
+                vectorCase,
+                context,
+                (input: unknown) => StatusCode[String(input) as keyof typeof StatusCode],
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.enum.status-code.as-phrase'))(
+        'as-phrase: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+                statusCodeAsPhrase(vectorStatusCode(input)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.enum.status-code.is-redirect'))(
+        'is-redirect: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+                statusCodeIsRedirect(vectorStatusCode(input)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.enum.status-code.is-error'))(
+        'is-error: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+                statusCodeIsError(vectorStatusCode(input)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.enum.status-code.is-client-error'))(
+        'is-client-error: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+                statusCodeIsClientError(vectorStatusCode(input)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.enum.status-code.is-server-error'))(
+        'is-server-error: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+                statusCodeIsServerError(vectorStatusCode(input)),
+            );
+        },
+    );
 });

@@ -14,6 +14,9 @@ import { HttpStreamStreamSeekException } from '../../../../../../../src/Valkyrja
 import { HttpStreamStreamTellException } from '../../../../../../../src/Valkyrja/Http/Message/Stream/Throwable/Exception/HttpStreamStreamTellException.ts';
 import { HttpStreamStreamWriteException } from '../../../../../../../src/Valkyrja/Http/Message/Stream/Throwable/Exception/HttpStreamStreamWriteException.ts';
 
+import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
 import type { StreamContract } from '../../../../../../../src/Valkyrja/Http/Message/Stream/Contract/StreamContract.ts';
 
 describe('StreamFactory', () => {
@@ -77,4 +80,22 @@ describe('StreamFactory', () => {
 
         expect(StreamFactory.toString(stream)).toBe('');
     });
+
+    it.for(VectorLoaderFixture.provide('http.message.stream.factory.stream-factory.is-mode-readable'))(
+        'is-mode-readable: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+                StreamFactory.isModeReadable(String(input)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.stream.factory.stream-factory.is-mode-writeable'))(
+        'is-mode-writeable: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+                StreamFactory.isModeWriteable(String(input)),
+            );
+        },
+    );
 });

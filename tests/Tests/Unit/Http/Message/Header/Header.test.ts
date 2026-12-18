@@ -12,8 +12,56 @@ import { Header } from '../../../../../../src/Valkyrja/Http/Message/Header/Heade
 import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
 import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 import { HttpHeaderInvalidNameException } from '../../../../../../src/Valkyrja/Http/Message/Header/Throwable/Exception/HttpHeaderInvalidNameException.ts';
+import { Component } from '../../../../../../src/Valkyrja/Http/Message/Header/Value/Component/Component.ts';
+import { Value } from '../../../../../../src/Valkyrja/Http/Message/Header/Value/Value.ts';
 
+import type { HeaderContract } from '../../../../../../src/Valkyrja/Http/Message/Header/Contract/HeaderContract.ts';
 import type { ValueContract } from '../../../../../../src/Valkyrja/Http/Message/Header/Value/Contract/ValueContract.ts';
+
+interface HeaderVectorInput {
+    readonly name: string;
+    readonly values: unknown[];
+    readonly withAddedValues?: unknown[];
+    readonly withName?: string;
+    readonly withValues?: unknown[];
+}
+
+/**
+ * Build a header value from a vector value: a string, or a value object that lists its components.
+ */
+function vectorHeaderValue(value: unknown): Value | string {
+    if (typeof value !== 'object' || value === null) {
+        return String(value);
+    }
+
+    const components = (value as { components: unknown[] }).components.map((component: unknown) =>
+        typeof component === 'object' && component !== null
+            ? new Component((component as { token: string }).token, (component as { text?: string }).text ?? '')
+            : String(component),
+    );
+
+    return new Value(...components);
+}
+
+/**
+ * Build a header from the name and the values of a vector input.
+ */
+function vectorHeader(input: HeaderVectorInput): Header {
+    return new Header(input.name, ...input.values.map(vectorHeaderValue));
+}
+
+/**
+ * Project a header to the fields that the vector names.
+ */
+function projectHeader(header: HeaderContract): Record<string, unknown> {
+    return {
+        name: header.getName(),
+        normalizedName: header.getNormalizedName(),
+        values: header.getValues().map(String),
+        headerLine: header.getHeaderLine(),
+        string: header.toString(),
+    };
+}
 
 describe('Header', () => {
     it('stores the name and its normalized form', () => {
@@ -86,6 +134,52 @@ describe('Header', () => {
                     headerLine: header.getHeaderLine(),
                     string: header.toString(),
                 };
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.header.construct'))(
+        'construct: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+                projectHeader(vectorHeader(input as HeaderVectorInput)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.header.with-added-values'))(
+        'with-added-values: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const vector = input as HeaderVectorInput;
+
+                return projectHeader(
+                    vectorHeader(vector).withAddedValues(...(vector.withAddedValues ?? []).map(vectorHeaderValue)),
+                );
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.header.with-name'))(
+        'with-name: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const vector = input as HeaderVectorInput;
+
+                return projectHeader(vectorHeader(vector).withName(String(vector.withName)));
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.header.with-values'))(
+        'with-values: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const vector = input as HeaderVectorInput;
+
+                return projectHeader(
+                    vectorHeader(vector).withValues(...(vector.withValues ?? []).map(vectorHeaderValue)),
+                );
             });
         },
     );

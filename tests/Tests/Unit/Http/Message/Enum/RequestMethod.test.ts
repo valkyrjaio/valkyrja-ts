@@ -9,6 +9,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { RequestMethod, allRequestMethods } from '../../../../../../src/Valkyrja/Http/Message/Enum/RequestMethod.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 describe('RequestMethod', () => {
     it('exposes the method values', () => {
@@ -25,4 +27,20 @@ describe('RequestMethod', () => {
         expect(methods).not.toContain(RequestMethod.ANY);
         expect(methods).toHaveLength(9);
     });
+
+    it.for(VectorLoaderFixture.provide('http.message.enum.request-method.all'))(
+        'all: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, () => allRequestMethods());
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.enum.request-method.from'))(
+        'from: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, () =>
+                VectorAssertFixture.unsupported('TS has no RequestMethod.from'),
+            );
+        },
+    );
 });

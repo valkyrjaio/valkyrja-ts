@@ -10,6 +10,34 @@ import { describe, expect, it } from 'vitest';
 
 import { Component } from '../../../../../../../src/Valkyrja/Http/Message/Header/Value/Component/Component.ts';
 import { Value } from '../../../../../../../src/Valkyrja/Http/Message/Header/Value/Value.ts';
+import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+interface ValueVectorInput {
+    readonly components: unknown[];
+    readonly withComponents?: unknown[];
+    readonly withAddedComponents?: unknown[];
+}
+
+/**
+ * Build a component from a vector component: a string, or an object with a token and a text.
+ */
+function vectorComponent(component: unknown): Component | string {
+    if (typeof component !== 'object' || component === null) {
+        return String(component);
+    }
+
+    const { token, text } = component as { token: string; text?: string };
+
+    return new Component(token, text);
+}
+
+/**
+ * Project a value to the fields that the vector names.
+ */
+function projectValue(value: Value): Record<string, unknown> {
+    return { components: value.getComponents().map(String), string: value.toString() };
+}
 
 describe('Value', () => {
     it('filters out empty components and renders them joined by "; "', () => {
@@ -41,4 +69,57 @@ describe('Value', () => {
 
         expect(value.toString()).toBe('charset=utf-8');
     });
+
+    it.for(VectorLoaderFixture.provide('http.message.header.value.value.construct'))(
+        'construct: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+                projectValue(new Value(...(input as unknown[]).map(vectorComponent))),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.value.value.from-value'))(
+        'from-value: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+                projectValue(Value.fromValue(String(input))),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.value.value.to-string'))(
+        'to-string: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+                new Value(...(input as unknown[]).map(vectorComponent)).toString(),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.value.value.with-added-components'))(
+        'with-added-components: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const vector = input as ValueVectorInput;
+                const value = new Value(...vector.components.map(vectorComponent));
+
+                return projectValue(
+                    value.withAddedComponents(...(vector.withAddedComponents ?? []).map(vectorComponent)),
+                );
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.value.value.with-components'))(
+        'with-components: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const vector = input as ValueVectorInput;
+                const value = new Value(...vector.components.map(vectorComponent));
+
+                return projectValue(value.withComponents(...(vector.withComponents ?? []).map(vectorComponent)));
+            });
+        },
+    );
 });

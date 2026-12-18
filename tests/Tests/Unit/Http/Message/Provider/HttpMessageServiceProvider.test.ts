@@ -12,6 +12,8 @@ import { HttpMessageServiceId } from '../../../../../../src/Valkyrja/Http/Messag
 import { ResponseFactory } from '../../../../../../src/Valkyrja/Http/Message/Response/Factory/ResponseFactory.ts';
 import { HttpMessageServiceProvider } from '../../../../../../src/Valkyrja/Http/Message/Provider/HttpMessageServiceProvider.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 describe('HttpMessageServiceProvider', () => {
     it('publishes the response factory id', () => {
@@ -27,4 +29,15 @@ describe('HttpMessageServiceProvider', () => {
 
         expect(container.getSingleton(HttpMessageServiceId.ResponseFactoryContract)).toBeInstanceOf(ResponseFactory);
     });
+
+    it.for(VectorLoaderFixture.provide('http.message.provider.http-message-service-provider.publishers'))(
+        'publishers: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, () =>
+                Object.keys(new HttpMessageServiceProvider().publishers()).map(
+                    (binding: string): string => binding.split('.').pop() ?? binding,
+                ),
+            );
+        },
+    );
 });

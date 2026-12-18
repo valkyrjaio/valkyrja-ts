@@ -15,6 +15,9 @@ import { HttpUriInvalidFromStringException } from '../../../../../../../src/Valk
 import { HttpUriInvalidPathException } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Throwable/Exception/HttpUriInvalidPathException.ts';
 import { HttpUriInvalidPortException } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Throwable/Exception/HttpUriInvalidPortException.ts';
 import { HttpUriInvalidQueryException } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Throwable/Exception/HttpUriInvalidQueryException.ts';
+import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorConsumerExceptionFixture } from '../../../../../Fixtures/Vector/VectorConsumerExceptionFixture.ts';
+import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 describe('UriFactory', () => {
     it('parses a full url', () => {
@@ -200,4 +203,170 @@ describe('UriFactory', () => {
         expect(UriFactory.getPathStringPart(new Uri(Scheme.HTTP, '', '', 'host', 0, 'relative'))).toBe('/relative');
         expect(UriFactory.getPathStringPart(new Uri(Scheme.HTTP, '', '', 'host', 0, ''))).toBe('');
     });
+});
+
+/**
+ * Map a scheme value to the Scheme case that holds it.
+ */
+function toScheme(value: unknown): Scheme {
+    const scheme = Object.values(Scheme).find((candidate: Scheme): boolean => candidate === value);
+
+    if (scheme === undefined) {
+        throw new VectorConsumerExceptionFixture(`No Scheme case holds \`${String(value)}\``);
+    }
+
+    return scheme;
+}
+
+describe('UriFactory vectors', () => {
+    it.for(VectorLoaderFixture.provide('http.message.uri.factory.uri-factory.filter-fragment'))(
+        'filter-fragment: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                return UriFactory.filterFragment(String(input));
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.uri.factory.uri-factory.filter-host'))(
+        'filter-host: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                return UriFactory.filterHost(String(input));
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.uri.factory.uri-factory.filter-path'))(
+        'filter-path: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                return UriFactory.filterPath(String(input));
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.uri.factory.uri-factory.filter-query'))(
+        'filter-query: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                return UriFactory.filterQuery(String(input));
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.uri.factory.uri-factory.filter-scheme'))(
+        'filter-scheme: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                return UriFactory.filterScheme(String(input));
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.uri.factory.uri-factory.filter-user-info'))(
+        'filter-user-info: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                return UriFactory.filterUserInfo(String(input));
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.uri.factory.uri-factory.from-string'))(
+        'from-string: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const uri = UriFactory.fromString(String(input));
+
+                return {
+                    scheme: uri.getScheme(),
+                    username: uri.getUsername(),
+                    password: uri.getPassword(),
+                    userInfo: uri.getUserInfo(),
+                    host: uri.getHost(),
+                    port: uri.getPort(),
+                    hasPort: uri.hasPort(),
+                    path: uri.getPath(),
+                    query: uri.getQuery(),
+                    fragment: uri.getFragment(),
+                };
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.uri.factory.uri-factory.is-standard-port'))(
+        'is-standard-port: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const { scheme, host, port } = input as { scheme: string; host: string; port: number };
+
+                return UriFactory.isStandardPort(toScheme(scheme), host, port);
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.uri.factory.uri-factory.is-standard-secure-port'))(
+        'is-standard-secure-port: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const { scheme, port } = input as { scheme: string; port: number };
+
+                return UriFactory.isStandardSecurePort(toScheme(scheme), port);
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.uri.factory.uri-factory.is-standard-unsecure-port'))(
+        'is-standard-unsecure-port: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const { scheme, port } = input as { scheme: string; port: number };
+
+                return UriFactory.isStandardUnsecurePort(toScheme(scheme), port);
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.uri.factory.uri-factory.validate-fragment'))(
+        'validate-fragment: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, () => {
+                return VectorAssertFixture.unsupported('TS has no UriFactory.validateFragment');
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.uri.factory.uri-factory.validate-path'))(
+        'validate-path: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                UriFactory.validatePath(String(input));
+
+                return null;
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.uri.factory.uri-factory.validate-port'))(
+        'validate-port: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                UriFactory.validatePort(Number(input));
+
+                return null;
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.uri.factory.uri-factory.validate-query'))(
+        'validate-query: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                UriFactory.validateQuery(String(input));
+
+                return null;
+            });
+        },
+    );
 });

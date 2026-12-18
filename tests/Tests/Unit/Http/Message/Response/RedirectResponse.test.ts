@@ -6,6 +6,13 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+function requestWith(host: string, referer = ''): ServerRequestContract {
+    return {
+        getUri: () => new Uri(Scheme.HTTPS, '', '', host, 0, '/'),
+        getHeaders: () => new HeaderCollection(...(referer ? [new Header('Referer', referer)] : [])),
+    } as unknown as ServerRequestContract;
+}
+
 import { describe, expect, it } from 'vitest';
 
 import { StatusCode } from '../../../../../../src/Valkyrja/Http/Message/Enum/StatusCode.ts';
@@ -15,14 +22,70 @@ import { RedirectResponse } from '../../../../../../src/Valkyrja/Http/Message/Re
 import { HttpRequestInvalidRedirectStatusCodeException } from '../../../../../../src/Valkyrja/Http/Message/Response/Throwable/Exception/HttpRequestInvalidRedirectStatusCodeException.ts';
 import { Scheme } from '../../../../../../src/Valkyrja/Http/Message/Uri/Enum/Scheme.ts';
 import { Uri } from '../../../../../../src/Valkyrja/Http/Message/Uri/Uri.ts';
+import { HeaderName } from '../../../../../../src/Valkyrja/Http/Message/Constant/HeaderName.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+import { UriFactory } from '../../../../../../src/Valkyrja/Http/Message/Uri/Factory/UriFactory.ts';
+import { ServerRequest } from '../../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
 
 import type { ServerRequestContract } from '../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
+import type { HeaderCollectionContract } from '../../../../../../src/Valkyrja/Http/Message/Header/Collection/Contract/HeaderCollectionContract.ts';
+import type { ResponseContract } from '../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
 
-function requestWith(host: string, referer = ''): ServerRequestContract {
-    return {
-        getUri: () => new Uri(Scheme.HTTPS, '', '', host, 0, '/'),
-        getHeaders: () => new HeaderCollection(...(referer ? [new Header('Referer', referer)] : [])),
-    } as unknown as ServerRequestContract;
+interface VectorHeaderInput {
+    readonly name: string;
+    readonly values: string[];
+}
+
+interface VectorResponseInput {
+    readonly status?: StatusCode;
+    readonly headers?: VectorHeaderInput[];
+    readonly uri?: string;
+    readonly newUri?: string;
+    readonly path?: string;
+    readonly requestUri?: string;
+    readonly referer?: string;
+}
+
+type VectorResponseField = 'status' | 'reason' | 'protocol' | 'headers' | 'body' | 'location';
+
+/**
+ * Build a header collection from a vector list of headers, or undefined to keep the default.
+ */
+function vectorHeaders(headers: VectorHeaderInput[] | undefined): HeaderCollection | undefined {
+    return headers === undefined
+        ? undefined
+        : new HeaderCollection(
+              ...headers.map((header: VectorHeaderInput): Header => new Header(header.name, ...header.values)),
+          );
+}
+
+/**
+ * Project a header collection to a map of the lower-case header name to the list of values.
+ */
+function projectHeaders(headers: HeaderCollectionContract): Record<string, string[]> {
+    return Object.fromEntries(
+        Object.values(headers.getAll()).map((header) => [
+            header.getName().toLowerCase(),
+            header.getValues().map(String),
+        ]),
+    );
+}
+
+/**
+ * Project a response to the named vector fields.
+ */
+function projectResponse(response: ResponseContract, ...fields: VectorResponseField[]): Record<string, unknown> {
+    const getters: Record<VectorResponseField, () => unknown> = {
+        status: () => response.getStatusCode(),
+        reason: () => response.getReasonPhrase(),
+        protocol: () => response.getProtocolVersion(),
+        headers: () => projectHeaders(response.getHeaders()),
+        body: () => response.getBody().toString(),
+        location: () => response.getHeaders().getHeaderLine(HeaderName.LOCATION),
+    };
+
+    return Object.fromEntries(fields.map((field: VectorResponseField) => [field, getters[field]()]));
 }
 
 describe('RedirectResponse', () => {
@@ -84,4 +147,91 @@ describe('RedirectResponse', () => {
 
         expect(response.getHeaders().has('Location')).toBe(true);
     });
+
+    it.for(VectorLoaderFixture.provide('http.message.response.redirect-response.construct'))(
+        'construct: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const args = input as VectorResponseInput;
+                const response = new RedirectResponse(
+                    args.uri === undefined ? undefined : UriFactory.fromString(args.uri),
+                    args.status,
+                    vectorHeaders(args.headers),
+                );
+
+                return {
+                    ...projectResponse(response, 'status', 'reason', 'location', 'body'),
+                    uri: response.getUri().toString(),
+                };
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.response.redirect-response.create-from-uri'))(
+        'create-from-uri: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const args = input as VectorResponseInput;
+                const response = RedirectResponse.createFromUri(
+                    args.uri === undefined ? undefined : UriFactory.fromString(args.uri),
+                    args.status,
+                    vectorHeaders(args.headers),
+                );
+
+                return {
+                    ...projectResponse(response, 'status', 'reason', 'location', 'body'),
+                    uri: response.getUri().toString(),
+                };
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.response.redirect-response.with-uri'))(
+        'with-uri: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const args = input as VectorResponseInput;
+                const response = new RedirectResponse(
+                    args.uri === undefined ? undefined : UriFactory.fromString(args.uri),
+                ).withUri(UriFactory.fromString(args.newUri ?? ''));
+
+                return { uri: response.getUri().toString(), ...projectResponse(response, 'location') };
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.response.redirect-response.secure'))(
+        'secure: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const args = input as VectorResponseInput;
+                const request = new ServerRequest(UriFactory.fromString(args.requestUri ?? ''));
+                const response = new RedirectResponse().secure(args.path ?? '', request);
+
+                return { uri: response.getUri().toString(), ...projectResponse(response, 'location') };
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.response.redirect-response.back'))(
+        'back: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+                const args = input as VectorResponseInput;
+                const headers =
+                    args.referer === undefined
+                        ? new HeaderCollection()
+                        : new HeaderCollection(new Header(HeaderName.REFERER, args.referer));
+                const request = new ServerRequest(
+                    UriFactory.fromString(args.requestUri ?? ''),
+                    undefined,
+                    undefined,
+                    headers,
+                );
+                const response = new RedirectResponse().back(request);
+
+                return { uri: response.getUri().toString(), ...projectResponse(response, 'location') };
+            });
+        },
+    );
 });
