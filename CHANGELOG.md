@@ -1,6 +1,11 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/valkyrja-ts/compare/v26.10.1...26.x)
+## [Unreleased](https://github.com/valkyrjaio/valkyrja-ts/compare/v26.10.2...26.x)
+
+## [v26.10.2](https://github.com/valkyrjaio/valkyrja-ts/compare/v26.10.1...v26.10.2) - 2026-12-20
+
+* [Dependency] build: Update npm dependencies by [@valkyrja-volundr](https://github.com/valkyrja-volundr)[bot] in https://github.com/valkyrjaio/valkyrja-ts/pull/371
+* [Dependency] build: Update npm dependencies by [@valkyrja-volundr](https://github.com/valkyrja-volundr)[bot] in https://github.com/valkyrjaio/valkyrja-ts/pull/372
 
 ## [v26.10.1](https://github.com/valkyrjaio/valkyrja-ts/compare/v26.10.0...v26.10.1) - 2026-12-19
 
