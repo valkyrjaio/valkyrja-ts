@@ -7,8 +7,8 @@
  */
 
 export class ApplicationInfo {
-    static readonly VERSION = '26.10.4' as const;
-    static readonly VERSION_BUILD_DATE_TIME = 'December 22 2026 12:02:33 MST' as const;
+    static readonly VERSION = '26.10.5' as const;
+    static readonly VERSION_BUILD_DATE_TIME = 'December 23 2026 11:54:01 MST' as const;
     static readonly ASCII = `
                  _ _               _
      /\\   /\\__ _| | | ___   _ _ __(_) __ _
