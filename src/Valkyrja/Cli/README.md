@@ -290,7 +290,7 @@ middleware:
 ```ts
 static publishCheckForHelpOptionsMiddleware(this: void, container: ContainerContract): void {
     const config = container.getSingleton<ConfigContract>(ApplicationServiceId.ConfigContract);
-    let commandName: string = CliCommandName.HELP;
+    let commandName = CliCommandName.HELP;
     let name: string = OptionName.HELP;
     let shortName: string = OptionShortName.HELP;
 
