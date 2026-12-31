@@ -153,7 +153,7 @@ export class CliServerServiceProvider implements ServiceProviderContract {
 
     static publishCheckForHelpOptionsMiddleware(this: void, container: ContainerContract): void {
         const config = container.getSingleton<ConfigContract>(ApplicationServiceId.ConfigContract);
-        let commandName: string = CliCommandName.HELP;
+        let commandName = CliCommandName.HELP;
         let name: string = OptionName.HELP;
         let shortName: string = OptionShortName.HELP;
 
@@ -171,7 +171,7 @@ export class CliServerServiceProvider implements ServiceProviderContract {
 
     static publishCheckForVersionOptionsMiddleware(this: void, container: ContainerContract): void {
         const config = container.getSingleton<ConfigContract>(ApplicationServiceId.ConfigContract);
-        let commandName: string = CliCommandName.VERSION;
+        let commandName = CliCommandName.VERSION;
         let name: string = OptionName.VERSION;
         let shortName: string = OptionShortName.VERSION;
 
