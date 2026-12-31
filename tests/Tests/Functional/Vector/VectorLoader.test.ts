@@ -170,6 +170,43 @@ describe('VectorLoaderFixture', () => {
         expect(loader.getOperations('sample')).toStrictEqual(['', 'sample.thing.run']);
     });
 
+    it('runs the vectors of a declared adapter only', () => {
+        const vector = { operation: 'sample.cloud.run', adapter: 'cloud', cases: [{ id: 'a', expect: 1 }] };
+
+        write('component/sample/vectors/cloud.run.json', vector);
+
+        for (const manifest of [{}, { adapters: {} }, { adapters: { sample: ['other'], another: ['cloud'] } }]) {
+            write('parity.json', manifest);
+
+            expect(loader.getOperations('sample')).toStrictEqual(['sample.thing.run']);
+            expect(() => loader.getCases('sample.cloud.run')).toThrow('parity.json does not declare');
+        }
+
+        write('parity.json', { adapters: { sample: ['cloud'] } });
+
+        expect(loader.getOperations('sample')).toStrictEqual(['sample.cloud.run', 'sample.thing.run']);
+        expect(loader.getCases('sample.cloud.run')).toHaveLength(1);
+    });
+
+    it('lists the declared adapters that no vector names', () => {
+        write('component/sample/vectors/cloud.run.json', { operation: 'sample.cloud.run', adapter: 'cloud' });
+        write('parity.json', { adapters: { sample: ['cloud', 'other'], missing: ['cloud'] } });
+
+        expect(loader.getUnknownAdapters()).toStrictEqual(['sample.other', 'missing.cloud']);
+    });
+
+    it.each(['cloud', ['cloud'], { sample: 'cloud' }])('rejects a manifest with the adapters %j', (adapters) => {
+        write('parity.json', { adapters });
+
+        expect(() => loader.getDeclaredAdapters('sample')).toThrow('parity.json must map each component');
+    });
+
+    it('rejects a vector file whose adapter is not a string', () => {
+        write('component/sample/vectors/cloud.run.json', { adapter: ['cloud'] });
+
+        expect(() => loader.getOperations('sample')).toThrow('must be a string');
+    });
+
     it('reports no revision for a directory that is not a checkout of its own', () => {
         expect(loader.getCheckoutRevision()).toBeNull();
         expect(loader.getCheckoutChanges()).toStrictEqual([]);

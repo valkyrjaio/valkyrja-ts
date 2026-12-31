@@ -74,6 +74,19 @@ export class VectorLoaderFixture {
     }
 
     /**
+     * Get the adapter that a vector file names, or null when the file applies to every port.
+     */
+    private static getAdapter(vector: Record<string, unknown>): string | null {
+        const adapter = vector['adapter'];
+
+        if (adapter !== undefined && typeof adapter !== 'string') {
+            throw new Error('The `adapter` of a vector file must be a string');
+        }
+
+        return adapter ?? null;
+    }
+
+    /**
      * Report whether a path is a directory.
      */
     private static isDirectory(path: string): boolean {
@@ -113,6 +126,11 @@ export class VectorLoaderFixture {
         }
 
         const vector = this.readJson(file);
+
+        if (!this.isConsumed(component, vector)) {
+            throw new Error(`The operation \`${operation}\` needs an adapter that parity.json does not declare`);
+        }
+
         const compare = vector['compare'] === 'subset' ? 'subset' : 'exact';
         const declared = this.getDeclaredComponents().includes(component);
         const cases = Array.isArray(vector['cases']) ? (vector['cases'] as Record<string, unknown>[]) : [];
@@ -175,6 +193,26 @@ export class VectorLoaderFixture {
     }
 
     /**
+     * Get the adapters that the manifest declares for one component.
+     */
+    getDeclaredAdapters(component: string): string[] {
+        return this.readAdapters()[component] ?? [];
+    }
+
+    /**
+     * Get each declared adapter that no vector names, as `component.adapter`.
+     */
+    getUnknownAdapters(): string[] {
+        return Object.entries(this.readAdapters()).flatMap(([component, adapters]) => {
+            const known = this.getKnownComponents().includes(component)
+                ? this.readVectors(component).map((vector) => VectorLoaderFixture.getAdapter(vector))
+                : [];
+
+            return adapters.filter((adapter) => !known.includes(adapter)).map((adapter) => `${component}.${adapter}`);
+        });
+    }
+
+    /**
      * Get the components that have vectors in the architecture checkout.
      */
     getKnownComponents(): string[] {
@@ -186,19 +224,47 @@ export class VectorLoaderFixture {
     }
 
     /**
-     * Get the operation ids of one component.
+     * Get the operation ids of one component that this port consumes: those for every port, and those of each
+     * declared adapter.
      */
     getOperations(component: string): string[] {
+        return this.readVectors(component)
+            .filter((vector) => this.isConsumed(component, vector))
+            .map((vector) => (typeof vector['operation'] === 'string' ? vector['operation'] : ''))
+            .sort();
+    }
+
+    /**
+     * Report whether this port consumes a vector file of one component.
+     */
+    private isConsumed(component: string, vector: Record<string, unknown>): boolean {
+        const adapter = VectorLoaderFixture.getAdapter(vector);
+
+        return adapter === null || this.getDeclaredAdapters(component).includes(adapter);
+    }
+
+    /**
+     * Read every vector file of one component.
+     */
+    private readVectors(component: string): Record<string, unknown>[] {
         const directory = join(this.architecturePath, 'component', component, 'vectors');
 
         return readdirSync(directory)
-            .filter((file): boolean => file.endsWith('.json'))
-            .map((file): string => {
-                const operation = this.readJson(join(directory, file))['operation'];
+            .filter((file) => file.endsWith('.json'))
+            .map((file) => this.readJson(join(directory, file)));
+    }
 
-                return typeof operation === 'string' ? operation : '';
-            })
-            .sort();
+    /**
+     * Read the adapters of the manifest, as a map of component to adapter names.
+     */
+    private readAdapters(): Record<string, string[]> {
+        const adapters = this.readJson(this.manifestPath)['adapters'] ?? {};
+
+        if (typeof adapters !== 'object' || Array.isArray(adapters) || !Object.values(adapters).every(Array.isArray)) {
+            throw new Error('parity.json must map each component in `adapters` to a list of adapter names');
+        }
+
+        return adapters as Record<string, string[]>;
     }
 
     /**

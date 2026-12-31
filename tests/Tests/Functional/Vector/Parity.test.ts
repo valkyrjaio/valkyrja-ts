@@ -63,6 +63,12 @@ describe('Parity', () => {
         expect(unknown, `No vectors exist for: ${unknown.join(', ')}`).toStrictEqual([]);
     });
 
+    it('the manifest declares only known adapters', () => {
+        const unknown = VectorLoaderFixture.fromEnvironment().getUnknownAdapters();
+
+        expect(unknown, `No vectors exist for the adapters: ${unknown.join(', ')}`).toStrictEqual([]);
+    });
+
     it.for(VectorLoaderFixture.fromEnvironment().getKnownComponents())(
         'every operation of %s has a consumer',
         (component: string, { skip }) => {
