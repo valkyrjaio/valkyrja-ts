@@ -66,8 +66,7 @@ export class CheckCommandForTypoMiddleware implements RouteNotMatchedMiddlewareC
                 new NewLine(),
                 new Question(
                     'Did you mean to run one of the following commands?',
-                    (out: OutputContract, answer: AnswerContract): OutputContract =>
-                        this.questionCallback(out, answer, commands),
+                    (out, answer): OutputContract => this.questionCallback(out, answer, commands),
                     new Answer(this.defaultAnswer, null, false, 'You answered: `%s`', null, commandNames),
                 ),
             )
