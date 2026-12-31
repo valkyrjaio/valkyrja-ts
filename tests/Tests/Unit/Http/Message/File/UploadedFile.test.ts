@@ -7,7 +7,7 @@
  */
 
 import { access, copyFile, rename, unlink } from 'node:fs/promises';
-import { createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -90,7 +90,7 @@ afterEach(() => {
  * Read a file that the operation should leave in place, or null when the operation left none.
  */
 function readVectorFile(path: string): string | null {
-    return existsSync(path) ? readFileSync(path, 'utf8') : null;
+    return statSync(path, { throwIfNoEntry: false })?.isFile() === true ? readFileSync(path, 'utf8') : null;
 }
 
 describe('UploadedFile', () => {
