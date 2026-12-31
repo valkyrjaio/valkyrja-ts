@@ -8,8 +8,8 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { CliHttpConfigContract } from '../../../../../../src/Valkyrja/Application/Data/Contract/CliHttpConfigContract.ts';
-import { HttpConfig } from '../../../../../../src/Valkyrja/Application/Data/HttpConfig.ts';
+import { CliHttpConfigContract } from '../../../../../../../src/Valkyrja/Cli/Http/Data/Contract/CliHttpConfigContract.ts';
+import { HttpConfig } from '../../../../../../../src/Valkyrja/Application/Data/HttpConfig.ts';
 
 describe('CliHttpConfigContract', () => {
     it('instanceOf is true for an object whose httpConfig is an Http config', () => {

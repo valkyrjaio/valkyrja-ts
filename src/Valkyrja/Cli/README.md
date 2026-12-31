@@ -6,14 +6,16 @@ The Cli component runs a command-line application. It parses the argument
 vector, matches a command, runs the command's handler, and writes the messages
 that the handler returned.
 
-The component holds four sub-components:
+The component holds six sub-components:
 
-| Sub-component | Holds                                                   |
-| :------------ | :------------------------------------------------------ |
-| `Interaction` | The input, the output, the messages, and the formatters |
-| `Routing`     | The commands, their parameters, and the router          |
-| `Middleware`  | The six middleware stages and their handlers            |
-| `Server`      | The input handler and the built-in commands             |
+| Sub-component | Holds                                                                |
+| :------------ | :------------------------------------------------------------------- |
+| `Interaction` | The input, the output, the messages, and the formatters              |
+| `Routing`     | The commands, their parameters, and the router                       |
+| `Middleware`  | The six middleware stages and their handlers                         |
+| `Server`      | The input handler and the built-in commands                          |
+| `Application` | The CLI application contract and the CLI component provider contract |
+| `Http`        | The contracts for a command that reads the HTTP routes               |
 
 ## Entry point
 
@@ -686,6 +688,6 @@ Note that `CliRoutingInvalidHelpTextCallableException` and
 `CliRoutingNoOutputDispatchException` are declared, and nothing in this port
 throws either one.
 
-Each sub-component also ships an abstract `…RuntimeException` and an abstract
-`…InvalidArgumentException`. See [Throwable](../Throwable/README.md) for the
+`Interaction`, `Routing`, `Middleware`, and `Server` each ship an abstract
+`…RuntimeException` and an abstract `…InvalidArgumentException`. See [Throwable](../Throwable/README.md) for the
 hierarchy.

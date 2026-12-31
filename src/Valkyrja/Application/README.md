@@ -355,7 +355,7 @@ two separate instances of one provider class. Two providers that each return
 | :---------------------------------------- | :-------------------------------------------------------------------------------------- |
 | `ApplicationComponentProvider`            | Container and Event                                                                     |
 | `HttpApplicationComponentProvider`        | Container, and the HTTP message, middleware, routing, routing CLI, and server providers |
-| `CliApplicationComponentProvider`         | Container and the four CLI components                                                   |
+| `CliApplicationComponentProvider`         | Container, and the CLI interaction, middleware, routing, and server providers           |
 | `CliWithHttpApplicationComponentProvider` | The CLI set, and the HTTP routing CLI provider                                          |
 
 Each of the last three extends `ApplicationComponentProvider` and overrides
