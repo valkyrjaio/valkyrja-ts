@@ -159,7 +159,7 @@ describe('VectorAssertFixture', () => {
         it('fails a fails case that returns a value', async () => {
             await expect(
                 VectorAssertFixture.assertVector(caseOf({ fails: true }), context, () => ({ a: 1 })),
-            ).rejects.toThrow('it returned {"a":1}');
+            ).rejects.toThrow('it returned { a: 1 }');
         });
 
         it.each([{ throws: 'VectorOperationExceptionFixture' }, { fails: true }, { expect: null }])(
@@ -198,6 +198,16 @@ describe('VectorAssertFixture', () => {
             },
         );
 
+        it('skips a result that JSON cannot hold as a gap', async () => {
+            const actual: { self?: unknown } = new (class Cyclic {
+                self: unknown = this;
+            })();
+
+            await VectorAssertFixture.assertVector(caseOf({ declared: false, expect: 1 }), context, () => actual);
+
+            expect(getGap()).toContain('[Circular');
+        });
+
         it('skips an operation that did not throw, with no values to show', async () => {
             await VectorAssertFixture.assertVector(
                 caseOf({ declared: false, throws: 'FailedException' }),
@@ -216,6 +226,14 @@ describe('VectorAssertFixture', () => {
     });
 
     describe.each([{ declared: true }, { declared: false }])('a defect of the test, for %j', ({ declared }) => {
+        it('says that the origin of an error with no file is unknown', async () => {
+            await expect(
+                VectorAssertFixture.assertVector(caseOf({ declared, expect: 1 }), context, () =>
+                    raise(new Error('defect')),
+                ),
+            ).rejects.toThrow('The error names no file, so it counts as a defect of the test: Error: defect');
+        });
+
         it('fails a case that names no outcome', async () => {
             await expect(
                 VectorAssertFixture.assertVector(caseOf({ declared }), context, () => undefined),
@@ -276,6 +294,9 @@ describe('VectorAssertFixture', () => {
             defect: (): never => {
                 throw new VectorConsumerExceptionFixture('defect');
             },
+            assert: (): void => {
+                expect('defect').toBe('');
+            },
         };
 
         it('returns the result of each step', () => {
@@ -321,10 +342,13 @@ describe('VectorAssertFixture', () => {
             ).rejects.toThrow(VectorOperationExceptionFixture);
         });
 
-        it('keeps a defect of the test before the last step', () => {
-            expect(() => VectorAssertFixture.runVectorSteps(target, [{ call: 'defect' }, { call: 'add' }])).toThrow(
-                VectorConsumerExceptionFixture,
-            );
+        it.each(['defect', 'assert'])('keeps a defect of the test before the last step, for %s', async (call) => {
+            await expect(
+                VectorAssertFixture.assertVector(caseOf({ declared: false, expect: null }), context, () =>
+                    VectorAssertFixture.runVectorSteps(target, [{ call }, { call: 'add' }]),
+                ),
+            ).rejects.toThrow(VectorConsumerExceptionFixture);
+            expect(skip).not.toHaveBeenCalled();
         });
 
         it('reports a method that the port does not have', () => {

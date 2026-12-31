@@ -7,6 +7,7 @@
  */
 
 import { fileURLToPath } from 'node:url';
+import { inspect } from 'node:util';
 
 import { expect } from 'vitest';
 
@@ -47,7 +48,7 @@ export class VectorAssertFixture {
             await VectorAssertFixture.assertVectorCase(vectorCase, run);
         } catch (throwable: unknown) {
             // A defect of the test is not a gap of the port, and a skip would hide it.
-            if (VectorAssertFixture.isConsumerError(throwable)) {
+            if (throwable instanceof VectorConsumerExceptionFixture) {
                 throw throwable;
             }
 
@@ -205,7 +206,7 @@ export class VectorAssertFixture {
                 return;
             }
 
-            expect.fail(`Expected the operation to fail, and it returned ${JSON.stringify(result)}`);
+            expect.fail(`Expected the operation to fail, and it returned ${inspect(result)}`);
         }
 
         let actual = await VectorAssertFixture.callOperation(run, input);
@@ -224,17 +225,21 @@ export class VectorAssertFixture {
         try {
             return await run(input);
         } catch (throwable: unknown) {
-            // Only a test asserts, so an assertion that fails inside the closure is a defect of the test.
-            const isAssertion = throwable instanceof Error && throwable.name === 'AssertionError';
-
-            if (isAssertion || VectorAssertFixture.isConsumerError(throwable)) {
-                throw new VectorConsumerExceptionFixture(
-                    `The test itself failed, not the operation: ${VectorAssertFixture.describe(throwable)}`,
-                    { cause: throwable },
-                );
+            if (
+                throwable instanceof VectorConsumerExceptionFixture ||
+                !VectorAssertFixture.isConsumerError(throwable)
+            ) {
+                throw throwable;
             }
 
-            throw throwable;
+            const reason =
+                VectorAssertFixture.getFileFrame(throwable) === undefined
+                    ? 'The error names no file, so it counts as a defect of the test'
+                    : 'The test itself failed, not the operation';
+
+            throw new VectorConsumerExceptionFixture(`${reason}: ${VectorAssertFixture.describe(throwable)}`, {
+                cause: throwable,
+            });
         }
     }
 
@@ -269,8 +274,13 @@ export class VectorAssertFixture {
     /**
      * Report whether a throwable comes from the test rather than from the operation under test.
      */
-    private static isConsumerError(throwable: unknown): boolean {
+    private static isConsumerError(throwable: unknown): throwable is Error {
         if (throwable instanceof VectorConsumerExceptionFixture) {
+            return true;
+        }
+
+        // The framework does not assert, so an assertion that fails while the closure runs is a defect of the test.
+        if (throwable instanceof Error && throwable.name === 'AssertionError') {
             return true;
         }
 
@@ -294,13 +304,19 @@ export class VectorAssertFixture {
         }
 
         // An error raised in the framework is the operation failing; one raised in the tests is a defect of the test.
-        // A built-in reports frames of its own first, so the first frame that names a file decides.
-        const frame = (throwable.stack ?? '')
+        // With no frame that names a file the origin is unknown, and a failure is visible where a gap is not.
+        const frame = VectorAssertFixture.getFileFrame(throwable);
+
+        return frame === undefined || frame.includes(VectorAssertFixture.testsDirectory);
+    }
+
+    /**
+     * Get the first stack frame that names a file, because a built-in reports frames of its own first.
+     */
+    private static getFileFrame(error: Error): string | undefined {
+        return (error.stack ?? '')
             .split('\n')
             .find((line) => /^\s*at (?:.*\()?(?:async )?(?:file:\/\/|\/|[A-Za-z]:[\\/]).*:\d+:\d+\)?$/.test(line));
-
-        // With no such frame the origin is unknown, and a failure is visible where a gap is not.
-        return frame === undefined || frame.includes(VectorAssertFixture.testsDirectory);
     }
 
     /**
@@ -359,7 +375,7 @@ export class VectorAssertFixture {
             return VectorAssertFixture.describe(throwable);
         }
 
-        return `${VectorAssertFixture.describe(throwable)} Actual: ${JSON.stringify(throwable.actual)} Expected: ${JSON.stringify(throwable.expected)}`;
+        return `${VectorAssertFixture.describe(throwable)} Actual: ${inspect(throwable.actual)} Expected: ${inspect(throwable.expected)}`;
     }
 
     /**
