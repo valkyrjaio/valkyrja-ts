@@ -18,6 +18,9 @@ import type { VectorCaseContract } from './Contract/VectorCaseContract.ts';
 import type { VectorStepContract } from './Contract/VectorStepContract.ts';
 import type { TestContext } from 'vitest';
 
+/**
+ * Asserts the cases of a test vector against the code of this port.
+ */
 export class VectorAssertFixture {
     /**
      * The directory of the test tree, which tells a defect of a test from a failure of the operation.

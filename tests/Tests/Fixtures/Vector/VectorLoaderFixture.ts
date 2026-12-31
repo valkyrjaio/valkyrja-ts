@@ -23,6 +23,9 @@ import { fileURLToPath } from 'node:url';
 
 import type { VectorCaseContract } from './Contract/VectorCaseContract.ts';
 
+/**
+ * Reads the test vectors of the architecture checkout as cases that a unit test provides.
+ */
 export class VectorLoaderFixture {
     /**
      * The environment variable that holds the path to the architecture checkout.
