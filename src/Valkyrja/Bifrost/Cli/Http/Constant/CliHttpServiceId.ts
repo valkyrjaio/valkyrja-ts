@@ -7,5 +7,5 @@
  */
 
 export class CliHttpServiceId {
-    static readonly CliHttpConfigContract = 'Valkyrja.Cli.Http.Data.CliHttpConfigContract' as const;
+    static readonly CliHttpConfigContract = 'Valkyrja.Bifrost.Cli.Http.Data.CliHttpConfigContract' as const;
 }

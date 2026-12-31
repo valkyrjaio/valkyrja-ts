@@ -8,10 +8,10 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { CliHttpServiceId } from '../../../../../../src/Valkyrja/Cli/Http/Constant/CliHttpServiceId.ts';
+import { CliHttpServiceId } from '../../../../../../../src/Valkyrja/Bifrost/Cli/Http/Constant/CliHttpServiceId.ts';
 
 describe('CliHttpServiceId', () => {
     it('exposes the Cli Http config service id', () => {
-        expect(CliHttpServiceId.CliHttpConfigContract).toBe('Valkyrja.Cli.Http.Data.CliHttpConfigContract');
+        expect(CliHttpServiceId.CliHttpConfigContract).toBe('Valkyrja.Bifrost.Cli.Http.Data.CliHttpConfigContract');
     });
 });
