@@ -86,6 +86,13 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
+/**
+ * Read a file that the operation should leave in place, or null when the operation left none.
+ */
+function readVectorFile(path: string): string | null {
+    return existsSync(path) ? readFileSync(path, 'utf8') : null;
+}
+
 describe('UploadedFile', () => {
     it('requires a file, stream, or error', () => {
         expect(() => new UploadedFile()).toThrow(UploadedFileInvalidUploadedFileException);
@@ -300,7 +307,7 @@ describe('UploadedFile vectors', () => {
 
                     return {
                         content: stream.toString(),
-                        sourceAfter: vectorInput.file === undefined ? null : readFileSync(vectorInput.file, 'utf8'),
+                        sourceAfter: vectorInput.file === undefined ? null : readVectorFile(vectorInput.file),
                     };
                 }),
             );
@@ -329,7 +336,7 @@ describe('UploadedFile vectors', () => {
                     await VectorAssertFixture.runVectorStepsAsync(file, steps);
 
                     return {
-                        target: readFileSync(String(steps.at(-1)?.args?.[0]), 'utf8'),
+                        target: readVectorFile(String(steps.at(-1)?.args?.[0])),
                         sourceExists: vectorInput.file === undefined ? null : existsSync(vectorInput.file),
                         streamReadable: stream?.isReadable() ?? null,
                     };
