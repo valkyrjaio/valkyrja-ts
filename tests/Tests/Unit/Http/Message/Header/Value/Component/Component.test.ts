@@ -9,6 +9,31 @@
 import { describe, expect, it } from 'vitest';
 
 import { Component } from '../../../../../../../../src/Valkyrja/Http/Message/Header/Value/Component/Component.ts';
+import { VectorAssertFixture } from '../../../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+interface ComponentVectorInput {
+    readonly token: string;
+    readonly text?: string;
+    readonly withToken?: string;
+    readonly withText?: string;
+}
+
+/**
+ * Build a component from the token and the text of a vector input.
+ */
+function vectorComponent(input: unknown): Component {
+    const vector = input as ComponentVectorInput;
+
+    return new Component(vector.token, vector.text);
+}
+
+/**
+ * Project a component to the fields that the vector names.
+ */
+function projectComponent(component: Component): Record<string, unknown> {
+    return { token: component.getToken(), text: component.getText(), string: component.toString() };
+}
 
 describe('Component', () => {
     it('trims the token and text', () => {
@@ -41,4 +66,40 @@ describe('Component', () => {
         expect(component.withText('d').getText()).toBe('d');
         expect(component.getToken()).toBe('a');
     });
+
+    it.for(VectorLoaderFixture.provide('http.message.header.value.component.component.construct'))(
+        'construct: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                projectComponent(vectorComponent(input)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.value.component.component.from-value'))(
+        'from-value: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                projectComponent(Component.fromValue(String(input))),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.value.component.component.with-text'))(
+        'with-text: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                projectComponent(vectorComponent(input).withText(String((input as ComponentVectorInput).withText))),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.value.component.component.with-token'))(
+        'with-token: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                projectComponent(vectorComponent(input).withToken(String((input as ComponentVectorInput).withToken))),
+            );
+        },
+    );
 });

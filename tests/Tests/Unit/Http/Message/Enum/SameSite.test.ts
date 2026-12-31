@@ -9,6 +9,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { SameSite } from '../../../../../../src/Valkyrja/Http/Message/Enum/SameSite.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 describe('SameSite', () => {
     it('exposes the same-site policy values', () => {
@@ -16,4 +18,15 @@ describe('SameSite', () => {
         expect(SameSite.LAX).toBe('lax');
         expect(SameSite.STRICT).toBe('strict');
     });
+
+    it.for(VectorLoaderFixture.provide('http.message.enum.same-site.value'))(
+        'value: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(
+                vectorCase,
+                context,
+                (input) => SameSite[String(input) as keyof typeof SameSite],
+            );
+        },
+    );
 });

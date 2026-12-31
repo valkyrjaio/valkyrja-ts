@@ -15,6 +15,8 @@ import { ParsedJsonParamCollection } from '../../../../../../../src/Valkyrja/Htt
 import { JsonServerRequest } from '../../../../../../../src/Valkyrja/Http/Message/Request/JsonServerRequest.ts';
 import { ServerRequest } from '../../../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
 import { RequestFactory } from '../../../../../../../src/Valkyrja/Http/Message/Request/Factory/RequestFactory.ts';
+import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { IncomingMessage } from 'node:http';
 
@@ -92,4 +94,13 @@ describe('RequestFactory', () => {
 
         expect(request.getProtocolVersion()).toBe(protocol);
     });
+
+    it.for(VectorLoaderFixture.provide('http.message.request.factory.request-factory.from-globals'))(
+        'from-globals: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, () =>
+                VectorAssertFixture.unsupported('TS has no RequestFactory.fromGlobals'),
+            );
+        },
+    );
 });

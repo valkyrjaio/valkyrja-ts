@@ -12,9 +12,53 @@ import { HeaderCollection } from '../../../../../../../src/Valkyrja/Http/Message
 import { Header } from '../../../../../../../src/Valkyrja/Http/Message/Header/Header.ts';
 import { HttpHeaderInvalidHeaderNameException } from '../../../../../../../src/Valkyrja/Http/Message/Header/Throwable/Exception/HttpHeaderInvalidHeaderNameException.ts';
 import { HttpHeaderInvalidHeaderParamException } from '../../../../../../../src/Valkyrja/Http/Message/Header/Throwable/Exception/HttpHeaderInvalidHeaderParamException.ts';
+import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+import type { HeaderContract } from '../../../../../../../src/Valkyrja/Http/Message/Header/Contract/HeaderContract.ts';
 
 const accept = new Header('Accept', 'text/html');
 const contentType = new Header('Content-Type', 'application/json');
+
+interface HeaderVector {
+    readonly name: string;
+    readonly values: string[];
+}
+
+interface HeaderCollectionVectorInput {
+    readonly headers: HeaderVector[];
+    readonly name?: string;
+    readonly names?: string[];
+    readonly header?: HeaderVector;
+    readonly withHeaders?: HeaderVector[];
+    readonly withAddedHeaders?: HeaderVector[];
+}
+
+/**
+ * Build a header from a vector header.
+ */
+function vectorHeader(header: HeaderVector): Header {
+    return new Header(header.name, ...header.values);
+}
+
+/**
+ * Build a collection from the headers of a vector input.
+ */
+function vectorCollection(input: unknown): HeaderCollection {
+    return new HeaderCollection(...(input as HeaderCollectionVectorInput).headers.map(vectorHeader));
+}
+
+/**
+ * Project each header of a map to the fields that the vector names.
+ */
+function projectHeaders(headers: Record<string, HeaderContract>): Record<string, unknown> {
+    return Object.fromEntries(
+        Object.entries(headers).map(([key, header]) => [
+            key,
+            { name: header.getName(), headerLine: header.getHeaderLine() },
+        ]),
+    );
+}
 
 describe('HeaderCollection', () => {
     it('looks up headers case-insensitively', () => {
@@ -81,4 +125,143 @@ describe('HeaderCollection', () => {
 
         expect(collection.get('Set-Cookie').getValues()).toStrictEqual(['sid=abc', 'theme=dark']);
     });
+
+    it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.construct'))(
+        'construct: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                projectHeaders(vectorCollection(input).getAll()),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.from-array'))(
+        'from-array: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const data = Object.fromEntries(
+                    Object.entries(input as Record<string, unknown>).map(([key, param]) => [
+                        key,
+                        typeof param === 'object' && param !== null && 'header' in param
+                            ? vectorHeader((param as { header: HeaderVector }).header)
+                            : param,
+                    ]),
+                );
+
+                return projectHeaders(HeaderCollection.fromArray(data).getAll());
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.get-all-except'))(
+        'get-all-except: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                projectHeaders(
+                    vectorCollection(input).getAllExcept(...((input as HeaderCollectionVectorInput).names ?? [])),
+                ),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.get-header-line'))(
+        'get-header-line: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                vectorCollection(input).getHeaderLine(String((input as HeaderCollectionVectorInput).name)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.get-only'))(
+        'get-only: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                projectHeaders(
+                    vectorCollection(input).getOnly(...((input as HeaderCollectionVectorInput).names ?? [])),
+                ),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.get'))(
+        'get: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const header = vectorCollection(input).get(String((input as HeaderCollectionVectorInput).name));
+
+                return { name: header.getName(), headerLine: header.getHeaderLine() };
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.has'))(
+        'has: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                vectorCollection(input).has(String((input as HeaderCollectionVectorInput).name)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.with-added-headers'))(
+        'with-added-headers: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                projectHeaders(
+                    vectorCollection(input)
+                        .withAddedHeaders(
+                            ...((input as HeaderCollectionVectorInput).withAddedHeaders ?? []).map(vectorHeader),
+                        )
+                        .getAll(),
+                ),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.with-header'))(
+        'with-header: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const header = (input as HeaderCollectionVectorInput).header as HeaderVector;
+
+                return projectHeaders(vectorCollection(input).withHeader(vectorHeader(header)).getAll());
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.with-headers'))(
+        'with-headers: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                projectHeaders(
+                    vectorCollection(input)
+                        .withHeaders(...((input as HeaderCollectionVectorInput).withHeaders ?? []).map(vectorHeader))
+                        .getAll(),
+                ),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.without-header'))(
+        'without-header: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                projectHeaders(
+                    vectorCollection(input)
+                        .withoutHeader(String((input as HeaderCollectionVectorInput).name))
+                        .getAll(),
+                ),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.without-headers'))(
+        'without-headers: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (): unknown =>
+                VectorAssertFixture.unsupported('TS has no HeaderCollection.withoutHeaders'),
+            );
+        },
+    );
 });

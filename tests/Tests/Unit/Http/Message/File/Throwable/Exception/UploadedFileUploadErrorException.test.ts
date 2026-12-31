@@ -12,6 +12,8 @@ import { UploadErrorExceptionMessage } from '../../../../../../../../src/Valkyrj
 import { UploadError } from '../../../../../../../../src/Valkyrja/Http/Message/File/Enum/UploadError.ts';
 import { UploadedFileInvalidUploadErrorException } from '../../../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileInvalidUploadErrorException.ts';
 import { UploadedFileUploadErrorException } from '../../../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileUploadErrorException.ts';
+import { VectorAssertFixture } from '../../../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 describe('UploadedFileUploadErrorException', () => {
     it.each([
@@ -29,6 +31,19 @@ describe('UploadedFileUploadErrorException', () => {
     it('rejects the OK upload error as invalid', () => {
         expect(() => new UploadedFileUploadErrorException(UploadError.OK)).toThrow(
             UploadedFileInvalidUploadErrorException,
+        );
+    });
+
+    it.for(
+        VectorLoaderFixture.provide(
+            'http.message.file.throwable.exception.uploaded-file-upload-error-exception.construct',
+        ),
+    )('construct: $id', async (vectorCase, context) => {
+        await VectorAssertFixture.assertVector(
+            vectorCase,
+            context,
+            (input) =>
+                new UploadedFileUploadErrorException(UploadError[String(input) as keyof typeof UploadError]).message,
         );
     });
 });

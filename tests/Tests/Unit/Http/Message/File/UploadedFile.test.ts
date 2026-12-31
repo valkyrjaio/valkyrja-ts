@@ -7,7 +7,9 @@
  */
 
 import { access, copyFile, rename, unlink } from 'node:fs/promises';
-import { createWriteStream } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -18,16 +20,33 @@ import { UploadedFileInvalidDirectoryException } from '../../../../../../src/Val
 import { UploadedFileInvalidUploadedFileException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileInvalidUploadedFileException.ts';
 import { UploadedFileMoveFailureException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileMoveFailureException.ts';
 import { UploadedFileUnableToWriteFileException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileUnableToWriteFileException.ts';
+import { UploadError } from '../../../../../../src/Valkyrja/Http/Message/File/Enum/UploadError.ts';
+import { UploadedFileUploadErrorException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileUploadErrorException.ts';
 import { InvalidUploadedFileExceptionFixture } from '../../../../Fixtures/Http/Message/File/InvalidUploadedFileExceptionFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
-vi.mock('node:fs/promises', () => ({
+import type { StreamContract } from '../../../../../../src/Valkyrja/Http/Message/Stream/Contract/StreamContract.ts';
+import type { VectorStepContract } from '../../../../Fixtures/Vector/Contract/VectorStepContract.ts';
+
+vi.mock('node:fs/promises', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
     rename: vi.fn(),
     copyFile: vi.fn(),
     unlink: vi.fn(),
     access: vi.fn(),
     constants: { W_OK: 2 },
 }));
-vi.mock('node:fs', () => ({ createWriteStream: vi.fn() }));
+// The vector loader and the vector tests need the real file system, so only createWriteStream is mocked.
+vi.mock('node:fs', async (importOriginal) => ({ ...(await importOriginal<object>()), createWriteStream: vi.fn() }));
+
+const actualFsPromises = await vi.importActual<{
+    access: typeof access;
+    copyFile: typeof copyFile;
+    rename: typeof rename;
+    unlink: typeof unlink;
+}>('node:fs/promises');
+const actualFs = await vi.importActual<{ createWriteStream: typeof createWriteStream }>('node:fs');
 
 const accessMock = vi.mocked(access);
 const renameMock = vi.mocked(rename);
@@ -66,6 +85,13 @@ beforeEach(() => {
 afterEach(() => {
     vi.clearAllMocks();
 });
+
+/**
+ * Read a file that the operation should leave in place, or null when the operation left none.
+ */
+function readVectorFile(path: string): string | null {
+    return statSync(path, { throwIfNoEntry: false })?.isFile() === true ? readFileSync(path, 'utf8') : null;
+}
 
 describe('UploadedFile', () => {
     it('requires a file, stream, or error', () => {
@@ -166,4 +192,156 @@ describe('UploadedFile', () => {
         await expect(file.moveTo('/tmp/target/again.png')).rejects.toThrow(UploadedFileAlreadyMovedException);
         expect(() => file.getStream()).toThrow(UploadedFileAlreadyMovedException);
     });
+});
+
+interface VectorUploadedFileInput {
+    file?: string;
+    stream?: string;
+    error?: string;
+    size?: number;
+    fileName?: string;
+    mediaType?: string;
+    position?: number;
+    directories?: string[];
+    steps?: VectorStepContract[];
+}
+
+/**
+ * Build the default stream that backs a vector uploaded file, with the content the input names.
+ */
+function createVectorStream(input: VectorUploadedFileInput): Stream | null {
+    if (input.stream === undefined) {
+        return null;
+    }
+
+    const stream = new Stream();
+    stream.write(input.stream);
+    stream.rewind();
+
+    return stream;
+}
+
+/**
+ * Build the uploaded file that a vector input names.
+ *
+ * The TS constructor takes the throwable of an upload error, not an UploadError case, and takes null for OK.
+ */
+function createVectorUploadedFile(input: VectorUploadedFileInput, stream: Stream | null): UploadedFile {
+    let error: Error | null | undefined = undefined;
+
+    if (input.error !== undefined) {
+        const uploadError = UploadError[input.error as keyof typeof UploadError];
+
+        error = uploadError === UploadError.OK ? null : new UploadedFileUploadErrorException(uploadError);
+    }
+
+    // An omitted argument passes undefined, so it takes the constructor's own default.
+    return new UploadedFile(input.file, stream ?? undefined, error, input.size, input.fileName, input.mediaType);
+}
+
+/**
+ * Make each moveTo target of a vector relative to the given directory.
+ */
+function resolveVectorTargets(steps: VectorStepContract[], directory: string): VectorStepContract[] {
+    return steps.map((step): VectorStepContract =>
+        step.call === 'moveTo' ? { call: step.call, args: [join(directory, step.args?.[0] as string)] } : step,
+    );
+}
+
+/**
+ * Run a closure with a new temporary directory, and remove the directory afterward.
+ */
+async function runInVectorDirectory<T>(run: (directory: string) => Promise<T>): Promise<T> {
+    const directory = mkdtempSync(join(tmpdir(), 'valkyrja-vector-'));
+
+    try {
+        return await run(directory);
+    } finally {
+        rmSync(directory, { recursive: true, force: true });
+    }
+}
+
+describe('UploadedFile vectors', () => {
+    beforeEach(() => {
+        accessMock.mockImplementation(actualFsPromises.access);
+        renameMock.mockImplementation(actualFsPromises.rename);
+        copyFileMock.mockImplementation(actualFsPromises.copyFile);
+        unlinkMock.mockImplementation(actualFsPromises.unlink);
+        createWriteStreamMock.mockImplementation(actualFs.createWriteStream);
+    });
+
+    it.for(VectorLoaderFixture.provide('http.message.file.uploaded-file.construct'))(
+        'construct: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vectorInput = input as VectorUploadedFileInput;
+                const file = createVectorUploadedFile(vectorInput, createVectorStream(vectorInput));
+
+                return {
+                    size: file.getSize(),
+                    hasSize: file.hasSize(),
+                    clientFilename: file.getClientFilename(),
+                    hasClientFilename: file.hasClientFilename(),
+                    clientMediaType: file.getClientMediaType(),
+                    hasClientMediaType: file.hasClientMediaType(),
+                    failed: file.getError() !== null,
+                };
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.file.uploaded-file.get-stream'))(
+        'get-stream: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                runInVectorDirectory(async (directory) => {
+                    const vectorInput = input as VectorUploadedFileInput;
+                    const file = createVectorUploadedFile(vectorInput, createVectorStream(vectorInput));
+                    const steps = resolveVectorTargets(vectorInput.steps ?? [], directory);
+                    const results = await VectorAssertFixture.runVectorStepsAsync(file, steps);
+
+                    // A case whose last step is getStream already holds the stream, so the operation runs once.
+                    const stream = (
+                        steps.at(-1)?.call === 'getStream' ? results.at(-1) : file.getStream()
+                    ) as StreamContract;
+
+                    return {
+                        content: stream.toString(),
+                        sourceAfter: vectorInput.file === undefined ? null : readVectorFile(vectorInput.file),
+                    };
+                }),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.file.uploaded-file.move-to'))(
+        'move-to: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                runInVectorDirectory(async (directory) => {
+                    const vectorInput = input as VectorUploadedFileInput;
+
+                    for (const subdirectory of vectorInput.directories ?? []) {
+                        mkdirSync(join(directory, subdirectory));
+                    }
+
+                    const stream = createVectorStream(vectorInput);
+                    const file = createVectorUploadedFile(vectorInput, stream);
+                    const steps = resolveVectorTargets(vectorInput.steps ?? [], directory);
+
+                    if (vectorInput.position !== undefined) {
+                        stream?.seek(vectorInput.position);
+                    }
+
+                    await VectorAssertFixture.runVectorStepsAsync(file, steps);
+
+                    return {
+                        target: readVectorFile(String(steps.at(-1)?.args?.[0])),
+                        sourceExists: vectorInput.file === undefined ? null : existsSync(vectorInput.file),
+                        streamReadable: stream?.isReadable() ?? null,
+                    };
+                }),
+            );
+        },
+    );
 });

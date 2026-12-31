@@ -9,6 +9,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { QueryParamCollection } from '../../../../../../src/Valkyrja/Http/Message/Param/QueryParamCollection.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 describe('QueryParamCollection', () => {
     it('reads parameters', () => {
@@ -39,4 +41,78 @@ describe('QueryParamCollection', () => {
     it('defaults to an empty collection', () => {
         expect(new QueryParamCollection().getAll()).toStrictEqual({});
     });
+
+    it.for(VectorLoaderFixture.provide('http.message.param.query-param-collection.get'))(
+        'get: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { params, key } = input as { params: Record<string, string[]>; key: string };
+
+                return new QueryParamCollection(params).get(key) ?? null;
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.param.query-param-collection.get-values'))(
+        'get-values: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, () =>
+                VectorAssertFixture.unsupported('TS has no QueryParamCollection.getValues'),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.param.query-param-collection.get-only'))(
+        'get-only: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { params, keys } = input as { params: Record<string, string[]>; keys: string[] };
+
+                return new QueryParamCollection(params).getOnly(...keys);
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.param.query-param-collection.get-all-except'))(
+        'get-all-except: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { params, keys } = input as { params: Record<string, string[]>; keys: string[] };
+
+                return new QueryParamCollection(params).getAllExcept(...keys);
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.param.query-param-collection.with'))(
+        'with: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { params, replacement } = input as {
+                    params: Record<string, string[]>;
+                    replacement: Record<string, string[]>;
+                };
+                const collection = new QueryParamCollection(params);
+                const result = collection.with(replacement);
+
+                return { result: result.getAll(), original: collection.getAll() };
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.param.query-param-collection.with-added'))(
+        'with-added: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { params, added } = input as {
+                    params: Record<string, string[]>;
+                    added: Record<string, string[]>;
+                };
+                const collection = new QueryParamCollection(params);
+                const result = collection.withAdded(added);
+
+                return { result: result.getAll(), original: collection.getAll() };
+            });
+        },
+    );
 });

@@ -10,6 +10,27 @@ import { describe, expect, it } from 'vitest';
 
 import { HeaderName } from '../../../../../../src/Valkyrja/Http/Message/Constant/HeaderName.ts';
 import { Location } from '../../../../../../src/Valkyrja/Http/Message/Header/Location.ts';
+import { Component } from '../../../../../../src/Valkyrja/Http/Message/Header/Value/Component/Component.ts';
+import { Value } from '../../../../../../src/Valkyrja/Http/Message/Header/Value/Value.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+/**
+ * Build a header value from a vector value: a string, or a value object that lists its components.
+ */
+function vectorHeaderValue(value: unknown): Value | string {
+    if (typeof value !== 'object' || value === null) {
+        return String(value);
+    }
+
+    const components = (value as { components: unknown[] }).components.map((component) =>
+        typeof component === 'object' && component !== null
+            ? new Component((component as { token: string }).token, (component as { text?: string }).text ?? '')
+            : String(component),
+    );
+
+    return new Value(...components);
+}
 
 describe('Location', () => {
     it('uses the location header name and carries its value', () => {
@@ -18,4 +39,21 @@ describe('Location', () => {
         expect(header.getName()).toBe(HeaderName.LOCATION);
         expect(header.getValues()).toStrictEqual(['/home']);
     });
+
+    it.for(VectorLoaderFixture.provide('http.message.header.location.construct'))(
+        'construct: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const header = new Location(...(input as { values: unknown[] }).values.map(vectorHeaderValue));
+
+                return {
+                    name: header.getName(),
+                    normalizedName: header.getNormalizedName(),
+                    values: header.getValues().map(String),
+                    headerLine: header.getHeaderLine(),
+                    string: header.toString(),
+                };
+            });
+        },
+    );
 });
