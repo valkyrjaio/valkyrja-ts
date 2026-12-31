@@ -32,7 +32,19 @@ function write(file: string, content: unknown): void {
 function git(directory: string, ...args: string[]): string {
     const options = ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false'];
 
-    return execFileSync('git', ['-C', directory, ...options, ...args], { encoding: 'utf8' }).trimEnd();
+    return execFileSync('git', ['-C', directory, ...options, ...args], {
+        encoding: 'utf8',
+        env: VectorLoaderFixture.getGitEnvironment(),
+    }).trimEnd();
+}
+
+/**
+ * Create a repository in a directory, and commit every file of the directory.
+ */
+function commit(directory: string): void {
+    git(directory, 'init', '--quiet');
+    git(directory, 'add', '.');
+    git(directory, 'commit', '--quiet', '--message', 'Add the vectors');
 }
 
 describe('VectorLoaderFixture', () => {
@@ -90,10 +102,22 @@ describe('VectorLoaderFixture', () => {
         ]);
     });
 
-    it('provides no case for a vector file without a list of cases', () => {
-        write('component/sample/vectors/thing.run.json', {});
+    it.each([{}, { cases: [] }])('rejects a vector file without cases, for %j', (vector) => {
+        write('component/sample/vectors/thing.run.json', vector);
 
-        expect(VectorLoaderFixture.provide('sample.thing.run')).toStrictEqual([]);
+        expect(() => VectorLoaderFixture.provide('sample.thing.run')).toThrow('holds no cases');
+    });
+
+    it.each([
+        { components: ['sample'], declared: true },
+        { components: ['other'], declared: false },
+    ])('marks a case with whether the manifest declares its component, for %j', ({ components, declared }) => {
+        write('parity.json', { components });
+
+        expect(loader.getCases('sample.thing.run').map((vectorCase) => vectorCase.declared)).toStrictEqual([
+            declared,
+            declared,
+        ]);
     });
 
     it('rejects an operation without vectors', () => {
@@ -150,15 +174,13 @@ describe('VectorLoaderFixture', () => {
         expect(loader.getCheckoutRevision()).toBeNull();
         expect(loader.getCheckoutChanges()).toStrictEqual([]);
 
-        git(path, 'init', '--quiet');
+        commit(path);
 
         expect(new VectorLoaderFixture(join(path, 'component'), '').getCheckoutRevision()).toBeNull();
     });
 
     it('reports the revision and the local changes of a checkout', () => {
-        git(path, 'init', '--quiet');
-        git(path, 'add', '.');
-        git(path, 'commit', '--quiet', '--message', 'Add the vectors');
+        commit(path);
 
         expect(loader.getCheckoutRevision()).toBe(git(path, 'rev-parse', 'HEAD'));
         expect(loader.getCheckoutChanges()).toStrictEqual([]);
@@ -166,5 +188,12 @@ describe('VectorLoaderFixture', () => {
         write('component/sample/vectors/thing.run.json', {});
 
         expect(loader.getCheckoutChanges()).toStrictEqual([' M component/sample/vectors/thing.run.json']);
+    });
+
+    it('reads its own checkout when the environment names another repository', () => {
+        commit(path);
+        vi.stubEnv('GIT_DIR', join(path, 'missing'));
+
+        expect(loader.getCheckoutRevision()).toBe(git(path, 'rev-parse', 'HEAD'));
     });
 });

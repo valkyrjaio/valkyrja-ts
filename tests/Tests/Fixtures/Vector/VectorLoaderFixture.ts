@@ -59,37 +59,18 @@ export class VectorLoaderFixture {
     }
 
     /**
-     * Get the cases of one operation as data provider rows.
+     * Get the cases of one operation from the environment's checkout, as data provider rows.
      */
     static provide(operation: string): VectorCaseContract[] {
-        const loader = VectorLoaderFixture.fromEnvironment();
-        const component = operation.slice(0, operation.indexOf('.'));
-        const file = join(
-            loader.architecturePath,
-            'component',
-            component,
-            'vectors',
-            `${operation.slice(component.length + 1)}.json`,
-        );
+        return VectorLoaderFixture.fromEnvironment().getCases(operation);
+    }
 
-        if (!existsSync(file)) {
-            throw new Error(`No vectors exist for the operation \`${operation}\``);
-        }
-
-        const vector = loader.readJson(file);
-        const compare = vector['compare'] === 'subset' ? 'subset' : 'exact';
-        const declared = loader.getDeclaredComponents().includes(component);
-        const cases = Array.isArray(vector['cases']) ? (vector['cases'] as Record<string, unknown>[]) : [];
-
-        return cases.map((vectorCase): VectorCaseContract => {
-            const row: Record<string, unknown> = { ...vectorCase, compare, declared };
-
-            if ('input' in vectorCase) {
-                row['input'] = loader.resolveFixtures(component, vectorCase['input']);
-            }
-
-            return row as unknown as VectorCaseContract;
-        });
+    /**
+     * Get the environment for a git command, without the variables that point git at another repository.
+     */
+    static getGitEnvironment(): NodeJS.ProcessEnv {
+        // A git hook and `git rebase --exec` export GIT_DIR, which overrides the directory that `-C` names.
+        return Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
     }
 
     /**
@@ -112,6 +93,44 @@ export class VectorLoaderFixture {
         }
 
         VectorLoaderFixture.copies.push(directory);
+    }
+
+    /**
+     * Get the cases of one operation as data provider rows.
+     */
+    getCases(operation: string): VectorCaseContract[] {
+        const component = operation.slice(0, operation.indexOf('.'));
+        const file = join(
+            this.architecturePath,
+            'component',
+            component,
+            'vectors',
+            `${operation.slice(component.length + 1)}.json`,
+        );
+
+        if (!existsSync(file)) {
+            throw new Error(`No vectors exist for the operation \`${operation}\``);
+        }
+
+        const vector = this.readJson(file);
+        const compare = vector['compare'] === 'subset' ? 'subset' : 'exact';
+        const declared = this.getDeclaredComponents().includes(component);
+        const cases = Array.isArray(vector['cases']) ? (vector['cases'] as Record<string, unknown>[]) : [];
+
+        // An operation with no case would register no test, and its consumer would check nothing.
+        if (cases.length === 0) {
+            throw new Error(`The vector file of the operation \`${operation}\` holds no cases`);
+        }
+
+        return cases.map((vectorCase): VectorCaseContract => {
+            const row: Record<string, unknown> = { ...vectorCase, compare, declared };
+
+            if ('input' in vectorCase) {
+                row['input'] = this.resolveFixtures(component, vectorCase['input']);
+            }
+
+            return row as unknown as VectorCaseContract;
+        });
     }
 
     /**
@@ -189,6 +208,7 @@ export class VectorLoaderFixture {
         try {
             return execFileSync('git', ['-C', this.architecturePath, ...args], {
                 encoding: 'utf8',
+                env: VectorLoaderFixture.getGitEnvironment(),
                 stdio: ['ignore', 'pipe', 'ignore'],
             }).trimEnd();
         } catch {
