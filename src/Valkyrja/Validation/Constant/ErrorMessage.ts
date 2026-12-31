@@ -20,7 +20,7 @@ export class ErrorMessage {
     static readonly IS_NOT_EQUAL = 'This field must not be the same.';
     static readonly ENTITY_EXISTS = 'This field must match an existing entity.';
     static readonly ENTITY_NOT_EXISTS = 'This field must not match an existing entity.';
-    static readonly STRING_ALPHA = 'This field must be alphanumeric.';
+    static readonly STRING_ALPHA = 'This field must contain only letters.';
     static readonly STRING_CONTAINS = 'This field must contain another string.';
     static readonly STRING_ENDS_WITH = 'This field must end with another string.';
     static readonly STRING_LOWERCASE = 'This field must be lowercase.';

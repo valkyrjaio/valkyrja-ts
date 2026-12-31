@@ -101,9 +101,6 @@ string.
 Note that `Regex` takes the pattern as a string, and it builds a `RegExp` from
 that string. The string carries no delimiter and no flag.
 
-Note that `Alpha` accepts a letter only. The rule rejects a digit, and the
-error message constant `STRING_ALPHA` says "alphanumeric".
-
 **Number rules** — `Rule/Int/`
 
 | Class         | Extra argument | Passes when                                    |

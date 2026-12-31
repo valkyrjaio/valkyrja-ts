@@ -33,4 +33,10 @@ describe('Alpha', () => {
             new Alpha('1', ErrorMessage.STRING_ALPHA).validate();
         }).toThrow(ValidationRuleFailureException);
     });
+
+    it('validate reports the shipped message', () => {
+        expect(() => {
+            new Alpha('1', ErrorMessage.STRING_ALPHA).validate();
+        }).toThrow('This field must contain only letters.');
+    });
 });
