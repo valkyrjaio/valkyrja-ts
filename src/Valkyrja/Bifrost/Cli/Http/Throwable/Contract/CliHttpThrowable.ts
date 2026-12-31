@@ -6,6 +6,6 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import type { CliThrowable } from '../../../Throwable/Contract/CliThrowable.ts';
+import type { ValkyrjaThrowable } from '../../../../../Throwable/Contract/ValkyrjaThrowable.ts';
 
-export type CliHttpThrowable = CliThrowable;
+export type CliHttpThrowable = ValkyrjaThrowable;
