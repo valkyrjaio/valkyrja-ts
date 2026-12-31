@@ -6,6 +6,8 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { readFile } from 'node:fs/promises';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { VectorAssertFixture } from '../../Fixtures/Vector/VectorAssertFixture.ts';
@@ -140,7 +142,16 @@ describe('VectorAssertFixture', () => {
         it.each([
             ['a throwable of the framework', (): never => raise(new FailedException())],
             ['a native error raised in the framework', raiseInFramework],
-            ['a native error with no stack', (): never => raise(new RangeError())],
+            [
+                'a native error raised in an async function of the framework',
+                (): never =>
+                    raise(
+                        new RangeError(),
+                        'async open (node:internal/fs/promises:1:1)',
+                        'async Promise.all (index 0)',
+                        'async file:///framework/src/File.ts:1:1',
+                    ),
+            ],
         ])('passes a fails case on %s', async (_name, run) => {
             await VectorAssertFixture.assertVector(caseOf({ fails: true }), context, run);
         });
@@ -187,14 +198,31 @@ describe('VectorAssertFixture', () => {
             },
         );
 
+        it('skips an operation that did not throw, with no values to show', async () => {
+            await VectorAssertFixture.assertVector(
+                caseOf({ declared: false, throws: 'FailedException' }),
+                context,
+                () => 1,
+            );
+
+            expect(getGap()).toMatch(/the operation did not throw$/);
+        });
+
         it('skips a native error raised in the framework', async () => {
-            await VectorAssertFixture.assertVector(caseOf({ declared: false }), context, raiseInFramework);
+            await VectorAssertFixture.assertVector(caseOf({ declared: false, expect: 1 }), context, raiseInFramework);
 
             expect(getGap()).toContain('TypeError: Not a function');
         });
     });
 
     describe.each([{ declared: true }, { declared: false }])('a defect of the test, for %j', ({ declared }) => {
+        it('fails a case that names no outcome', async () => {
+            await expect(
+                VectorAssertFixture.assertVector(caseOf({ declared }), context, () => undefined),
+            ).rejects.toThrow('The case `a-case` names no outcome');
+            expect(skip).not.toHaveBeenCalled();
+        });
+
         const defects: [string, () => unknown][] = [
             [
                 'a consumer exception',
@@ -202,12 +230,28 @@ describe('VectorAssertFixture', () => {
                     throw new VectorConsumerExceptionFixture('defect');
                 },
             ],
-            ['a native error', (): unknown => (undefined as unknown as { defect: () => unknown }).defect()],
-            [
-                'a plain error',
+            ['a type error', (): unknown => (undefined as unknown as { defect: () => unknown }).defect()],
+            ...[Error, ReferenceError, RangeError, URIError, EvalError].map((native): [string, () => never] => [
+                `an error of the class ${native.name}`,
                 (): never => {
-                    throw new Error('defect');
+                    throw new native('defect');
                 },
+            ]),
+            ['an error with no stack', (): never => raise(new TypeError('defect'))],
+            [
+                'an assertion',
+                (): void => {
+                    expect('defect').toBe('');
+                },
+            ],
+            ['a DOM exception', (): unknown => structuredClone(() => 'defect')],
+            [
+                'an error of several promises',
+                async (): Promise<unknown> => Promise.any([Promise.reject(new Error('defect'))]),
+            ],
+            [
+                'an error that a file read raises among several promises',
+                async (): Promise<unknown> => await Promise.all([readFile('/defect')]),
             ],
             ['an error that a built-in raises', (): unknown => JSON.parse('defect')],
             ['an error that a node module raises', (): unknown => new URL('defect')],
@@ -217,7 +261,7 @@ describe('VectorAssertFixture', () => {
             it.each(defects)('fails %s', async (_name, run) => {
                 await expect(
                     VectorAssertFixture.assertVector(caseOf({ ...fields, declared }), context, run),
-                ).rejects.toThrow(/defect|Invalid URL/);
+                ).rejects.toThrow(VectorConsumerExceptionFixture);
                 expect(skip).not.toHaveBeenCalled();
             });
         });

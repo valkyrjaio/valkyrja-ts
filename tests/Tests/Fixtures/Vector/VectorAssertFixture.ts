@@ -28,7 +28,8 @@ export class VectorAssertFixture {
      *
      * @param vectorCase The case, as VectorLoaderFixture.provide() returns it
      * @param context    The context of the running test, which skips a gap
-     * @param run        Calls the code with the input, and returns the projected result
+     * @param run        Calls the code with the input, and returns the projected result. The projection must
+     *                   accept a wrong result, because an error that it raises is a defect of the test
      */
     static async assertVector(
         vectorCase: VectorCaseContract,
@@ -165,12 +166,16 @@ export class VectorAssertFixture {
     ): Promise<void> {
         const input = vectorCase.input;
 
+        if (vectorCase.throws === undefined && vectorCase.fails !== true && !('expect' in vectorCase)) {
+            throw new VectorConsumerExceptionFixture(`The case \`${vectorCase.id}\` names no outcome`);
+        }
+
         if (vectorCase.throws !== undefined) {
             let threw: unknown = undefined;
             let didThrow = false;
 
             try {
-                await run(input);
+                await VectorAssertFixture.callOperation(run, input);
             } catch (throwable: unknown) {
                 threw = throwable;
                 didThrow = true;
@@ -193,7 +198,7 @@ export class VectorAssertFixture {
             let result: unknown;
 
             try {
-                result = await run(input);
+                result = await VectorAssertFixture.callOperation(run, input);
             } catch (throwable: unknown) {
                 VectorAssertFixture.requireOperationThrew(throwable);
 
@@ -203,7 +208,7 @@ export class VectorAssertFixture {
             expect.fail(`Expected the operation to fail, and it returned ${JSON.stringify(result)}`);
         }
 
-        let actual = await run(input);
+        let actual = await VectorAssertFixture.callOperation(run, input);
 
         if (vectorCase.compare === 'subset') {
             actual = VectorAssertFixture.subsetOf(vectorCase.expect, actual);
@@ -213,18 +218,35 @@ export class VectorAssertFixture {
     }
 
     /**
-     * Rethrow a throwable that did not come from the operation, because it never satisfies a case.
+     * Run the closure of a consumer, and mark a defect of the test, which never satisfies a case.
      */
-    private static requireOperationThrew(throwable: unknown): void {
-        if (throwable instanceof VectorOperationExceptionFixture) {
+    private static async callOperation(run: (input: unknown) => unknown, input: unknown): Promise<unknown> {
+        try {
+            return await run(input);
+        } catch (throwable: unknown) {
+            // Only a test asserts, so an assertion that fails inside the closure is a defect of the test.
+            const isAssertion = throwable instanceof Error && throwable.name === 'AssertionError';
+
+            if (isAssertion || VectorAssertFixture.isConsumerError(throwable)) {
+                throw new VectorConsumerExceptionFixture(
+                    `The test itself failed, not the operation: ${VectorAssertFixture.describe(throwable)}`,
+                    { cause: throwable },
+                );
+            }
+
             throw throwable;
         }
+    }
 
-        if (VectorAssertFixture.isConsumerError(throwable)) {
-            throw new VectorConsumerExceptionFixture(
-                `The test itself failed, not the operation: ${VectorAssertFixture.describe(throwable)}`,
-                { cause: throwable },
-            );
+    /**
+     * Rethrow a failure of the harness, because only a throwable of the operation satisfies a case.
+     */
+    private static requireOperationThrew(throwable: unknown): void {
+        if (
+            throwable instanceof VectorConsumerExceptionFixture ||
+            throwable instanceof VectorOperationExceptionFixture
+        ) {
+            throw throwable;
         }
     }
 
@@ -252,24 +274,33 @@ export class VectorAssertFixture {
             return true;
         }
 
-        // A native error that the framework does not throw on purpose; a framework throwable extends Error itself.
-        const nativeErrors = [TypeError, ReferenceError, RangeError, SyntaxError, URIError, EvalError];
+        // An error that the framework does not throw on purpose; a framework throwable extends Error itself.
+        const nativeErrors = [
+            TypeError,
+            ReferenceError,
+            RangeError,
+            SyntaxError,
+            URIError,
+            EvalError,
+            AggregateError,
+            DOMException,
+        ];
 
         if (
             !(throwable instanceof Error) ||
-            (throwable.constructor !== Error &&
-                !nativeErrors.some((native: ErrorConstructor): boolean => throwable instanceof native))
+            (throwable.constructor !== Error && !nativeErrors.some((native) => throwable instanceof native))
         ) {
             return false;
         }
 
         // An error raised in the framework is the operation failing; one raised in the tests is a defect of the test.
-        // A built-in reports a frame of its own first, so the first frame that names a file decides.
+        // A built-in reports frames of its own first, so the first frame that names a file decides.
         const frame = (throwable.stack ?? '')
             .split('\n')
-            .find((line) => /^\s*at /.test(line) && !/(?:^\s*at (?:async )?|\()(?:<anonymous>|node:)/.test(line));
+            .find((line) => /^\s*at (?:.*\()?(?:async )?(?:file:\/\/|\/|[A-Za-z]:[\\/]).*:\d+:\d+\)?$/.test(line));
 
-        return frame !== undefined && frame.includes(VectorAssertFixture.testsDirectory);
+        // With no such frame the origin is unknown, and a failure is visible where a gap is not.
+        return frame === undefined || frame.includes(VectorAssertFixture.testsDirectory);
     }
 
     /**
@@ -319,7 +350,12 @@ export class VectorAssertFixture {
      * Describe a gap, with both values when a comparison failed, so the note shows what drifted.
      */
     private static describeGap(throwable: unknown): string {
-        if (!(throwable instanceof Error) || !('actual' in throwable) || !('expected' in throwable)) {
+        if (
+            !(throwable instanceof Error) ||
+            !('actual' in throwable) ||
+            !('expected' in throwable) ||
+            (throwable.actual === undefined && throwable.expected === undefined)
+        ) {
             return VectorAssertFixture.describe(throwable);
         }
 
