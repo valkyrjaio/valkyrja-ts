@@ -206,7 +206,7 @@ export class VectorAssertFixture {
                 return;
             }
 
-            expect.fail(`Expected the operation to fail, and it returned ${inspect(result)}`);
+            expect.fail(`Expected the operation to fail, and it returned ${VectorAssertFixture.show(result)}`);
         }
 
         let actual = await VectorAssertFixture.callOperation(run, input);
@@ -260,6 +260,13 @@ export class VectorAssertFixture {
      */
     private static nameOf(throwable: unknown): string {
         return throwable instanceof Object ? throwable.constructor.name : typeof throwable;
+    }
+
+    /**
+     * Show a whole value on one line, including a value that JSON cannot hold.
+     */
+    private static show(value: unknown): string {
+        return inspect(value, { depth: null, maxArrayLength: null, breakLength: Infinity, compact: true });
     }
 
     /**
@@ -375,7 +382,7 @@ export class VectorAssertFixture {
             return VectorAssertFixture.describe(throwable);
         }
 
-        return `${VectorAssertFixture.describe(throwable)} Actual: ${inspect(throwable.actual)} Expected: ${inspect(throwable.expected)}`;
+        return `${VectorAssertFixture.describe(throwable)} Actual: ${VectorAssertFixture.show(throwable.actual)} Expected: ${VectorAssertFixture.show(throwable.expected)}`;
     }
 
     /**

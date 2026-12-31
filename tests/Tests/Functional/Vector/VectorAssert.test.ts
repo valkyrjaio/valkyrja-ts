@@ -198,6 +198,14 @@ describe('VectorAssertFixture', () => {
             },
         );
 
+        it('shows a deep difference in full', async () => {
+            await VectorAssertFixture.assertVector(caseOf({ declared: false, expect: [[[[['a']]]]] }), context, () => [
+                [[[['b']]]],
+            ]);
+
+            expect(getGap()).toContain("Actual: [ [ [ [ [ 'b' ] ] ] ] ] Expected: [ [ [ [ [ 'a' ] ] ] ] ]");
+        });
+
         it('skips a result that JSON cannot hold as a gap', async () => {
             const actual: { self?: unknown } = new (class Cyclic {
                 self: unknown = this;
