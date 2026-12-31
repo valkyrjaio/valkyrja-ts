@@ -63,7 +63,7 @@ export class VectorLoaderFixture {
      */
     static provide(operation: string): VectorCaseContract[] {
         const loader = VectorLoaderFixture.fromEnvironment();
-        const component = operation.split('.')[0] ?? '';
+        const component = operation.slice(0, operation.indexOf('.'));
         const file = join(
             loader.architecturePath,
             'component',
@@ -130,18 +130,20 @@ export class VectorLoaderFixture {
         // A copy inside another repository would report that repository's revision, so the top level must be the checkout.
         const topLevel = this.runGit(['rev-parse', '--show-toplevel']);
 
-        if (topLevel === null || realpathSync(topLevel[0] ?? '') !== realpathSync(this.architecturePath)) {
+        if (topLevel === null || realpathSync(topLevel) !== realpathSync(this.architecturePath)) {
             return null;
         }
 
-        return this.runGit(['rev-parse', 'HEAD'])?.[0] ?? null;
+        return this.runGit(['rev-parse', 'HEAD']);
     }
 
     /**
      * Get the paths that differ from the checkout's revision.
      */
     getCheckoutChanges(): string[] {
-        return this.runGit(['status', '--porcelain', '--', 'component']) ?? [];
+        return (this.runGit(['status', '--porcelain', '--', 'component']) ?? '')
+            .split('\n')
+            .filter((line) => line !== '');
     }
 
     /**
@@ -181,16 +183,14 @@ export class VectorLoaderFixture {
     }
 
     /**
-     * Run a git command in the architecture checkout, and get its output lines, or null when the command fails.
+     * Run a git command in the architecture checkout, and get its output, or null when the command fails.
      */
-    private runGit(args: string[]): string[] | null {
+    private runGit(args: string[]): string | null {
         try {
-            const output = execFileSync('git', ['-C', this.architecturePath, ...args], {
+            return execFileSync('git', ['-C', this.architecturePath, ...args], {
                 encoding: 'utf8',
                 stdio: ['ignore', 'pipe', 'ignore'],
-            });
-
-            return output.split('\n').filter((line): boolean => line !== '');
+            }).trimEnd();
         } catch {
             return null;
         }
