@@ -6,13 +6,6 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-function requestWith(host: string, referer = ''): ServerRequestContract {
-    return {
-        getUri: () => new Uri(Scheme.HTTPS, '', '', host, 0, '/'),
-        getHeaders: () => new HeaderCollection(...(referer ? [new Header('Referer', referer)] : [])),
-    } as unknown as ServerRequestContract;
-}
-
 import { describe, expect, it } from 'vitest';
 
 import { StatusCode } from '../../../../../../src/Valkyrja/Http/Message/Enum/StatusCode.ts';
@@ -48,6 +41,16 @@ interface VectorResponseInput {
 }
 
 type VectorResponseField = 'status' | 'reason' | 'protocol' | 'headers' | 'body' | 'location';
+
+/**
+ * Build a request stub that holds a host and an optional referer.
+ */
+function requestWith(host: string, referer = ''): ServerRequestContract {
+    return {
+        getUri: () => new Uri(Scheme.HTTPS, '', '', host, 0, '/'),
+        getHeaders: () => new HeaderCollection(...(referer ? [new Header('Referer', referer)] : [])),
+    } as unknown as ServerRequestContract;
+}
 
 /**
  * Build a header collection from a vector list of headers, or undefined to keep the default.
