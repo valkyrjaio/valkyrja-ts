@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { expect } from 'vitest';
 
 import { VectorConsumerExceptionFixture } from './VectorConsumerExceptionFixture.ts';
+import { VectorOperationExceptionFixture } from './VectorOperationExceptionFixture.ts';
 
 import type { VectorCaseContract } from './Contract/VectorCaseContract.ts';
 import type { VectorStepContract } from './Contract/VectorStepContract.ts';
@@ -44,6 +45,11 @@ export class VectorAssertFixture {
         try {
             await VectorAssertFixture.assertVectorCase(vectorCase, run);
         } catch (throwable: unknown) {
+            // A defect of the test is not a gap of the port, and a skip would hide it.
+            if (VectorAssertFixture.isConsumerError(throwable)) {
+                throw throwable;
+            }
+
             context.skip(
                 `Gap: parity.json does not declare this component. ${VectorAssertFixture.describeGap(throwable)}`,
             );
@@ -54,7 +60,7 @@ export class VectorAssertFixture {
      * Fail a case because this port has no code for the operation.
      */
     static unsupported(reason: string): never {
-        throw new VectorConsumerExceptionFixture(`This port does not implement the operation: ${reason}`);
+        throw new VectorOperationExceptionFixture(`This port does not implement the operation: ${reason}`);
     }
 
     /**
@@ -124,18 +130,16 @@ export class VectorAssertFixture {
         const method = (target as Record<string, unknown>)[step.call];
 
         if (typeof method !== 'function') {
-            throw new VectorConsumerExceptionFixture(
-                `Step ${String(index)} calls \`${step.call}\`, which does not exist`,
-            );
+            VectorAssertFixture.unsupported(`step ${String(index)} calls \`${step.call}\`, which does not exist`);
         }
 
         const fail = (throwable: unknown): never => {
             // A throws or fails case applies to the last step only, so an earlier throw is a failure of its own.
-            if (index === last) {
+            if (index === last || VectorAssertFixture.isConsumerError(throwable)) {
                 throw throwable;
             }
 
-            throw new VectorConsumerExceptionFixture(
+            throw new VectorOperationExceptionFixture(
                 `Step ${String(index)} \`${step.call}\` threw before the last step: ${VectorAssertFixture.describe(throwable)}`,
                 { cause: throwable },
             );
@@ -176,7 +180,7 @@ export class VectorAssertFixture {
                 expect.fail(`Expected \`${vectorCase.throws}\`, and the operation did not throw`);
             }
 
-            expect(VectorAssertFixture.isConsumerError(threw), VectorAssertFixture.describe(threw)).toBe(false);
+            VectorAssertFixture.requireOperationThrew(threw);
             expect(
                 VectorAssertFixture.nameOf(threw),
                 `The operation threw the wrong throwable: ${VectorAssertFixture.describe(threw)}`,
@@ -191,10 +195,7 @@ export class VectorAssertFixture {
             try {
                 result = await run(input);
             } catch (throwable: unknown) {
-                expect(
-                    VectorAssertFixture.isConsumerError(throwable),
-                    `The test itself failed, not the operation: ${VectorAssertFixture.describe(throwable)}`,
-                ).toBe(false);
+                VectorAssertFixture.requireOperationThrew(throwable);
 
                 return;
             }
@@ -209,6 +210,22 @@ export class VectorAssertFixture {
         }
 
         expect(VectorAssertFixture.normalize(actual)).toStrictEqual(VectorAssertFixture.normalize(vectorCase.expect));
+    }
+
+    /**
+     * Rethrow a throwable that did not come from the operation, because it never satisfies a case.
+     */
+    private static requireOperationThrew(throwable: unknown): void {
+        if (throwable instanceof VectorOperationExceptionFixture) {
+            throw throwable;
+        }
+
+        if (VectorAssertFixture.isConsumerError(throwable)) {
+            throw new VectorConsumerExceptionFixture(
+                `The test itself failed, not the operation: ${VectorAssertFixture.describe(throwable)}`,
+                { cause: throwable },
+            );
+        }
     }
 
     /**
@@ -240,13 +257,17 @@ export class VectorAssertFixture {
 
         if (
             !(throwable instanceof Error) ||
-            !nativeErrors.some((native: ErrorConstructor): boolean => throwable instanceof native)
+            (throwable.constructor !== Error &&
+                !nativeErrors.some((native: ErrorConstructor): boolean => throwable instanceof native))
         ) {
             return false;
         }
 
         // An error raised in the framework is the operation failing; one raised in the tests is a defect of the test.
-        const frame = (throwable.stack ?? '').split('\n').find((line): boolean => line.trim().startsWith('at '));
+        // A built-in reports a frame of its own first, so the first frame that names a file decides.
+        const frame = (throwable.stack ?? '')
+            .split('\n')
+            .find((line) => /^\s*at /.test(line) && !/(?:^\s*at (?:async )?|\()(?:<anonymous>|node:)/.test(line));
 
         return frame !== undefined && frame.includes(VectorAssertFixture.testsDirectory);
     }
