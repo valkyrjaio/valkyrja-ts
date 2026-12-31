@@ -6,16 +6,17 @@ The Http component serves an HTTP request. It builds a request object from the
 Node request, matches a route, runs the route's handler, and writes the
 response to the Node response.
 
-The component holds six sub-components:
+The component holds seven sub-components:
 
-| Sub-component | Holds                                                            |
-| :------------ | :--------------------------------------------------------------- |
-| `Message`     | The request, the response, the URI, the headers, and the streams |
-| `Routing`     | The routes, the matcher, the router, and the URL generator       |
-| `Middleware`  | The seven middleware stages and their handlers                   |
-| `Server`      | The request handler and the built-in middleware                  |
-| `Struct`      | The typed request and response shapes                            |
-| `Client`      | The outgoing client contract                                     |
+| Sub-component | Holds                                                                  |
+| :------------ | :--------------------------------------------------------------------- |
+| `Message`     | The request, the response, the URI, the headers, and the streams       |
+| `Routing`     | The routes, the matcher, the router, and the URL generator             |
+| `Middleware`  | The seven middleware stages and their handlers                         |
+| `Server`      | The request handler and the built-in middleware                        |
+| `Struct`      | The typed request and response shapes                                  |
+| `Client`      | The outgoing client contract                                           |
+| `Application` | The HTTP application contract and the HTTP component provider contract |
 
 ## Configuration and entry point
 
@@ -510,8 +511,8 @@ The routing CLI provider registers a `list` command for the routes. See
 
 ## Exceptions
 
-Each sub-component ships an abstract `…RuntimeException` and an abstract
-`…InvalidArgumentException`. `Client`, `Middleware`, `Server`, and the `Http`
+Each sub-component except `Application` ships an abstract `…RuntimeException`
+and an abstract `…InvalidArgumentException`. `Client`, `Middleware`, `Server`, and the `Http`
 root ship those two and no concrete exception. The rest add their own:
 
 | Sub-component      | Concrete exceptions cover                                  |

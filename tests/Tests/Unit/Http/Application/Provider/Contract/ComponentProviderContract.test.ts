@@ -8,12 +8,12 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { HttpComponentProviderContract } from '../../../../../../src/Valkyrja/Application/Provider/Contract/HttpComponentProviderContract.ts';
+import { ComponentProviderContract } from '../../../../../../../src/Valkyrja/Http/Application/Provider/Contract/ComponentProviderContract.ts';
 
-describe('HttpComponentProviderContract', () => {
+describe('Http ComponentProviderContract', () => {
     it('instanceOf is true for an object exposing getComponentProviders and getHttpProviders', () => {
         expect(
-            HttpComponentProviderContract.instanceOf({
+            ComponentProviderContract.instanceOf({
                 getComponentProviders: (): null => null,
                 getHttpProviders: (): never[] => [],
             }),
@@ -21,15 +21,15 @@ describe('HttpComponentProviderContract', () => {
     });
 
     it('instanceOf is false for an object exposing getComponentProviders alone', () => {
-        expect(HttpComponentProviderContract.instanceOf({ getComponentProviders: (): null => null })).toBe(false);
+        expect(ComponentProviderContract.instanceOf({ getComponentProviders: (): null => null })).toBe(false);
     });
 
     it('instanceOf is false for an object exposing getHttpProviders alone', () => {
-        expect(HttpComponentProviderContract.instanceOf({ getHttpProviders: (): never[] => [] })).toBe(false);
+        expect(ComponentProviderContract.instanceOf({ getHttpProviders: (): never[] => [] })).toBe(false);
     });
 
     it('instanceOf is false for non-objects', () => {
-        expect(HttpComponentProviderContract.instanceOf(null)).toBe(false);
-        expect(HttpComponentProviderContract.instanceOf('getHttpProviders')).toBe(false);
+        expect(ComponentProviderContract.instanceOf(null)).toBe(false);
+        expect(ComponentProviderContract.instanceOf('getHttpProviders')).toBe(false);
     });
 });
