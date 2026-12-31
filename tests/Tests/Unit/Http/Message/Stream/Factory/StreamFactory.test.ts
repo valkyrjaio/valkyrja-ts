@@ -84,7 +84,7 @@ describe('StreamFactory', () => {
     it.for(VectorLoaderFixture.provide('http.message.stream.factory.stream-factory.is-mode-readable'))(
         'is-mode-readable: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 StreamFactory.isModeReadable(String(input)),
             );
         },
@@ -93,7 +93,7 @@ describe('StreamFactory', () => {
     it.for(VectorLoaderFixture.provide('http.message.stream.factory.stream-factory.is-mode-writeable'))(
         'is-mode-writeable: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 StreamFactory.isModeWriteable(String(input)),
             );
         },

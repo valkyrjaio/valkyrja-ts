@@ -73,7 +73,7 @@ describe('Value', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.value.value.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 projectValue(new Value(...(input as unknown[]).map(vectorComponent))),
             );
         },
@@ -82,7 +82,7 @@ describe('Value', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.value.value.from-value'))(
         'from-value: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 projectValue(Value.fromValue(String(input))),
             );
         },
@@ -91,7 +91,7 @@ describe('Value', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.value.value.to-string'))(
         'to-string: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 new Value(...(input as unknown[]).map(vectorComponent)).toString(),
             );
         },
@@ -100,7 +100,7 @@ describe('Value', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.value.value.with-added-components'))(
         'with-added-components: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const vector = input as ValueVectorInput;
                 const value = new Value(...vector.components.map(vectorComponent));
 
@@ -114,7 +114,7 @@ describe('Value', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.value.value.with-components'))(
         'with-components: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const vector = input as ValueVectorInput;
                 const value = new Value(...vector.components.map(vectorComponent));
 

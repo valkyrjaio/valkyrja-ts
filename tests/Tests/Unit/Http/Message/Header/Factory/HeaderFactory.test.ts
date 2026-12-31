@@ -59,7 +59,7 @@ describe('HeaderFactory', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.factory.header-factory.assert-valid-name'))(
         'assert-valid-name: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 HeaderFactory.assertValidName(String(input));
 
                 return null;
@@ -70,7 +70,7 @@ describe('HeaderFactory', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.factory.header-factory.assert-valid-value'))(
         'assert-valid-value: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 HeaderFactory.assertValidValue(String(input));
 
                 return null;
@@ -81,7 +81,7 @@ describe('HeaderFactory', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.factory.header-factory.filter-value'))(
         'filter-value: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 HeaderFactory.filterValue(String(input)),
             );
         },
@@ -90,7 +90,7 @@ describe('HeaderFactory', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.factory.header-factory.is-valid-name'))(
         'is-valid-name: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 HeaderFactory.isValidName(String(input)),
             );
         },
@@ -99,7 +99,7 @@ describe('HeaderFactory', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.factory.header-factory.is-valid-value'))(
         'is-valid-value: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 HeaderFactory.isValidValue(String(input)),
             );
         },
@@ -109,7 +109,7 @@ describe('HeaderFactory', () => {
         'marshal-headers: $id',
         async (vectorCase, context) => {
             // TS marshalHeaders returns each header line already, so the result is the projection.
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 HeaderFactory.marshalHeaders(input as Record<string, string>),
             );
         },

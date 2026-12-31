@@ -70,7 +70,7 @@ describe('Component', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.value.component.component.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 projectComponent(vectorComponent(input)),
             );
         },
@@ -79,7 +79,7 @@ describe('Component', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.value.component.component.from-value'))(
         'from-value: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 projectComponent(Component.fromValue(String(input))),
             );
         },
@@ -88,7 +88,7 @@ describe('Component', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.value.component.component.with-text'))(
         'with-text: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 projectComponent(vectorComponent(input).withText(String((input as ComponentVectorInput).withText))),
             );
         },
@@ -97,7 +97,7 @@ describe('Component', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.value.component.component.with-token'))(
         'with-token: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 projectComponent(vectorComponent(input).withToken(String((input as ComponentVectorInput).withToken))),
             );
         },

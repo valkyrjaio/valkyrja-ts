@@ -35,7 +35,7 @@ function runStreamVector(input: unknown): unknown[] {
 
     const stream = modeCase === undefined ? new Stream() : new Stream('', modeCase);
 
-    return VectorAssertFixture.runVectorSteps(stream, steps, (call: string, result: unknown): unknown => {
+    return VectorAssertFixture.runVectorSteps(stream, steps, (call, result): unknown => {
         if (call === 'detach') {
             return result !== null;
         }

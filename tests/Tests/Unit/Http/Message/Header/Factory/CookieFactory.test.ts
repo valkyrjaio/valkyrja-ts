@@ -38,7 +38,7 @@ describe('CookieFactory', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.factory.cookie-factory.combine-key-and-value'))(
         'combine-key-and-value: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { key, value } = input as { key: string; value: string };
 
                 return CookieFactory.combineKeyAndValue(key, value);
@@ -49,7 +49,7 @@ describe('CookieFactory', () => {
     it.for(
         VectorLoaderFixture.provide('http.message.header.factory.cookie-factory.convert-cookie-array-to-header-string'),
     )('convert-cookie-array-to-header-string: $id', async (vectorCase, context) => {
-        await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+        await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
             CookieFactory.convertCookieArrayToHeaderString(input as Record<string, string>),
         );
     });
@@ -58,7 +58,7 @@ describe('CookieFactory', () => {
         'parse-cookie-header: $id',
         async (vectorCase, context) => {
             // TS parseCookieHeader returns one value per name, so each value projects to a list of one.
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 Object.fromEntries(
                     Object.entries(CookieFactory.parseCookieHeader(String(input))).map(([name, value]) => [
                         name,

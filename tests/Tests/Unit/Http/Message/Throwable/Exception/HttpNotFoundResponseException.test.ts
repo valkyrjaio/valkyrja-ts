@@ -41,7 +41,7 @@ describe('HttpNotFoundResponseException', () => {
     it.for(VectorLoaderFixture.provide('http.message.throwable.exception.http-not-found-response-exception.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const args = input as VectorExceptionInput;
                 const exception = new HttpNotFoundResponseException(args.status, args.message);
 

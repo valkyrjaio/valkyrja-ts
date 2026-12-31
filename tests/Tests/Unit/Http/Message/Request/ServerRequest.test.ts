@@ -26,9 +26,7 @@ interface VectorHeader {
 }
 
 function vectorHeaderCollection(headers: VectorHeader[]): HeaderCollection {
-    return new HeaderCollection(
-        ...headers.map((header: VectorHeader): Header => new Header(header.name, ...header.values)),
-    );
+    return new HeaderCollection(...headers.map((header): Header => new Header(header.name, ...header.values)));
 }
 
 describe('ServerRequest', () => {
@@ -86,7 +84,7 @@ describe('ServerRequest', () => {
     it.for(VectorLoaderFixture.provide('http.message.request.server-request.is-xml-http-request'))(
         'is-xml-http-request: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const headers = vectorHeaderCollection((input as { headers?: VectorHeader[] }).headers ?? []);
 
                 return new ServerRequest(undefined, undefined, undefined, headers).isXmlHttpRequest();

@@ -127,8 +127,8 @@ describe('Cookie', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.value.cookie.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
-                withFrozenVectorTime(input, (cookie: Cookie) => ({
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                withFrozenVectorTime(input, (cookie) => ({
                     name: cookie.getName(),
                     value: cookie.getValue(),
                     expire: cookie.getExpire(),
@@ -147,8 +147,8 @@ describe('Cookie', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.value.cookie.delete'))(
         'delete: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
-                withFrozenVectorTime(input, (cookie: Cookie) => cookie.delete().toString()),
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                withFrozenVectorTime(input, (cookie) => cookie.delete().toString()),
             );
         },
     );
@@ -156,8 +156,8 @@ describe('Cookie', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.value.cookie.get-max-age'))(
         'get-max-age: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
-                withFrozenVectorTime(input, (cookie: Cookie) => cookie.getMaxAge()),
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                withFrozenVectorTime(input, (cookie) => cookie.getMaxAge()),
             );
         },
     );
@@ -165,8 +165,8 @@ describe('Cookie', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.value.cookie.to-string'))(
         'to-string: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
-                withFrozenVectorTime(input, (cookie: Cookie) => cookie.toString()),
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                withFrozenVectorTime(input, (cookie) => cookie.toString()),
             );
         },
     );

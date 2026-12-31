@@ -36,9 +36,7 @@ interface VectorHeader {
 }
 
 function vectorHeaderCollection(headers: VectorHeader[]): HeaderCollection {
-    return new HeaderCollection(
-        ...headers.map((header: VectorHeader): Header => new Header(header.name, ...header.values)),
-    );
+    return new HeaderCollection(...headers.map((header): Header => new Header(header.name, ...header.values)));
 }
 
 interface VectorJsonRequestInput {
@@ -91,7 +89,7 @@ describe('JsonServerRequest', () => {
     it.for(VectorLoaderFixture.provide('http.message.request.json-server-request.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const request = vectorJsonServerRequest(input as VectorJsonRequestInput);
 
                 return {
@@ -105,7 +103,7 @@ describe('JsonServerRequest', () => {
     it.for(VectorLoaderFixture.provide('http.message.request.json-server-request.with-parsed-json'))(
         'with-parsed-json: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const vectorInput = input as VectorJsonRequestInput;
                 const request = vectorJsonServerRequest(vectorInput).withParsedJson(
                     new ParsedJsonParamCollection(vectorInput.parsedJson),
@@ -122,7 +120,7 @@ describe('JsonServerRequest', () => {
     it.for(VectorLoaderFixture.provide('http.message.request.json-server-request.with-headers'))(
         'with-headers: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const vectorInput = input as VectorJsonRequestInput;
                 const request = vectorJsonServerRequest(vectorInput)
                     .withParsedJson(new ParsedJsonParamCollection(vectorInput.parsedJson))

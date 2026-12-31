@@ -69,7 +69,7 @@ export class VectorAssertFixture {
         steps: VectorStepContract[],
         project: (call: string, result: unknown) => unknown = (_call: string, result: unknown): unknown => result,
     ): unknown[] {
-        return steps.map((step: VectorStepContract, index: number): unknown =>
+        return steps.map((step, index): unknown =>
             project(
                 step.call,
                 VectorAssertFixture.runVectorStep(target, step, index, steps.length - 1, (call: () => unknown) =>
@@ -246,9 +246,7 @@ export class VectorAssertFixture {
         }
 
         // An error raised in the framework is the operation failing; one raised in the tests is a defect of the test.
-        const frame = (throwable.stack ?? '')
-            .split('\n')
-            .find((line: string): boolean => line.trim().startsWith('at '));
+        const frame = (throwable.stack ?? '').split('\n').find((line): boolean => line.trim().startsWith('at '));
 
         return frame !== undefined && frame.includes(VectorAssertFixture.testsDirectory);
     }
@@ -292,7 +290,7 @@ export class VectorAssertFixture {
         return Object.fromEntries(
             Object.keys(value)
                 .sort()
-                .map((key: string): [string, unknown] => [key, VectorAssertFixture.normalize(value[key])]),
+                .map((key): [string, unknown] => [key, VectorAssertFixture.normalize(value[key])]),
         );
     }
 

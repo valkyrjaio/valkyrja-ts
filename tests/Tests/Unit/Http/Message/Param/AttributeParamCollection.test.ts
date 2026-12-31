@@ -35,7 +35,7 @@ describe('AttributeParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.attribute-param-collection.get'))(
         'get: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { params, key } = input as { params: Record<string, never>; key: string };
 
                 return project(new AttributeParamCollection(params).get(key));

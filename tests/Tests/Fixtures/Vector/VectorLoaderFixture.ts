@@ -81,7 +81,7 @@ export class VectorLoaderFixture {
         const declared = loader.getDeclaredComponents().includes(component);
         const cases = Array.isArray(vector['cases']) ? (vector['cases'] as Record<string, unknown>[]) : [];
 
-        return cases.map((vectorCase: Record<string, unknown>): VectorCaseContract => {
+        return cases.map((vectorCase): VectorCaseContract => {
             const row: Record<string, unknown> = { ...vectorCase, compare, declared };
 
             if ('input' in vectorCase) {
@@ -160,9 +160,7 @@ export class VectorLoaderFixture {
         const directory = join(this.architecturePath, 'component');
 
         return readdirSync(directory)
-            .filter((component: string): boolean =>
-                VectorLoaderFixture.isDirectory(join(directory, component, 'vectors')),
-            )
+            .filter((component): boolean => VectorLoaderFixture.isDirectory(join(directory, component, 'vectors')))
             .sort();
     }
 
@@ -173,8 +171,8 @@ export class VectorLoaderFixture {
         const directory = join(this.architecturePath, 'component', component, 'vectors');
 
         return readdirSync(directory)
-            .filter((file: string): boolean => file.endsWith('.json'))
-            .map((file: string): string => {
+            .filter((file): boolean => file.endsWith('.json'))
+            .map((file): string => {
                 const operation = this.readJson(join(directory, file))['operation'];
 
                 return typeof operation === 'string' ? operation : '';
@@ -192,7 +190,7 @@ export class VectorLoaderFixture {
                 stdio: ['ignore', 'pipe', 'ignore'],
             });
 
-            return output.split('\n').filter((line: string): boolean => line !== '');
+            return output.split('\n').filter((line): boolean => line !== '');
         } catch {
             return null;
         }
@@ -225,7 +223,7 @@ export class VectorLoaderFixture {
         }
 
         return Object.fromEntries(
-            keys.map((key: string): [string, unknown] => [key, this.resolveFixtures(component, map[key])]),
+            keys.map((key): [string, unknown] => [key, this.resolveFixtures(component, map[key])]),
         );
     }
 

@@ -68,7 +68,7 @@ describe('HttpResponseException', () => {
     it.for(VectorLoaderFixture.provide('http.message.throwable.exception.http-response-exception.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const args = input as VectorExceptionInput;
                 const exception = new HttpResponseException(args.status, args.message, undefined, vectorResponse(args));
 

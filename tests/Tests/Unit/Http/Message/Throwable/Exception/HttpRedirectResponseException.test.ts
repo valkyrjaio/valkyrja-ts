@@ -65,7 +65,7 @@ describe('HttpRedirectResponseException', () => {
     it.for(VectorLoaderFixture.provide('http.message.throwable.exception.http-redirect-response-exception.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const args = input as VectorExceptionInput;
                 const exception = new HttpRedirectResponseException(
                     args.uri === undefined ? undefined : UriFactory.fromString(args.uri),

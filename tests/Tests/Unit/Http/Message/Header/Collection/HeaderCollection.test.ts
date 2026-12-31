@@ -129,7 +129,7 @@ describe('HeaderCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 projectHeaders(vectorCollection(input).getAll()),
             );
         },
@@ -138,7 +138,7 @@ describe('HeaderCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.from-array'))(
         'from-array: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const data = Object.fromEntries(
                     Object.entries(input as Record<string, unknown>).map(([key, param]) => [
                         key,
@@ -156,7 +156,7 @@ describe('HeaderCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.get-all-except'))(
         'get-all-except: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 projectHeaders(
                     vectorCollection(input).getAllExcept(...((input as HeaderCollectionVectorInput).names ?? [])),
                 ),
@@ -167,7 +167,7 @@ describe('HeaderCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.get-header-line'))(
         'get-header-line: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 vectorCollection(input).getHeaderLine(String((input as HeaderCollectionVectorInput).name)),
             );
         },
@@ -176,7 +176,7 @@ describe('HeaderCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.get-only'))(
         'get-only: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 projectHeaders(
                     vectorCollection(input).getOnly(...((input as HeaderCollectionVectorInput).names ?? [])),
                 ),
@@ -187,7 +187,7 @@ describe('HeaderCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.get'))(
         'get: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const header = vectorCollection(input).get(String((input as HeaderCollectionVectorInput).name));
 
                 return { name: header.getName(), headerLine: header.getHeaderLine() };
@@ -198,7 +198,7 @@ describe('HeaderCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.has'))(
         'has: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 vectorCollection(input).has(String((input as HeaderCollectionVectorInput).name)),
             );
         },
@@ -207,7 +207,7 @@ describe('HeaderCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.with-added-headers'))(
         'with-added-headers: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 projectHeaders(
                     vectorCollection(input)
                         .withAddedHeaders(
@@ -222,7 +222,7 @@ describe('HeaderCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.with-header'))(
         'with-header: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const header = (input as HeaderCollectionVectorInput).header as HeaderVector;
 
                 return projectHeaders(vectorCollection(input).withHeader(vectorHeader(header)).getAll());
@@ -233,7 +233,7 @@ describe('HeaderCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.with-headers'))(
         'with-headers: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 projectHeaders(
                     vectorCollection(input)
                         .withHeaders(...((input as HeaderCollectionVectorInput).withHeaders ?? []).map(vectorHeader))
@@ -246,7 +246,7 @@ describe('HeaderCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.without-header'))(
         'without-header: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 projectHeaders(
                     vectorCollection(input)
                         .withoutHeader(String((input as HeaderCollectionVectorInput).name))

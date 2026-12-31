@@ -39,7 +39,7 @@ describe('Port vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.uri.type.port.from-value'))(
         'from-value: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 return Port.fromValue(input).asValue();
             });
         },

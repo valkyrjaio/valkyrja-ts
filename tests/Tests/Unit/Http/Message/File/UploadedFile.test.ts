@@ -236,7 +236,7 @@ function createVectorUploadedFile(input: VectorUploadedFileInput, stream: Stream
  * Make each moveTo target of a vector relative to the given directory.
  */
 function resolveVectorTargets(steps: VectorStepContract[], directory: string): VectorStepContract[] {
-    return steps.map((step: VectorStepContract): VectorStepContract =>
+    return steps.map((step): VectorStepContract =>
         step.call === 'moveTo' ? { call: step.call, args: [join(directory, step.args?.[0] as string)] } : step,
     );
 }
@@ -266,7 +266,7 @@ describe('UploadedFile vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.file.uploaded-file.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const vectorInput = input as VectorUploadedFileInput;
                 const file = createVectorUploadedFile(vectorInput, createVectorStream(vectorInput));
 
@@ -286,8 +286,8 @@ describe('UploadedFile vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.file.uploaded-file.get-stream'))(
         'get-stream: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
-                runInVectorDirectory(async (directory: string) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                runInVectorDirectory(async (directory) => {
                     const vectorInput = input as VectorUploadedFileInput;
                     const file = createVectorUploadedFile(vectorInput, createVectorStream(vectorInput));
                     const steps = resolveVectorTargets(vectorInput.steps ?? [], directory);
@@ -310,8 +310,8 @@ describe('UploadedFile vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.file.uploaded-file.move-to'))(
         'move-to: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
-                runInVectorDirectory(async (directory: string) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                runInVectorDirectory(async (directory) => {
                     const vectorInput = input as VectorUploadedFileInput;
 
                     for (const subdirectory of vectorInput.directories ?? []) {

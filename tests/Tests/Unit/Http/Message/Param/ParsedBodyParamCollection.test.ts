@@ -21,7 +21,7 @@ describe('ParsedBodyParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.parsed-body-param-collection.get'))(
         'get: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { params, key } = input as { params: Record<string, string[]>; key: string };
 
                 return new ParsedBodyParamCollection(params).get(key) ?? null;
@@ -41,7 +41,7 @@ describe('ParsedBodyParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.parsed-body-param-collection.get-only'))(
         'get-only: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { params, keys } = input as { params: Record<string, string[]>; keys: string[] };
 
                 return new ParsedBodyParamCollection(params).getOnly(...keys);
@@ -52,7 +52,7 @@ describe('ParsedBodyParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.parsed-body-param-collection.get-all-except'))(
         'get-all-except: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { params, keys } = input as { params: Record<string, string[]>; keys: string[] };
 
                 return new ParsedBodyParamCollection(params).getAllExcept(...keys);
@@ -63,7 +63,7 @@ describe('ParsedBodyParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.parsed-body-param-collection.with'))(
         'with: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { params, replacement } = input as {
                     params: Record<string, string[]>;
                     replacement: Record<string, string[]>;
@@ -79,7 +79,7 @@ describe('ParsedBodyParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.parsed-body-param-collection.with-added'))(
         'with-added: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { params, added } = input as {
                     params: Record<string, string[]>;
                     added: Record<string, string[]>;

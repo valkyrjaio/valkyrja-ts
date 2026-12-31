@@ -39,9 +39,7 @@ type VectorResponseField = 'status' | 'reason' | 'protocol' | 'headers' | 'body'
 function vectorHeaders(headers: VectorHeaderInput[] | undefined): HeaderCollection | undefined {
     return headers === undefined
         ? undefined
-        : new HeaderCollection(
-              ...headers.map((header: VectorHeaderInput): Header => new Header(header.name, ...header.values)),
-          );
+        : new HeaderCollection(...headers.map((header): Header => new Header(header.name, ...header.values)));
 }
 
 /**
@@ -69,7 +67,7 @@ function projectResponse(response: ResponseContract, ...fields: VectorResponseFi
         location: () => response.getHeaders().getHeaderLine(HeaderName.LOCATION),
     };
 
-    return Object.fromEntries(fields.map((field: VectorResponseField) => [field, getters[field]()]));
+    return Object.fromEntries(fields.map((field) => [field, getters[field]()]));
 }
 
 describe('TextResponse', () => {
@@ -97,7 +95,7 @@ describe('TextResponse', () => {
     it.for(VectorLoaderFixture.provide('http.message.response.text-response.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const args = input as VectorResponseInput;
                 const response = new TextResponse(args.text, args.status, vectorHeaders(args.headers));
 
@@ -109,7 +107,7 @@ describe('TextResponse', () => {
     it.for(VectorLoaderFixture.provide('http.message.response.text-response.create'))(
         'create: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const args = input as VectorResponseInput;
                 const response = TextResponse.create(args.content, args.status, vectorHeaders(args.headers));
 

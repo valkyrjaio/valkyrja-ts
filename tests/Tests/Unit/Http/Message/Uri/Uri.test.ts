@@ -187,7 +187,7 @@ describe('Uri vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.uri.uri.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 return projectVectorUri(createVectorUri(input));
             });
         },
@@ -196,7 +196,7 @@ describe('Uri vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.uri.uri.get-authority'))(
         'get-authority: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 return createVectorUri(input).getAuthority();
             });
         },
@@ -205,7 +205,7 @@ describe('Uri vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.uri.uri.get-host-port'))(
         'get-host-port: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 return createVectorUri(input).getHostPort();
             });
         },
@@ -214,7 +214,7 @@ describe('Uri vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.uri.uri.get-port'))(
         'get-port: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 return createVectorUri(input).getPort();
             });
         },
@@ -223,7 +223,7 @@ describe('Uri vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.uri.uri.get-scheme-host-port'))(
         'get-scheme-host-port: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 return createVectorUri(input).getSchemeHostPort();
             });
         },
@@ -232,7 +232,7 @@ describe('Uri vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.uri.uri.has-port'))(
         'has-port: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 return createVectorUri(input).hasPort();
             });
         },
@@ -241,7 +241,7 @@ describe('Uri vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.uri.uri.is-secure'))(
         'is-secure: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 return createVectorUri(input).isSecure();
             });
         },
@@ -250,7 +250,7 @@ describe('Uri vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.uri.uri.to-string'))(
         'to-string: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 return createVectorUri(input).toString();
             });
         },
@@ -259,7 +259,7 @@ describe('Uri vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.uri.uri.with-fragment'))(
         'with-fragment: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { uri, value } = input as { uri: VectorUriInput; value: unknown };
 
                 return createVectorUri(uri).withFragment(String(value)).getFragment();
@@ -270,7 +270,7 @@ describe('Uri vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.uri.uri.with-host'))(
         'with-host: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { uri, value } = input as { uri: VectorUriInput; value: unknown };
 
                 return createVectorUri(uri).withHost(String(value)).getHost();
@@ -281,7 +281,7 @@ describe('Uri vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.uri.uri.with-password'))(
         'with-password: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { uri, value } = input as { uri: VectorUriInput; value: unknown };
 
                 return projectUserInfo(createVectorUri(uri).withPassword(String(value)));
@@ -292,7 +292,7 @@ describe('Uri vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.uri.uri.with-path'))(
         'with-path: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { uri, value } = input as { uri: VectorUriInput; value: unknown };
 
                 return createVectorUri(uri).withPath(String(value)).getPath();
@@ -303,7 +303,7 @@ describe('Uri vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.uri.uri.with-port'))(
         'with-port: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { uri, value } = input as { uri: VectorUriInput; value: unknown };
 
                 const result = createVectorUri(uri).withPort(Number(value));
@@ -316,7 +316,7 @@ describe('Uri vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.uri.uri.with-query'))(
         'with-query: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { uri, value } = input as { uri: VectorUriInput; value: unknown };
 
                 return createVectorUri(uri).withQuery(String(value)).getQuery();
@@ -327,7 +327,7 @@ describe('Uri vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.uri.uri.with-scheme'))(
         'with-scheme: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { uri, value } = input as { uri: VectorUriInput; value: unknown };
 
                 const result = createVectorUri(uri).withScheme(toScheme(value));
@@ -340,7 +340,7 @@ describe('Uri vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.uri.uri.with-user-info'))(
         'with-user-info: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { uri, value } = input as { uri: VectorUriInput; value: unknown };
 
                 const { user, password } = value as { user: string; password?: string };
@@ -353,7 +353,7 @@ describe('Uri vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.uri.uri.with-username'))(
         'with-username: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { uri, value } = input as { uri: VectorUriInput; value: unknown };
 
                 return projectUserInfo(createVectorUri(uri).withUsername(String(value)));

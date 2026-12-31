@@ -34,7 +34,7 @@ function vectorHeaderValue(value: unknown): Value | string {
         return String(value);
     }
 
-    const components = (value as { components: unknown[] }).components.map((component: unknown) =>
+    const components = (value as { components: unknown[] }).components.map((component) =>
         typeof component === 'object' && component !== null
             ? new Component((component as { token: string }).token, (component as { text?: string }).text ?? '')
             : String(component),
@@ -124,7 +124,7 @@ describe('Header', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.header.from-value'))(
         'from-value: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const header = Header.fromValue(String(input));
 
                 return {
@@ -141,7 +141,7 @@ describe('Header', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.header.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 projectHeader(vectorHeader(input as HeaderVectorInput)),
             );
         },
@@ -150,7 +150,7 @@ describe('Header', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.header.with-added-values'))(
         'with-added-values: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const vector = input as HeaderVectorInput;
 
                 return projectHeader(
@@ -163,7 +163,7 @@ describe('Header', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.header.with-name'))(
         'with-name: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const vector = input as HeaderVectorInput;
 
                 return projectHeader(vectorHeader(vector).withName(String(vector.withName)));
@@ -174,7 +174,7 @@ describe('Header', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.header.with-values'))(
         'with-values: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const vector = input as HeaderVectorInput;
 
                 return projectHeader(

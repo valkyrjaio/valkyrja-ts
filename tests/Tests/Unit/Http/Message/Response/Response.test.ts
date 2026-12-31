@@ -53,9 +53,7 @@ interface VectorResponseInput {
 function vectorHeaders(headers: VectorHeaderInput[] | undefined): HeaderCollection | undefined {
     return headers === undefined
         ? undefined
-        : new HeaderCollection(
-              ...headers.map((header: VectorHeaderInput): Header => new Header(header.name, ...header.values)),
-          );
+        : new HeaderCollection(...headers.map((header): Header => new Header(header.name, ...header.values)));
 }
 
 /**
@@ -144,7 +142,7 @@ describe('Response', () => {
     it.for(VectorLoaderFixture.provide('http.message.response.response.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 projectResponse(vectorResponse(input as VectorResponseInput)),
             );
         },
@@ -153,7 +151,7 @@ describe('Response', () => {
     it.for(VectorLoaderFixture.provide('http.message.response.response.create'))(
         'create: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const args = input as VectorResponseInput;
 
                 return projectResponse(Response.create(args.content, args.status, vectorHeaders(args.headers)));
@@ -186,7 +184,7 @@ describe('Response', () => {
     it.for(VectorLoaderFixture.provide('http.message.response.response.with-body'))(
         'with-body: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const args = input as VectorResponseInput;
 
                 return vectorResponse(args).withBody(new Stream(args.newBody)).getBody().toString();
@@ -197,7 +195,7 @@ describe('Response', () => {
     it.for(VectorLoaderFixture.provide('http.message.response.response.with-cookie'))(
         'with-cookie: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 let response = new Response();
 
                 for (const cookie of (input as VectorResponseInput).cookies ?? []) {
@@ -212,7 +210,7 @@ describe('Response', () => {
     it.for(VectorLoaderFixture.provide('http.message.response.response.with-protocol-version'))(
         'with-protocol-version: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 new Response()
                     .withProtocolVersion((input as VectorResponseInput).protocol ?? ProtocolVersion.V1_1)
                     .getProtocolVersion(),
@@ -223,7 +221,7 @@ describe('Response', () => {
     it.for(VectorLoaderFixture.provide('http.message.response.response.with-reason-phrase'))(
         'with-reason-phrase: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const args = input as VectorResponseInput;
                 const response = vectorResponse(args).withReasonPhrase(args.reason ?? '');
 
@@ -235,7 +233,7 @@ describe('Response', () => {
     it.for(VectorLoaderFixture.provide('http.message.response.response.with-status-code'))(
         'with-status-code: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const args = input as VectorResponseInput;
                 let response = vectorResponse(args);
 
@@ -253,7 +251,7 @@ describe('Response', () => {
     it.for(VectorLoaderFixture.provide('http.message.response.response.without-cookie'))(
         'without-cookie: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const args = input as VectorResponseInput;
 
                 vi.useFakeTimers({ toFake: ['Date'] });

@@ -19,7 +19,7 @@ describe('ContentTypeValue', () => {
             await VectorAssertFixture.assertVector(
                 vectorCase,
                 context,
-                (input: unknown) => (ContentTypeValue as unknown as Record<string, unknown>)[String(input)],
+                (input) => (ContentTypeValue as unknown as Record<string, unknown>)[String(input)],
             );
         },
     );

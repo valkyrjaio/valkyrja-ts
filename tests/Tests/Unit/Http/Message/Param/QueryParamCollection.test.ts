@@ -45,7 +45,7 @@ describe('QueryParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.query-param-collection.get'))(
         'get: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { params, key } = input as { params: Record<string, string[]>; key: string };
 
                 return new QueryParamCollection(params).get(key) ?? null;
@@ -65,7 +65,7 @@ describe('QueryParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.query-param-collection.get-only'))(
         'get-only: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { params, keys } = input as { params: Record<string, string[]>; keys: string[] };
 
                 return new QueryParamCollection(params).getOnly(...keys);
@@ -76,7 +76,7 @@ describe('QueryParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.query-param-collection.get-all-except'))(
         'get-all-except: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { params, keys } = input as { params: Record<string, string[]>; keys: string[] };
 
                 return new QueryParamCollection(params).getAllExcept(...keys);
@@ -87,7 +87,7 @@ describe('QueryParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.query-param-collection.with'))(
         'with: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { params, replacement } = input as {
                     params: Record<string, string[]>;
                     replacement: Record<string, string[]>;
@@ -103,7 +103,7 @@ describe('QueryParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.query-param-collection.with-added'))(
         'with-added: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { params, added } = input as {
                     params: Record<string, string[]>;
                     added: Record<string, string[]>;

@@ -19,7 +19,7 @@ describe('Port', () => {
             await VectorAssertFixture.assertVector(
                 vectorCase,
                 context,
-                (input: unknown) => (Port as unknown as Record<string, unknown>)[String(input)],
+                (input) => (Port as unknown as Record<string, unknown>)[String(input)],
             );
         },
     );
@@ -27,9 +27,7 @@ describe('Port', () => {
     it.for(VectorLoaderFixture.provide('http.message.constant.port.is-valid'))(
         'is-valid: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
-                Port.isValid(Number(input)),
-            );
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => Port.isValid(Number(input)));
         },
     );
 });

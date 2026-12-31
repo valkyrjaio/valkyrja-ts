@@ -23,7 +23,7 @@ function vectorHeaderValue(value: unknown): Value | string {
         return String(value);
     }
 
-    const components = (value as { components: unknown[] }).components.map((component: unknown) =>
+    const components = (value as { components: unknown[] }).components.map((component) =>
         typeof component === 'object' && component !== null
             ? new Component((component as { token: string }).token, (component as { text?: string }).text ?? '')
             : String(component),
@@ -43,7 +43,7 @@ describe('ContentType', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.content-type.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const header = new ContentType(...(input as { values: unknown[] }).values.map(vectorHeaderValue));
 
                 return {

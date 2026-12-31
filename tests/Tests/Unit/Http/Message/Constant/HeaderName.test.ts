@@ -19,7 +19,7 @@ describe('HeaderName', () => {
             await VectorAssertFixture.assertVector(
                 vectorCase,
                 context,
-                (input: unknown) => (HeaderName as unknown as Record<string, unknown>)[String(input)],
+                (input) => (HeaderName as unknown as Record<string, unknown>)[String(input)],
             );
         },
     );

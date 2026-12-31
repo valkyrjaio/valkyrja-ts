@@ -42,7 +42,7 @@ describe('UploadedFileUploadErrorException', () => {
         await VectorAssertFixture.assertVector(
             vectorCase,
             context,
-            (input: unknown) =>
+            (input) =>
                 new UploadedFileUploadErrorException(UploadError[String(input) as keyof typeof UploadError]).message,
         );
     });

@@ -76,7 +76,7 @@ describe('StatusCode', () => {
             await VectorAssertFixture.assertVector(
                 vectorCase,
                 context,
-                (input: unknown) => StatusCode[String(input) as keyof typeof StatusCode],
+                (input) => StatusCode[String(input) as keyof typeof StatusCode],
             );
         },
     );
@@ -84,7 +84,7 @@ describe('StatusCode', () => {
     it.for(VectorLoaderFixture.provide('http.message.enum.status-code.as-phrase'))(
         'as-phrase: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 statusCodeAsPhrase(vectorStatusCode(input)),
             );
         },
@@ -93,7 +93,7 @@ describe('StatusCode', () => {
     it.for(VectorLoaderFixture.provide('http.message.enum.status-code.is-redirect'))(
         'is-redirect: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 statusCodeIsRedirect(vectorStatusCode(input)),
             );
         },
@@ -102,7 +102,7 @@ describe('StatusCode', () => {
     it.for(VectorLoaderFixture.provide('http.message.enum.status-code.is-error'))(
         'is-error: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 statusCodeIsError(vectorStatusCode(input)),
             );
         },
@@ -111,7 +111,7 @@ describe('StatusCode', () => {
     it.for(VectorLoaderFixture.provide('http.message.enum.status-code.is-client-error'))(
         'is-client-error: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 statusCodeIsClientError(vectorStatusCode(input)),
             );
         },
@@ -120,7 +120,7 @@ describe('StatusCode', () => {
     it.for(VectorLoaderFixture.provide('http.message.enum.status-code.is-server-error'))(
         'is-server-error: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 statusCodeIsServerError(vectorStatusCode(input)),
             );
         },

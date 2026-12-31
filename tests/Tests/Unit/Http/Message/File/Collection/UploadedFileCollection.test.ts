@@ -116,7 +116,7 @@ describe('UploadedFileCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.file.collection.uploaded-file-collection.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 projectVectorFiles(createVectorCollection(input).getAll()),
             );
         },
@@ -125,7 +125,7 @@ describe('UploadedFileCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.file.collection.uploaded-file-collection.get'))(
         'get: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 createVectorCollection(input)
                     .get(vectorArgs(input)[0] ?? '')
                     .getClientFilename(),
@@ -145,7 +145,7 @@ describe('UploadedFileCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.file.collection.uploaded-file-collection.has'))(
         'has: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 createVectorCollection(input).has(vectorArgs(input)[0] ?? ''),
             );
         },
@@ -154,7 +154,7 @@ describe('UploadedFileCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.file.collection.uploaded-file-collection.get-only'))(
         'get-only: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 projectVectorFiles(createVectorCollection(input).getOnly(...vectorArgs(input))),
             );
         },
@@ -163,7 +163,7 @@ describe('UploadedFileCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.file.collection.uploaded-file-collection.get-all-except'))(
         'get-all-except: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 projectVectorFiles(createVectorCollection(input).getAllExcept(...vectorArgs(input))),
             );
         },
@@ -172,7 +172,7 @@ describe('UploadedFileCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.file.collection.uploaded-file-collection.with'))(
         'with: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 callVectorCopy(input, (collection, files) => collection.with(files)),
             );
         },
@@ -181,7 +181,7 @@ describe('UploadedFileCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.file.collection.uploaded-file-collection.with-added'))(
         'with-added: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 callVectorCopy(input, (collection, files) => collection.withAdded(files)),
             );
         },

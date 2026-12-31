@@ -35,7 +35,7 @@ describe('ParsedJsonParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.parsed-json-param-collection.get'))(
         'get: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { params, key } = input as { params: Record<string, never>; key: string };
 
                 return project(new ParsedJsonParamCollection(params).get(key));

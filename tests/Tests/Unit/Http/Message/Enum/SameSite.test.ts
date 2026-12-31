@@ -25,7 +25,7 @@ describe('SameSite', () => {
             await VectorAssertFixture.assertVector(
                 vectorCase,
                 context,
-                (input: unknown) => SameSite[String(input) as keyof typeof SameSite],
+                (input) => SameSite[String(input) as keyof typeof SameSite],
             );
         },
     );

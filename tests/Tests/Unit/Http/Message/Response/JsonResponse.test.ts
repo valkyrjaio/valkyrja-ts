@@ -42,9 +42,7 @@ type VectorResponseField = 'status' | 'reason' | 'protocol' | 'headers' | 'body'
 function vectorHeaders(headers: VectorHeaderInput[] | undefined): HeaderCollection | undefined {
     return headers === undefined
         ? undefined
-        : new HeaderCollection(
-              ...headers.map((header: VectorHeaderInput): Header => new Header(header.name, ...header.values)),
-          );
+        : new HeaderCollection(...headers.map((header): Header => new Header(header.name, ...header.values)));
 }
 
 /**
@@ -72,7 +70,7 @@ function projectResponse(response: ResponseContract, ...fields: VectorResponseFi
         location: () => response.getHeaders().getHeaderLine(HeaderName.LOCATION),
     };
 
-    return Object.fromEntries(fields.map((field: VectorResponseField) => [field, getters[field]()]));
+    return Object.fromEntries(fields.map((field) => [field, getters[field]()]));
 }
 
 /**
@@ -141,7 +139,7 @@ describe('JsonResponse', () => {
     it.for(VectorLoaderFixture.provide('http.message.response.json-response.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const args = input as VectorResponseInput;
                 const response = new JsonResponse(args.data, args.status, vectorHeaders(args.headers));
 
@@ -153,7 +151,7 @@ describe('JsonResponse', () => {
     it.for(VectorLoaderFixture.provide('http.message.response.json-response.create-from-data'))(
         'create-from-data: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const args = input as VectorResponseInput;
                 const response = JsonResponse.createFromData(args.data, args.status, vectorHeaders(args.headers));
 
@@ -165,7 +163,7 @@ describe('JsonResponse', () => {
     it.for(VectorLoaderFixture.provide('http.message.response.json-response.get-body-as-json'))(
         'get-body-as-json: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 new JsonResponse((input as VectorResponseInput).data).getBodyAsJson(),
             );
         },
@@ -174,7 +172,7 @@ describe('JsonResponse', () => {
     it.for(VectorLoaderFixture.provide('http.message.response.json-response.with-callback'))(
         'with-callback: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const args = input as VectorResponseInput;
 
                 return projectResponse(
@@ -189,7 +187,7 @@ describe('JsonResponse', () => {
     it.for(VectorLoaderFixture.provide('http.message.response.json-response.with-json-as-body'))(
         'with-json-as-body: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const args = input as VectorResponseInput;
                 const response = new JsonResponse(args.data).withJsonAsBody(args.newData ?? {});
 
@@ -201,7 +199,7 @@ describe('JsonResponse', () => {
     it.for(VectorLoaderFixture.provide('http.message.response.json-response.with-status-code'))(
         'with-status-code: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const args = input as VectorResponseInput;
                 const response = vectorJsonResponse(args).withStatusCode(args.newStatus ?? StatusCode.OK);
 
@@ -213,7 +211,7 @@ describe('JsonResponse', () => {
     it.for(VectorLoaderFixture.provide('http.message.response.json-response.without-callback'))(
         'without-callback: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 projectResponse(vectorJsonResponse(input as VectorResponseInput).withoutCallback(), 'headers', 'body'),
             );
         },

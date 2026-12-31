@@ -35,7 +35,7 @@ describe('HttpMessageServiceProvider', () => {
         async (vectorCase, context) => {
             await VectorAssertFixture.assertVector(vectorCase, context, () =>
                 Object.keys(new HttpMessageServiceProvider().publishers()).map(
-                    (binding: string): string => binding.split('.').pop() ?? binding,
+                    (binding): string => binding.split('.').pop() ?? binding,
                 ),
             );
         },

@@ -26,7 +26,7 @@ describe('UploadError', () => {
             await VectorAssertFixture.assertVector(
                 vectorCase,
                 context,
-                (input: unknown) => UploadError[String(input) as keyof typeof UploadError],
+                (input) => UploadError[String(input) as keyof typeof UploadError],
             );
         },
     );

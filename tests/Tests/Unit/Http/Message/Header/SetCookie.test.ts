@@ -25,7 +25,7 @@ describe('SetCookie', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.set-cookie.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const cookies = (input as { cookies: Array<{ name: string; value?: string }> }).cookies.map(
                     (cookie) => new Cookie(cookie.name, cookie.value),
                 );

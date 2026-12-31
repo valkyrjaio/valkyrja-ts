@@ -26,9 +26,7 @@ interface VectorHeader {
 }
 
 function vectorHeaderCollection(headers: VectorHeader[]): HeaderCollection {
-    return new HeaderCollection(
-        ...headers.map((header: VectorHeader): Header => new Header(header.name, ...header.values)),
-    );
+    return new HeaderCollection(...headers.map((header): Header => new Header(header.name, ...header.values)));
 }
 
 interface VectorRequestInput {
@@ -106,7 +104,7 @@ describe('Request', () => {
     it.for(VectorLoaderFixture.provide('http.message.request.request.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 vectorRequestProjection(vectorRequest(input as VectorRequestInput)),
             );
         },
@@ -115,7 +113,7 @@ describe('Request', () => {
     it.for(VectorLoaderFixture.provide('http.message.request.request.with-method'))(
         'with-method: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 new Request()
                     .withMethod(
                         RequestMethod[String((input as VectorRequestInput).method) as keyof typeof RequestMethod],
@@ -128,7 +126,7 @@ describe('Request', () => {
     it.for(VectorLoaderFixture.provide('http.message.request.request.with-request-target'))(
         'with-request-target: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const vectorInput = input as VectorRequestInput;
 
                 return vectorRequest(vectorInput)
@@ -141,7 +139,7 @@ describe('Request', () => {
     it.for(VectorLoaderFixture.provide('http.message.request.request.with-uri'))(
         'with-uri: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const vectorInput = input as VectorRequestInput;
                 const request = vectorRequest(vectorInput).withUri(
                     UriFactory.fromString(String(vectorInput.newUri)),

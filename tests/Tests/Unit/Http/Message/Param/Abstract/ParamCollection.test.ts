@@ -36,7 +36,7 @@ describe('ParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.param-collection.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) =>
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 project(new ConcreteParamCollection(input as Record<string, unknown>)),
             );
         },
@@ -54,7 +54,7 @@ describe('ParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.param-collection.get-all-except'))(
         'get-all-except: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { params, keys } = input as { params: Record<string, unknown>; keys: string[] };
 
                 return projectMap(new ConcreteParamCollection(params).getAllExcept(...keys));
@@ -65,7 +65,7 @@ describe('ParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.param-collection.get-only'))(
         'get-only: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { params, keys } = input as { params: Record<string, unknown>; keys: string[] };
 
                 return projectMap(new ConcreteParamCollection(params).getOnly(...keys));
@@ -76,7 +76,7 @@ describe('ParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.param-collection.has'))(
         'has: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { params, key } = input as { params: Record<string, unknown>; key: string };
 
                 return new ConcreteParamCollection(params).has(key);
@@ -87,7 +87,7 @@ describe('ParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.param-collection.with-added'))(
         'with-added: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { params, withAdded } = input as {
                     params: Record<string, unknown>;
                     withAdded: Record<string, unknown>;
@@ -101,7 +101,7 @@ describe('ParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.param-collection.with'))(
         'with: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (input: unknown) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { params, with: replacement } = input as {
                     params: Record<string, unknown>;
                     with: Record<string, unknown>;

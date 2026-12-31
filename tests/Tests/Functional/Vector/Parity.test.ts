@@ -19,7 +19,7 @@ import { VectorLoaderFixture } from '../../Fixtures/Vector/VectorLoaderFixture.t
  */
 function getConsumedOperations(): string[] {
     const testsDirectory = fileURLToPath(new URL('../../', import.meta.url));
-    const files = readdirSync(testsDirectory, { recursive: true, encoding: 'utf8' }).filter((file: string): boolean =>
+    const files = readdirSync(testsDirectory, { recursive: true, encoding: 'utf8' }).filter((file): boolean =>
         file.endsWith('.test.ts'),
     );
     const operations: string[] = [];
@@ -58,9 +58,7 @@ describe('Parity', () => {
     it('the manifest declares only known components', () => {
         const loader = VectorLoaderFixture.fromEnvironment();
         const known = loader.getKnownComponents();
-        const unknown = loader
-            .getDeclaredComponents()
-            .filter((component: string): boolean => !known.includes(component));
+        const unknown = loader.getDeclaredComponents().filter((component): boolean => !known.includes(component));
 
         expect(unknown, `No vectors exist for: ${unknown.join(', ')}`).toStrictEqual([]);
     });
@@ -72,7 +70,7 @@ describe('Parity', () => {
             const consumed = getConsumedOperations();
             const missing = loader
                 .getOperations(component)
-                .filter((operation: string): boolean => !consumed.includes(operation));
+                .filter((operation): boolean => !consumed.includes(operation));
 
             if (!loader.getDeclaredComponents().includes(component)) {
                 skip(
