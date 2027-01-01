@@ -26,6 +26,10 @@ import { UriFactory } from '../../Uri/Factory/UriFactory.ts';
 import { HttpUriInvalidFromStringException } from '../../Uri/Throwable/Exception/HttpUriInvalidFromStringException.ts';
 
 export abstract class RequestFactory {
+    /** An IP literal or a name, and a port. */
+    protected static readonly HOST: RegExp =
+        /^(?:\[[\w:.~!$&'()*+,;=-]+\]|(?:[\w.~!$&'()*+,;=-]|%[\da-f]{2})+)(?::\d*)?$/i;
+
     static fromNodeRequest(req: IncomingMessage): ServerRequest {
         return this.buildFromNodeRequest(req);
     }
@@ -67,7 +71,7 @@ export abstract class RequestFactory {
 
         const cookieHeader = rawHeaders.cookie ?? '';
         const cookies = cookieHeader ? CookieFactory.parseCookieHeader(cookieHeader) : {};
-        const searchParams = new URL(address).searchParams;
+        const searchParams = new URLSearchParams(uri.getQuery());
         const query: Record<string, string | string[]> = {};
 
         for (const [key, value] of searchParams.entries()) {
@@ -116,18 +120,15 @@ export abstract class RequestFactory {
         const scheme = (req.socket as { encrypted?: boolean }).encrypted ? 'https' : 'http';
         const rawUrl = req.url ?? '/';
 
-        // One of these characters ends the host, and the rest of the header then becomes a part of the path
-        if (/[/?#\\@]/.test(host)) {
-            throw new HttpUriInvalidFromStringException(`Invalid host \`${host}\` provided`);
-        }
-
         // A request line can hold the full address. Its host wins over the Host header, but its
         // scheme is only a claim of the client.
         const target = rawUrl.replace(/^https?:\/\//i, '');
 
-        // The URL parser reads the first part of the path as the host when the address has none
-        if (target !== rawUrl && /^[/\\]/.test(target)) {
-            throw new HttpUriInvalidFromStringException(`Invalid uri \`${rawUrl}\` provided`);
+        // The uri percent-encodes the other characters of a host, so a host that is not valid stops here
+        const authority = target === rawUrl ? host : target.replace(/[/?#].*$/s, '').replace(/^[^@]*@/, '');
+
+        if (!this.HOST.test(authority)) {
+            throw new HttpUriInvalidFromStringException(`Invalid host \`${authority}\` provided`);
         }
 
         return `${scheme}://${target === rawUrl ? host + rawUrl : target}`;
