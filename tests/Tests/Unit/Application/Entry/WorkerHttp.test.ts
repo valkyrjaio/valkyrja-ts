@@ -129,19 +129,29 @@ describe('WorkerHttp', () => {
     });
 
     it('handle gives the request handler the child scope of the request', () => {
-        const publish = vi.fn((container: ContainerContract) => {
-            container.setSingleton(HttpServerServiceId.RequestHandlerContract, requestHandler);
-        });
+        const parent = new Container();
+        const parentApp = new Valkyrja(parent, new Config());
+        parent.setSingleton(ContainerServiceId.Contract, parent);
+        parent.setSingleton(ApplicationServiceId.ApplicationContract, parentApp);
+
+        // A provider reads the scope while it publishes the handler, so the scope has to exist before.
+        const scope: { container?: object; application?: object; self?: object } = {};
         const data = new ContainerData({
-            deferredCallback: { [HttpServerServiceId.RequestHandlerContract]: publish },
+            deferredCallback: {
+                [HttpServerServiceId.RequestHandlerContract]: (container: ContainerContract): void => {
+                    scope.self = container;
+                    scope.container = container.getSingleton(ContainerServiceId.Contract);
+                    scope.application = container.getSingleton(ApplicationServiceId.ApplicationContract);
+                    container.setSingleton(HttpServerServiceId.RequestHandlerContract, requestHandler);
+                },
+            },
         });
 
-        WorkerHttp.handle(new Valkyrja(new Container(), new Config()), data, nodeRequest, nodeResponse);
+        WorkerHttp.handle(parentApp, data, nodeRequest, nodeResponse);
 
-        const container = publish.mock.calls[0]?.[0];
-        expect(container).toBeInstanceOf(ChildContainer);
-        expect(container?.getSingleton(ContainerServiceId.Contract)).toBe(container);
-        expect(container?.getSingleton(ApplicationServiceId.ApplicationContract)).toBeInstanceOf(ChildApplication);
+        expect(scope.self).toBeInstanceOf(ChildContainer);
+        expect(scope.container).toBe(scope.self);
+        expect(scope.application).toBeInstanceOf(ChildApplication);
     });
 
     it('createServer creates a server that passes each request to the handler', () => {
