@@ -19,7 +19,7 @@ let path = '';
 let loader: VectorLoaderFixture;
 
 /**
- * Write a file below the temporary architecture directory.
+ * Write a file below the temporary checkout directory.
  */
 function write(file: string, content: unknown): void {
     mkdirSync(dirname(join(path, file)), { recursive: true });
@@ -74,7 +74,7 @@ describe('VectorLoaderFixture', () => {
         rmSync(path, { recursive: true, force: true });
     });
 
-    it('requires the path of an architecture checkout', () => {
+    it('requires the path of a Forseti checkout', () => {
         for (const value of [undefined, '', join(path, 'missing'), join(path, 'component')]) {
             vi.stubEnv(VectorLoaderFixture.PATH_VARIABLE, value);
 

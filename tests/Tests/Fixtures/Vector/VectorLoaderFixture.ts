@@ -24,11 +24,11 @@ import { fileURLToPath } from 'node:url';
 import type { VectorCaseContract } from './Contract/VectorCaseContract.ts';
 
 /**
- * Reads the test vectors of the architecture checkout as cases that a unit test provides.
+ * Reads the test vectors of the Forseti checkout as cases that a unit test provides.
  */
 export class VectorLoaderFixture {
     /**
-     * The environment variable that holds the path to the architecture checkout.
+     * The environment variable that holds the path to the Forseti checkout.
      */
     static readonly PATH_VARIABLE = 'VALKYRJA_VECTORS_PATH';
 
@@ -38,11 +38,11 @@ export class VectorLoaderFixture {
     private static readonly copies: string[] = [];
 
     /**
-     * @param architecturePath The absolute path to the architecture checkout
+     * @param checkoutPath The absolute path to the Forseti checkout
      * @param manifestPath     The absolute path to parity.json
      */
     constructor(
-        private readonly architecturePath: string,
+        private readonly checkoutPath: string,
         private readonly manifestPath: string,
     ) {}
 
@@ -54,7 +54,7 @@ export class VectorLoaderFixture {
 
         if (path === undefined || path === '' || !VectorLoaderFixture.isDirectory(join(path, 'component'))) {
             throw new Error(
-                `Set ${VectorLoaderFixture.PATH_VARIABLE} to the absolute path of an architecture checkout at the pinned revision`,
+                `Set ${VectorLoaderFixture.PATH_VARIABLE} to the absolute path of a Forseti checkout at the pinned revision`,
             );
         }
 
@@ -117,7 +117,7 @@ export class VectorLoaderFixture {
     getCases(operation: string): VectorCaseContract[] {
         const component = operation.slice(0, operation.indexOf('.'));
         const file = join(
-            this.architecturePath,
+            this.checkoutPath,
             'component',
             component,
             'vectors',
@@ -155,7 +155,7 @@ export class VectorLoaderFixture {
     }
 
     /**
-     * Get the architecture revision that the manifest pins.
+     * Get the Forseti revision that the manifest pins.
      */
     getPinnedRevision(): string {
         const vectors = this.readJson(this.manifestPath)['vectors'];
@@ -164,13 +164,13 @@ export class VectorLoaderFixture {
     }
 
     /**
-     * Get the revision of the architecture checkout, or null when the checkout is not a git checkout of its own.
+     * Get the revision of the Forseti checkout, or null when the checkout is not a git checkout of its own.
      */
     getCheckoutRevision(): string | null {
         // A copy inside another repository would report that repository's revision, so the top level must be the checkout.
         const topLevel = this.runGit(['rev-parse', '--show-toplevel']);
 
-        if (topLevel === null || realpathSync(topLevel) !== realpathSync(this.architecturePath)) {
+        if (topLevel === null || realpathSync(topLevel) !== realpathSync(this.checkoutPath)) {
             return null;
         }
 
@@ -216,10 +216,10 @@ export class VectorLoaderFixture {
     }
 
     /**
-     * Get the components that have vectors in the architecture checkout.
+     * Get the components that have vectors in the Forseti checkout.
      */
     getKnownComponents(): string[] {
-        const directory = join(this.architecturePath, 'component');
+        const directory = join(this.checkoutPath, 'component');
 
         return readdirSync(directory)
             .filter((component): boolean => VectorLoaderFixture.isDirectory(join(directory, component, 'vectors')))
@@ -250,7 +250,7 @@ export class VectorLoaderFixture {
      * Read every vector file of one component.
      */
     private readVectors(component: string): Record<string, unknown>[] {
-        const directory = join(this.architecturePath, 'component', component, 'vectors');
+        const directory = join(this.checkoutPath, 'component', component, 'vectors');
 
         return readdirSync(directory)
             .filter((file) => file.endsWith('.json'))
@@ -271,11 +271,11 @@ export class VectorLoaderFixture {
     }
 
     /**
-     * Run a git command in the architecture checkout, and get its output, or null when the command fails.
+     * Run a git command in the Forseti checkout, and get its output, or null when the command fails.
      */
     private runGit(args: string[]): string | null {
         try {
-            return execFileSync('git', ['-C', this.architecturePath, ...args], {
+            return execFileSync('git', ['-C', this.checkoutPath, ...args], {
                 encoding: 'utf8',
                 env: VectorLoaderFixture.getGitEnvironment(),
                 stdio: ['ignore', 'pipe', 'ignore'],
@@ -301,7 +301,7 @@ export class VectorLoaderFixture {
         const keys = Object.keys(map);
 
         if (keys.length === 1 && keys[0] === 'fixture') {
-            const source = join(this.architecturePath, 'component', component, 'fixtures', String(map['fixture']));
+            const source = join(this.checkoutPath, 'component', component, 'fixtures', String(map['fixture']));
             const directory = mkdtempSync(join(tmpdir(), 'valkyrja-vector-'));
             const target = join(directory, basename(source));
 

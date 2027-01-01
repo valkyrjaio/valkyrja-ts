@@ -42,16 +42,16 @@ describe('Parity', () => {
         const revision = loader.getCheckoutRevision();
 
         if (revision === null) {
-            skip('The architecture checkout is not a git checkout, so its revision is unknown.');
+            skip('The Forseti checkout is not a git checkout, so its revision is unknown.');
         }
 
         expect(
             revision,
-            'The architecture checkout is not at the revision that parity.json pins, so the vectors may differ from CI.',
+            'The Forseti checkout is not at the revision that parity.json pins, so the vectors may differ from CI.',
         ).toBe(loader.getPinnedRevision());
         expect(
             loader.getCheckoutChanges(),
-            'The architecture checkout has local changes, so the vectors may differ from CI.',
+            'The Forseti checkout has local changes, so the vectors may differ from CI.',
         ).toStrictEqual([]);
     });
 
