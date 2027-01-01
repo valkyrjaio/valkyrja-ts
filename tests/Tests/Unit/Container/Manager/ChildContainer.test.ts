@@ -74,6 +74,16 @@ describe('ChildContainer', () => {
         expect(freshParent.has(ProviderFixture.PROVIDED_ID)).toBe(false);
     });
 
+    it('an id that the parent published is not deferred in the child', () => {
+        parent.register(new ProviderFixture());
+        const snapshot = new ChildContainer(parent, parent.getData());
+        expect(snapshot.isDeferred(ProviderFixture.PROVIDED_ID)).toBe(true);
+
+        parent.publish(ProviderFixture.PROVIDED_ID);
+
+        expect(snapshot.isDeferred(ProviderFixture.PROVIDED_ID)).toBe(false);
+    });
+
     it('isPublished falls back to the parent', () => {
         parent.bind(SERVICE_ID, (c) => ServiceFixture.make(c));
         expect(child.isPublished(SERVICE_ID)).toBe(true);

@@ -122,7 +122,8 @@ container.bind(LoggerContractId, () => new AppLogger());
 
 `bind()` also marks the id as published, so a later `get()`, `getService()`, or
 `getSingleton()` for that id does not run the provider's callback.
-`publishUnpublishedProvided()` tests `isPublished()` first.
+`isDeferred()` is false for a published id, and `publishUnpublishedProvided()`
+tests it first.
 
 Warning: `publish()` itself does not test `isPublished()`. A direct `publish()`
 call runs the provider's callback again, and that callback overwrites the
@@ -254,7 +255,7 @@ argument list could not change the stored object.
 | `isSingleton()`         | Is the id a singleton binding or a built instance       |
 | `isSingletonBinding()`  | Does the `singletons` map hold the id                   |
 | `isSingletonInstance()` | Does the `instances` map hold the id                    |
-| `isDeferred()`          | Does a provider declare a callback for the id           |
+| `isDeferred()`          | Has the id a provider callback, and is it not published |
 | `isPublished()`         | Has the container published or bound the id             |
 
 `isSingleton()` returns `true` for either singleton state. Use
@@ -302,7 +303,7 @@ Nothing runs at registration. The container runs a callback the first time
 
 ```ts
 protected publishUnpublishedProvided(id: string): void {
-    if (this.isDeferred(id) && !this.isPublished(id)) {
+    if (this.isDeferred(id)) {
         this.publish(id);
     }
 }
@@ -429,11 +430,12 @@ report the child state or the parent state. `isSingletonBinding()` is not
 overridden: the child answers for its own markers, which start from the
 snapshot.
 
-Warning: `isDeferred()` is not overridden. The child reports the callbacks its
-own map holds, and it does not report a provider the parent registered after
-`getData()` ran. `has()` reads `isDeferred()`, `isSingleton()`, `isService()`,
-and `isAlias()`. It follows the narrowing for a deferred id, and it reports the
-parent for a service, an alias, or a cached instance.
+Warning: `isDeferred()` is not overridden. The child reports the callbacks that
+its own map holds and that neither container published, and it does not report a
+provider the parent registered after `getData()` ran. `has()` reads
+`isDeferred()`, `isSingleton()`, `isService()`, and `isAlias()`. It follows the
+narrowing for a deferred id, and it reports the parent for a service, an alias,
+or a cached instance.
 
 ### Where a singleton instance lives
 

@@ -231,7 +231,7 @@ export class Container implements ContainerContract {
     }
 
     isDeferred(id: string): boolean {
-        return Object.hasOwn(this.deferredCallback, id);
+        return Object.hasOwn(this.deferredCallback, id) && !this.isPublished(id);
     }
 
     isPublished(id: string): boolean {
@@ -318,7 +318,7 @@ export class Container implements ContainerContract {
     }
 
     protected publishUnpublishedProvided(id: string): void {
-        if (this.isDeferred(id) && !this.isPublished(id)) {
+        if (this.isDeferred(id)) {
             this.publish(id);
         }
     }

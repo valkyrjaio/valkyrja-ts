@@ -115,6 +115,27 @@ describe('Container', () => {
         expect(container.isPublished(ProviderFixture.PROVIDED_ID)).toBe(true);
     });
 
+    it('a published id is no longer deferred', () => {
+        container.register(new ProviderFixture());
+
+        container.publish(ProviderFixture.PROVIDED_ID);
+
+        expect(container.isDeferred(ProviderFixture.PROVIDED_ID)).toBe(false);
+        expect(container.isDeferred(ProviderFixture.PROVIDED_SECONDARY_ID)).toBe(true);
+        // The publisher of the fixture registers nothing, so no form of the id is left
+        expect(container.has(ProviderFixture.PROVIDED_ID)).toBe(false);
+    });
+
+    it('an id that a caller binds is no longer deferred, and its publisher never runs', () => {
+        container.register(new ProviderFixture());
+
+        container.bind(ProviderFixture.PROVIDED_ID, (c) => ServiceFixture.make(c));
+
+        expect(container.isDeferred(ProviderFixture.PROVIDED_ID)).toBe(false);
+        expect(container.get(ProviderFixture.PROVIDED_ID)).toBeInstanceOf(ServiceFixture);
+        expect(ProviderFixture.publishCalled).toBe(false);
+    });
+
     it('publish is a no-op for an unknown id', () => {
         expect(() => {
             container.publish('NotDeferred');
