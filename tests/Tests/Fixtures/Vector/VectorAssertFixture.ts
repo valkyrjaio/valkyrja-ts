@@ -72,7 +72,8 @@ export class VectorAssertFixture {
      * Get the value of the enum case or the constant that a vector names, and fail the test for an unknown name.
      */
     static getNamedValue<T extends object>(values: T, name: unknown): T[keyof T] {
-        if (typeof name !== 'string' || !Object.hasOwn(values, name)) {
+        // An enum of numbers also holds each number as a key, and a number is no name.
+        if (typeof name !== 'string' || /^-?\d/.test(name) || !Object.hasOwn(values, name)) {
             throw new VectorConsumerExceptionFixture(`No enum case or constant has the name \`${String(name)}\``);
         }
 

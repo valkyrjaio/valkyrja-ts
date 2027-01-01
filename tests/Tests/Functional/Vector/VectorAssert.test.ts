@@ -302,7 +302,7 @@ describe('VectorAssertFixture', () => {
             expect(VectorAssertFixture.getNamedValue(Color, 'RED')).toBe(Color.RED);
         });
 
-        it.each(['BLUE', 'toString', undefined])('fails an undeclared component for the name %s', async (name) => {
+        it.each(['BLUE', 'toString', '1', undefined])('fails an undeclared component for the name %s', async (name) => {
             await expect(
                 VectorAssertFixture.assertVector(caseOf({ declared: false, expect: null }), context, () =>
                     VectorAssertFixture.getNamedValue(Color, name),
