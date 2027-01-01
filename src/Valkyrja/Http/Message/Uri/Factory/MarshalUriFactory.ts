@@ -23,10 +23,10 @@ export abstract class MarshalUriFactory {
     static marshalUriFromServer(server: Record<string, string>, headers: Record<string, HeaderContract>): UriContract {
         let uri: UriContract = new Uri();
 
-        uri = MarshalUriFactory.addSchemeToUri(uri, server, headers);
-        uri = MarshalUriFactory.addHostAndPortToUri(uri, server, headers);
+        uri = this.addSchemeToUri(uri, server, headers);
+        uri = this.addHostAndPortToUri(uri, server, headers);
 
-        return MarshalUriFactory.addPathQueryAndFragmentToUri(uri, server);
+        return this.addPathQueryAndFragmentToUri(uri, server);
     }
 
     /**
@@ -50,10 +50,10 @@ export abstract class MarshalUriFactory {
         server: Record<string, string>,
         headers: Record<string, HeaderContract>,
     ): void {
-        const host = MarshalUriFactory.getHeader('host', headers);
+        const host = this.getHeader('host', headers);
 
         if (host !== '') {
-            MarshalUriFactory.marshalHostAndPortFromHeader(accumulator, host);
+            this.marshalHostAndPortFromHeader(accumulator, host);
 
             return;
         }
@@ -66,7 +66,7 @@ export abstract class MarshalUriFactory {
         accumulator.port = Number(server.SERVER_PORT ?? 0);
 
         if (server.SERVER_ADDR !== undefined && /^\[[\da-f:]+\]$/i.test(accumulator.host)) {
-            MarshalUriFactory.marshalIpv6HostAndPort(accumulator, server.SERVER_ADDR);
+            this.marshalIpv6HostAndPort(accumulator, server.SERVER_ADDR);
         }
     }
 
@@ -92,7 +92,7 @@ export abstract class MarshalUriFactory {
      * Strip the query string from a path.
      */
     static stripQueryString(path: string): string {
-        return path.replace(/\?.*$/s, '');
+        return path.replace(/\?.*/s, '');
     }
 
     /**
@@ -103,7 +103,7 @@ export abstract class MarshalUriFactory {
         server: Record<string, string>,
         headers: Record<string, HeaderContract>,
     ): UriContract {
-        return uri.withScheme(MarshalUriFactory.shouldSchemeBeSetToHttps(server, headers) ? Scheme.HTTPS : Scheme.HTTP);
+        return uri.withScheme(this.shouldSchemeBeSetToHttps(server, headers) ? Scheme.HTTPS : Scheme.HTTP);
     }
 
     /**
@@ -116,7 +116,7 @@ export abstract class MarshalUriFactory {
     ): UriContract {
         const accumulator = new HostPortAccumulator();
 
-        MarshalUriFactory.marshalHostAndPortFromHeaders(accumulator, server, headers);
+        this.marshalHostAndPortFromHeaders(accumulator, server, headers);
 
         if (accumulator.host === '') {
             return uri;
@@ -131,7 +131,7 @@ export abstract class MarshalUriFactory {
      * Add the path, the query, and the fragment to the uri.
      */
     protected static addPathQueryAndFragmentToUri(uri: UriContract, server: Record<string, string>): UriContract {
-        const path = MarshalUriFactory.stripQueryString(MarshalUriFactory.marshalRequestUri(server));
+        const path = this.stripQueryString(this.marshalRequestUri(server));
         const fragment = path.indexOf('#');
 
         return uri
@@ -149,7 +149,7 @@ export abstract class MarshalUriFactory {
     ): boolean {
         return (
             (server.HTTPS !== undefined && server.HTTPS !== 'off') ||
-            MarshalUriFactory.getHeader('x-forwarded-proto', headers) === (Scheme.HTTPS as string)
+            this.getHeader('x-forwarded-proto', headers) === (Scheme.HTTPS as string)
         );
     }
 
@@ -157,7 +157,7 @@ export abstract class MarshalUriFactory {
      * Marshal the host and the port from the host header.
      */
     protected static marshalHostAndPortFromHeader(accumulator: HostPortAccumulator, header: string): void {
-        const [, host, port] = MarshalUriFactory.HOST.exec(header) ?? [];
+        const [, host, port] = this.HOST.exec(header) ?? [];
 
         if (host === undefined) {
             throw new HttpUriInvalidFromStringException(`Invalid host \`${header}\` provided`);

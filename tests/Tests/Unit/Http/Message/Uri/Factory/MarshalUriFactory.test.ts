@@ -13,6 +13,7 @@ import { Header } from '../../../../../../../src/Valkyrja/Http/Message/Header/He
 import { HostPortAccumulator } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Data/HostPortAccumulator.ts';
 import { MarshalUriFactory } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Factory/MarshalUriFactory.ts';
 import { HttpUriInvalidFromStringException } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Throwable/Exception/HttpUriInvalidFromStringException.ts';
+import { HttpUriInvalidPortException } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Throwable/Exception/HttpUriInvalidPortException.ts';
 
 import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
 import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
@@ -30,6 +31,28 @@ describe('MarshalUriFactory', () => {
         expect(() => MarshalUriFactory.marshalUriFromServer({}, headersOf({ Host: host }))).toThrow(
             new HttpUriInvalidFromStringException(`Invalid host \`${host}\` provided`),
         );
+    });
+
+    it.each(['abc', '80.5', '-1', '65536'])('rejects the server port `%s`', (port) => {
+        expect(() => MarshalUriFactory.marshalUriFromServer({ SERVER_NAME: 'a', SERVER_PORT: port }, {})).toThrow(
+            HttpUriInvalidPortException,
+        );
+    });
+
+    it('lets a subclass override a step', () => {
+        class TrustedUriFactory extends MarshalUriFactory {
+            static override marshalRequestUri(): string {
+                return '/fixed?a=1';
+            }
+
+            protected static override shouldSchemeBeSetToHttps(): boolean {
+                return true;
+            }
+        }
+
+        const uri = TrustedUriFactory.marshalUriFromServer({ REQUEST_URI: '/other', SERVER_NAME: 'a' }, {});
+
+        expect(uri.toString()).toBe('https://a/fixed');
     });
 
     it('takes no port from a host header that ends in a colon', () => {
