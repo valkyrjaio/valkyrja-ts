@@ -38,7 +38,9 @@ describe('RequestMethod', () => {
     });
 
     it.each(['', 'get', 'PURGE'])('rejects the unknown method %j', (value) => {
-        expect(() => requestMethodFrom(value)).toThrow(HttpRequestInvalidMethodException);
+        expect(() => requestMethodFrom(value)).toThrow(
+            new HttpRequestInvalidMethodException(`Unknown request method: ${value}`),
+        );
     });
 
     it.for(VectorLoaderFixture.provide('http.message.enum.request-method.all'))(

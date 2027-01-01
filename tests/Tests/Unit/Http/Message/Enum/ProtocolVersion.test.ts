@@ -22,7 +22,9 @@ describe('ProtocolVersion', () => {
     });
 
     it.each(['', '1', '2.0'])('rejects the unknown version %j', (value) => {
-        expect(() => protocolVersionFrom(value)).toThrow(HttpMessageInvalidProtocolVersionException);
+        expect(() => protocolVersionFrom(value)).toThrow(
+            new HttpMessageInvalidProtocolVersionException(`Unknown protocol version: ${value}`),
+        );
     });
 
     it.for(VectorLoaderFixture.provide('http.message.enum.protocol-version.from'))(
