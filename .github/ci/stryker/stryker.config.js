@@ -13,8 +13,6 @@ export default {
     mutate: [`src/Valkyrja/${component}/**/*.ts`],
     ignorePatterns: ['.github/ci/stryker/build', '.worktrees'],
     testRunner: 'vitest',
-    // Stryker looks for a plugin beside the working directory, which is the root of the repository.
-    plugins: [import.meta.resolve('@stryker-mutator/vitest-runner')],
     vitest: {
         configFile: '.github/ci/stryker/vitest.config.ts',
         related: false,

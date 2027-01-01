@@ -17,7 +17,7 @@
 #
 # Environment:
 #     MUTATION_BUILD    The directory for the reports and temporary files (default: ./build).
-#     MUTATION_TIMEOUT  The seconds one mutant may take above its normal time (default: 10).
+#     MUTATION_TIMEOUT  The seconds added to the time limit of one mutant (default: 10).
 #     THREADS           The number of parallel mutants (default: 4).
 set -euo pipefail
 
