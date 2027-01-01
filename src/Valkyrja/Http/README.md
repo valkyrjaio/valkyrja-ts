@@ -537,17 +537,17 @@ Each sub-component except `Application` ships an abstract `…RuntimeException`
 and an abstract `…InvalidArgumentException`. `Client`, `Middleware`, `Server`, and the `Http`
 root ship those two and no concrete exception. The rest add their own:
 
-| Sub-component      | Concrete exceptions cover                                  |
-| :----------------- | :--------------------------------------------------------- |
-| `Message`          | The three response exceptions above                        |
-| `Message/Header`   | An invalid name, an invalid value, and an unsupported call |
-| `Message/Request`  | An invalid method and an invalid request target            |
-| `Message/Response` | An invalid JSON callback and an invalid redirect status    |
-| `Message/Stream`   | A read, a seek, a tell, and a write failure                |
-| `Message/Uri`      | An invalid path, port, or query                            |
-| `Message/File`     | Every uploaded file failure                                |
-| `Routing`          | An invalid path, regex, parameter, or route name           |
-| `Struct`           | The JSON request expectation                               |
+| Sub-component      | Concrete exceptions cover                                            |
+| :----------------- | :------------------------------------------------------------------- |
+| `Message`          | The three response exceptions above, and an invalid protocol version |
+| `Message/Header`   | An invalid name, an invalid value, and an unsupported call           |
+| `Message/Request`  | An invalid method and an invalid request target                      |
+| `Message/Response` | An invalid JSON callback and an invalid redirect status              |
+| `Message/Stream`   | A read, a seek, a tell, and a write failure                          |
+| `Message/Uri`      | An invalid path, port, or query                                      |
+| `Message/File`     | Every uploaded file failure                                          |
+| `Routing`          | An invalid path, regex, parameter, or route name                     |
+| `Struct`           | The JSON request expectation                                         |
 
 `HttpResponseException`, `HttpNotFoundResponseException`, and
 `HttpRedirectResponseException` sit at the `Message` root, and not under
