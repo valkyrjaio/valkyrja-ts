@@ -131,19 +131,20 @@ export class Cookie extends Value implements CookieContract {
     override toString(): string {
         let value = this.value;
         let expire = this.expire;
-        let maxAge = this.getMaxAge();
 
         if (this.deleted) {
             const pastTime = Math.floor(Date.now() / 1000) - 31536001;
             expire = pastTime;
-            maxAge = -31536001;
             value = 'delete';
         }
 
+        const maxAge = this.deleted ? 0 : this.getMaxAge();
         const parts: string[] = [`${encodeURIComponent(this.name)}=${encodeURIComponent(value)}`];
 
         if (expire !== 0) {
             parts.push(`expires=${new Date(expire * 1000).toUTCString()}`);
+        }
+        if (maxAge > 0) {
             parts.push(`max-age=${String(maxAge)}`);
         }
 

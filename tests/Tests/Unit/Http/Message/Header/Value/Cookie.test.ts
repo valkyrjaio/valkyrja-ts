@@ -131,11 +131,26 @@ describe('Cookie', () => {
         expect(cookie.toString()).toBe('session=abc; path=/aX-Path: 1; domain=bX-Domain: 1; httponly; samesite=lax');
     });
 
+    it('omits the max age of a cookie that expired', () => {
+        const string = new Cookie('session', 'abc').withExpire(10).toString();
+
+        expect(string).toBe(
+            'session=abc; expires=Thu, 01 Jan 1970 00:00:10 GMT; path=/; httponly; samesite=lax',
+        );
+    });
+
+    it('omits the max age of a deleted cookie that had time left', () => {
+        const future = Math.floor(Date.now() / 1000) + 1000;
+
+        expect(new Cookie('session', 'abc').withExpire(future).delete().toString()).not.toContain('max-age=');
+    });
+
     it('renders a deletion cookie with a past expiry', () => {
         const string = new Cookie('session', 'abc').delete().toString();
 
         expect(string).toContain('session=delete');
-        expect(string).toContain('max-age=-31536001');
+        expect(string).toContain('expires=');
+        expect(string).not.toContain('max-age=');
     });
 
     it('omits the httponly flag when the cookie is not http-only', () => {
