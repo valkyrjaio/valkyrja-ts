@@ -20,6 +20,7 @@ import { ContainerData } from '../../../../../../src/Valkyrja/Container/Data/Con
 import { ContainerServiceId } from '../../../../../../src/Valkyrja/Container/Constant/ContainerServiceId.ts';
 
 import type { ApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
+import type { ThrowableHandlerContract } from '../../../../../../src/Valkyrja/Throwable/Handler/Contract/ThrowableHandlerContract.ts';
 
 describe('App', () => {
     const withTimezone = (timezone: string): Config =>
@@ -163,6 +164,22 @@ describe('App', () => {
         App.bootstrapThrowableHandler(app, container);
 
         expect(container.isSingleton(ThrowableServiceId.HandlerContract)).toBe(true);
+    });
+
+    it('bootstrapThrowableHandler enables the handler of the application, and displays errors', () => {
+        const handler = { enable: vi.fn() };
+        const container = new Container();
+        const app = { getDebugMode: (): boolean => true } as unknown as ApplicationContract;
+        class AppWithHandler extends App {
+            static override getThrowableHandler(): ThrowableHandlerContract {
+                return handler;
+            }
+        }
+
+        AppWithHandler.bootstrapThrowableHandler(app, container);
+
+        expect(container.getSingleton(ThrowableServiceId.HandlerContract)).toBe(handler);
+        expect(handler.enable).toHaveBeenCalledExactlyOnceWith({ displayErrors: true });
     });
 
     it('bootstrapThrowableHandler does nothing when debug mode is disabled', () => {

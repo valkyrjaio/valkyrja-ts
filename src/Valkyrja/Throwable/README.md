@@ -136,9 +136,6 @@ export abstract class ThrowableHandler implements ThrowableHandlerContract {
 }
 ```
 
-Note that `enable()` is an instance method in this port. The PHP reference
-declares it static.
-
 ### The framework ships no concrete handler
 
 This port has no equivalent of the PHP reference's Whoops handler. `App` returns
@@ -165,8 +162,8 @@ export class ThrowableServiceId {
 ```
 
 The `Http`, `Cli`, and `WorkerHttp` entry points call
-`bootstrapThrowableHandler()`. The method registers the handler as a singleton,
-and it registers nothing when the application is not in debug mode:
+`bootstrapThrowableHandler()`. The method registers the handler as a singleton
+and enables it. It does neither when the application is not in debug mode:
 
 ```ts
 static bootstrapThrowableHandler(app: ApplicationContract, container: ContainerContract): void {
@@ -175,17 +172,14 @@ static bootstrapThrowableHandler(app: ApplicationContract, container: ContainerC
 
         container.setSingleton(ThrowableServiceId.HandlerContract, errorHandler);
 
-        (errorHandler.constructor as { enable?: (opts: { displayErrors: boolean }) => void }).enable?.({
-            displayErrors: true,
-        });
+        errorHandler.enable({ displayErrors: true });
     }
 }
 ```
 
-Warning: the call reads `enable` from the handler's constructor, so it invokes a
-**static** `enable` on the handler's class. A handler that declares only the
-instance method is registered, and the framework does not enable it. Declare a
-static `enable` on the handler class to be enabled at bootstrap.
+Warning: the `Http` entry point boots an application for each request, so it
+enables a new handler for each request. Install a listener of the process, such
+as `uncaughtException`, one time only.
 
 No service provider publishes this binding. The entry point registers it
 directly.

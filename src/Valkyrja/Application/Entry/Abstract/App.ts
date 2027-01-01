@@ -128,9 +128,7 @@ export abstract class App {
 
             container.setSingleton(ThrowableServiceId.HandlerContract, errorHandler);
 
-            (errorHandler.constructor as { enable?: (opts: { displayErrors: boolean }) => void }).enable?.({
-                displayErrors: true,
-            });
+            errorHandler.enable({ displayErrors: true });
         }
     }
 

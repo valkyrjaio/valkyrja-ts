@@ -69,6 +69,34 @@ App.bootstrapTimezone(config.timezone);
 const app = App.app(config);
 ```
 
+#### The entry point enables the throwable handler itself
+
+This change affects an application that overrides `getThrowableHandler()` and runs in debug
+mode. In version 26 the entry point called a static `enable()` on the class of the handler.
+It now calls the instance method `enable()` of `ThrowableHandlerContract`.
+
+1. Move the code of a static `enable()` into the instance method.
+2. Check an instance `enable()` that never ran before, because it runs now. The `Http` entry
+   point runs it for each request.
+
+```ts
+// Before
+export class AppThrowableHandler extends ThrowableHandler {
+    static enable(): void {
+        showErrorPage();
+    }
+
+    enable(): void {}
+}
+
+// After
+export class AppThrowableHandler extends ThrowableHandler {
+    enable(): void {
+        showErrorPage();
+    }
+}
+```
+
 ### Http
 
 #### The route stages of the middleware move to `Http/Routing/Middleware`
