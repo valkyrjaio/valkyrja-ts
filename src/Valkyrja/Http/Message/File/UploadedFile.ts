@@ -132,7 +132,12 @@ export class UploadedFile implements UploadedFileContract {
         stream.rewind();
 
         // A read returns text, so only the detached buffer holds the bytes; the new stream is for a retry
-        const contents = stream.detach() as Buffer;
+        const contents = stream.detach();
+
+        if (contents === null) {
+            throw new UploadedFileUnableToReadFileException('The stream of the uploaded file has no content to read');
+        }
+
         this.stream = new Stream(contents);
 
         await new Promise<void>((resolve, reject) => {

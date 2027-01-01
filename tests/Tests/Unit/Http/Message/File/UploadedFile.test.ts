@@ -229,6 +229,15 @@ describe('UploadedFile', () => {
         expect(end).toHaveBeenCalledExactlyOnceWith(bytes);
     });
 
+    it('throws when the stream gives no content', async () => {
+        const stream = new Stream('data');
+        vi.spyOn(stream, 'detach').mockReturnValue(null);
+
+        await expect(new UploadedFile(null, stream).moveTo('/tmp/target/file.txt')).rejects.toThrow(
+            UploadedFileUnableToReadFileException,
+        );
+    });
+
     it('keeps the stream for a retry when a write fails', async () => {
         createWriteStreamMock.mockReturnValueOnce(fakeWriter(true) as never);
         const file = new UploadedFile(null, new Stream('hello world'));
