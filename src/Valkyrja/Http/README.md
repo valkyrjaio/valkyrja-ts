@@ -310,8 +310,8 @@ that address, and not from the `Host` header. It keeps the scheme of the
 connection. An address without a host throws
 `HttpUriInvalidFromStringException`.
 
-A host that is not a name or an IP literal with an optional port, such as `a b`,
-`a/b` or `user@a`, throws the same exception. An empty `Host` header counts as a
+A host that is not a name or an IP literal with an optional port throws the same
+exception, for example a `Host` header such as `a b`, `a/b` or `user@a`. An empty `Host` header counts as a
 missing one, and the host is then `localhost`.
 
 Warning: the factory throws `HttpRequestInvalidMethodException` for a request
