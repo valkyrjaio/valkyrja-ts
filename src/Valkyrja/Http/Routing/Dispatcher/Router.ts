@@ -7,8 +7,11 @@
  */
 
 import { Container } from '../../../Container/Manager/Container.ts';
-import { RequestMethod } from '../../Message/Enum/RequestMethod.ts';
+import { HeaderName } from '../../Message/Constant/HeaderName.ts';
+import { allRequestMethods, RequestMethod } from '../../Message/Enum/RequestMethod.ts';
 import { StatusCode } from '../../Message/Enum/StatusCode.ts';
+import { HeaderCollection } from '../../Message/Header/Collection/HeaderCollection.ts';
+import { Header } from '../../Message/Header/Header.ts';
 import { ResponseFactory } from '../../Message/Response/Factory/ResponseFactory.ts';
 import { RouteDispatchedHandler } from '../../Middleware/Handler/RouteDispatchedHandler.ts';
 import { RouteMatchedHandler } from '../../Middleware/Handler/RouteMatchedHandler.ts';
@@ -84,10 +87,23 @@ export class Router implements RouterContract {
         }
 
         if (this.matcher.match(requestPath, RequestMethod.ANY) !== null) {
-            return this.responseFactory.createResponse(null, StatusCode.METHOD_NOT_ALLOWED);
+            return this.responseFactory.createResponse(
+                null,
+                StatusCode.METHOD_NOT_ALLOWED,
+                new HeaderCollection(new Header(HeaderName.ALLOW, ...this.getAllowedRequestMethods(requestPath))),
+            );
         }
 
         return this.responseFactory.createResponse(null, StatusCode.NOT_FOUND);
+    }
+
+    /**
+     * Get the request methods that a path matches a route under.
+     *
+     * @param path - The path
+     */
+    protected getAllowedRequestMethods(path: string): RequestMethod[] {
+        return allRequestMethods().filter((requestMethod) => this.matcher.match(path, requestMethod) !== null);
     }
 
     protected routeMatched(route: RouteContract): void {
