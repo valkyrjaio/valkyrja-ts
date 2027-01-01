@@ -84,15 +84,7 @@ export class RouteCollection implements RouteCollectionContract {
     }
 
     getPaths(method: RequestMethod): Record<string, string> {
-        if (method !== RequestMethod.ANY) {
-            return this.paths[method] ?? {};
-        }
-
-        return Object.assign(
-            {},
-            ...allRequestMethods().map((m) => this.paths[m] ?? {}),
-            ...allRequestMethods().map((m) => this.dynamicPaths[m] ?? {}),
-        ) as Record<string, string>;
+        return Object.assign({}, ...this.getPathMaps(method)) as Record<string, string>;
     }
 
     getRegexes(method: RequestMethod): Record<string, string> {
@@ -119,13 +111,18 @@ export class RouteCollection implements RouteCollectionContract {
 
     getAll(method: RequestMethod): Record<string, RouteContract> {
         // Two methods can have a different route on the same path, so read the names of each method
-        const paths =
-            method === RequestMethod.ANY
-                ? allRequestMethods().flatMap((m) => [this.paths[m], this.dynamicPaths[m]])
-                : [this.paths[method]];
-        const names = paths.flatMap((routes) => Object.values(routes ?? {}));
+        const names = this.getPathMaps(method).flatMap((paths) => Object.values(paths));
 
         return Object.fromEntries(names.map((name) => [name, this.getRouteFromName(name)]));
+    }
+
+    /**
+     * Get the maps of a path to a route name for a method, the static ones before the dynamic ones.
+     */
+    protected getPathMaps(method: RequestMethod): Record<string, string>[] {
+        const methods = method === RequestMethod.ANY ? allRequestMethods() : [method];
+
+        return [...methods.map((m) => this.paths[m] ?? {}), ...methods.map((m) => this.dynamicPaths[m] ?? {})];
     }
 
     protected internalGetByPath(path: string, method: RequestMethod): RouteContract | null {
