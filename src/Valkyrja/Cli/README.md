@@ -647,8 +647,8 @@ list, because the input handler runs that stage before it matches a route.
 | `CliInteractionServiceId.OutputFactoryContract`        | An `OutputFactory`                       |
 | `CliInteractionServiceId.InputContract`                | The current input                        |
 | `CliInteractionServiceId.OutputContract`               | The output, set after `handle()`         |
-| `CliMiddlewareServiceId.*HandlerContract`              | One handler for each of the other stages |
 | `CliRoutingServiceId.Route*HandlerContract`            | One handler for each of the route stages |
+| `CliMiddlewareServiceId.*HandlerContract`              | One handler for each of the other stages |
 | `CliServerServiceId.*Middleware`                       | Each built-in middleware                 |
 | `CliServerServiceId.*Command`                          | Each built-in command                    |
 
