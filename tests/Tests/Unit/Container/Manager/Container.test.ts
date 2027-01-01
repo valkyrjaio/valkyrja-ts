@@ -16,6 +16,7 @@ import { ContainerInvalidReferenceException } from '../../../../../src/Valkyrja/
 
 import { InvalidProviderFixture } from '../../../Fixtures/Container/Provider/InvalidProviderFixture.ts';
 import { ProviderFixture } from '../../../Fixtures/Container/Provider/ProviderFixture.ts';
+import { PublishingProviderFixture } from '../../../Fixtures/Container/Provider/PublishingProviderFixture.ts';
 import { ServiceFixture } from '../../../Fixtures/Container/ServiceFixture.ts';
 import { SingletonFixture } from '../../../Fixtures/Container/SingletonFixture.ts';
 
@@ -100,10 +101,13 @@ describe('Container', () => {
         expect(container.isDeferred(ProviderFixture.PROVIDED_SECONDARY_ID)).toBe(true);
     });
 
-    it('register throws when a publisher is not callable', () => {
+    it('register throws when a publisher is not callable, and names the id', () => {
         expect(() => {
             container.register(new InvalidProviderFixture());
         }).toThrow(ContainerInvalidPublishCallbackException);
+        expect(() => {
+            container.register(new InvalidProviderFixture());
+        }).toThrow('InvalidId should have a valid callable');
     });
 
     it('publish runs a deferred callback and marks it published', () => {
@@ -127,6 +131,93 @@ describe('Container', () => {
         // The fixture publisher only flips a flag (it does not register the service), so resolution still throws.
         expect(() => container.getSingleton(ProviderFixture.PROVIDED_ID)).toThrow(ContainerInvalidReferenceException);
         expect(ProviderFixture.publishCalled).toBe(true);
+    });
+
+    it.each([
+        ['get', (c: Container): object => c.get(SERVICE_ID)],
+        ['getService', (c: Container): object => c.getService(SERVICE_ID)],
+        ['getAliased', (c: Container): object => c.getAliased('alias')],
+    ])('%s gives a factory no arguments when the caller passes none', (_operation, resolve) => {
+        const received: unknown[] = [];
+        container.bind(SERVICE_ID, (c, args) => {
+            received.push(args);
+
+            return ServiceFixture.make(c);
+        });
+        container.bindAlias('alias', SERVICE_ID);
+
+        resolve(container);
+
+        expect(received).toStrictEqual([[]]);
+    });
+
+    it.each([
+        ['get', (c: Container): object => c.get(SERVICE_ID, ['first', 2])],
+        ['get of an alias', (c: Container): object => c.get('alias', ['first', 2])],
+        ['getService', (c: Container): object => c.getService(SERVICE_ID, ['first', 2])],
+        ['getAliased', (c: Container): object => c.getAliased('alias', ['first', 2])],
+    ])('%s passes the arguments of the caller to the factory', (_operation, resolve) => {
+        const received: unknown[] = [];
+        container.bind(SERVICE_ID, (c, args) => {
+            received.push(args);
+
+            return ServiceFixture.make(c);
+        });
+        container.bindAlias('alias', SERVICE_ID);
+
+        resolve(container);
+
+        expect(received).toStrictEqual([['first', 2]]);
+    });
+
+    it('a singleton factory gets no arguments, even when the caller passes some', () => {
+        const received: unknown[] = [];
+        container.bindSingleton(SINGLETON_ID, (c, args) => {
+            received.push(args);
+
+            return SingletonFixture.make(c);
+        });
+
+        container.get(SINGLETON_ID, ['argument']);
+
+        expect(received).toStrictEqual([[]]);
+    });
+
+    it('getService publishes a deferred id before it resolves', () => {
+        container.setFromData(
+            new ContainerData({
+                deferredCallback: { [SERVICE_ID]: (c) => void c.bind(SERVICE_ID, (c) => ServiceFixture.make(c)) },
+            }),
+        );
+
+        expect(container.getService(SERVICE_ID)).toBeInstanceOf(ServiceFixture);
+    });
+
+    it.each([
+        ['the constructor', (data: ContainerData): Container => new Container(data)],
+        [
+            'setFromData',
+            (data: ContainerData): Container => {
+                const target = new Container();
+                target.setFromData(data);
+
+                return target;
+            },
+        ],
+    ])('%s imports every kind of registration that getData exports', (_operation, load) => {
+        container.bind(SERVICE_ID, (c) => ServiceFixture.make(c));
+        container.bindSingleton(SINGLETON_ID, (c) => SingletonFixture.make(c));
+        container.bindAlias('alias', SINGLETON_ID);
+        container.register(new PublishingProviderFixture());
+
+        const target = load(container.getData());
+
+        expect(target.getService(SERVICE_ID)).toBeInstanceOf(ServiceFixture);
+        expect(target.getSingleton(SINGLETON_ID)).toBe(target.getSingleton(SINGLETON_ID));
+        expect(target.getAliased('alias')).toBe(target.getSingleton(SINGLETON_ID));
+        expect(target.getSingleton(PublishingProviderFixture.PROVIDED_ID)).toBeInstanceOf(SingletonFixture);
+        // Each container builds its own object from the registration
+        expect(target.getSingleton(SINGLETON_ID)).not.toBe(container.getSingleton(SINGLETON_ID));
     });
 
     it('get throws for a non-existent id', () => {
@@ -167,6 +258,41 @@ describe('Container', () => {
         target.setFromData(data);
 
         expect(target.has(ProviderFixture.PROVIDED_ID)).toBe(true);
+    });
+
+    it('setFromData merges with what the container holds, and the incoming registration wins', () => {
+        container.bindSingleton('KeptSingleton', (c) => SingletonFixture.make(c));
+        container.bind('KeptService', (c) => ServiceFixture.make(c));
+        container.bindAlias('keptAlias', 'KeptService');
+        container.register(new PublishingProviderFixture());
+        container.bindAlias('movedAlias', 'KeptService');
+        container.bind('Replaced', (c) => ServiceFixture.make(c));
+        container.setFromData(
+            new ContainerData({
+                deferredCallback: { Published: (c) => void c.bind('Published', (c) => ServiceFixture.make(c)) },
+            }),
+        );
+
+        const incoming = new Container();
+        incoming.bindSingleton('NewSingleton', (c) => SingletonFixture.make(c));
+        incoming.bind('Replaced', (c) => SingletonFixture.make(c));
+        incoming.bindAlias('movedAlias', 'Replaced');
+        incoming.register(new ProviderFixture());
+        incoming.setFromData(
+            new ContainerData({
+                deferredCallback: { Published: (c) => void c.bind('Published', (c) => SingletonFixture.make(c)) },
+            }),
+        );
+        container.setFromData(incoming.getData());
+
+        expect(container.isSingletonBinding('KeptSingleton')).toBe(true);
+        expect(container.isSingletonBinding('NewSingleton')).toBe(true);
+        expect(container.getAliased('keptAlias')).toBeInstanceOf(ServiceFixture);
+        expect(container.isDeferred(PublishingProviderFixture.PROVIDED_ID)).toBe(true);
+        expect(container.isDeferred(ProviderFixture.PROVIDED_ID)).toBe(true);
+        expect(container.getService('Replaced')).toBeInstanceOf(SingletonFixture);
+        expect(container.getService('Published')).toBeInstanceOf(SingletonFixture);
+        expect(container.getAliased('movedAlias')).toBeInstanceOf(SingletonFixture);
     });
 
     it('constructs from existing data', () => {

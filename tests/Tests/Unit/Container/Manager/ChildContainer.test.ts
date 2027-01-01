@@ -537,6 +537,126 @@ describe('ChildContainer', () => {
             expect(request.getAliasedId('fourth')).toBe('first');
         });
 
+        it.each([
+            ['a service', 'Echo'],
+            ['an alias', 'echoAlias'],
+        ])('passes the arguments of the caller on to %s of the parent', (_kind, id) => {
+            const received: unknown[] = [];
+            const booted = boot();
+            booted.bind('Echo', (c, args) => {
+                received.push(args);
+
+                return ServiceFixture.make(c);
+            });
+            booted.bindAlias('echoAlias', 'Echo');
+
+            new ChildContainer(booted, booted.getData()).get(id, ['first', 2]);
+
+            expect(received).toStrictEqual([['first', 2]]);
+        });
+
+        it.each([
+            ['a service', 'Echo'],
+            ['an alias', 'echoAlias'],
+        ])('passes the arguments of the caller to %s of its own', (_kind, id) => {
+            const received: unknown[] = [];
+            const request = new ChildContainer(boot(), new ContainerData());
+            request.bind('Echo', (c, args) => {
+                received.push(args);
+
+                return ServiceFixture.make(c);
+            });
+            request.bindAlias('echoAlias', 'Echo');
+
+            request.get(id, ['first', 2]);
+
+            expect(received).toStrictEqual([['first', 2]]);
+        });
+
+        it('passes the arguments of the caller to the target of a parent alias that it publishes itself', () => {
+            const received: unknown[] = [];
+            const booted = boot();
+            booted.setFromData(
+                new ContainerData({
+                    deferredCallback: {
+                        Echo: (container) =>
+                            void container.bind('Echo', (c, args) => {
+                                received.push(args);
+
+                                return ServiceFixture.make(c);
+                            }),
+                    },
+                }),
+            );
+            booted.bindAlias('echoAlias', 'Echo');
+
+            new ChildContainer(booted, booted.getData()).get('echoAlias', ['first', 2]);
+
+            expect(booted.isPublished('Echo')).toBe(false);
+            expect(received).toStrictEqual([['first', 2]]);
+        });
+
+        it('gives the factory of a singleton no arguments', () => {
+            const received: unknown[] = [];
+            const request = new ChildContainer(boot(), new ContainerData());
+            request.bindSingleton('Scoped', (c, args) => {
+                received.push(args);
+
+                return SingletonFixture.make(c);
+            });
+
+            request.get('Scoped', ['argument']);
+
+            expect(received).toStrictEqual([[]]);
+        });
+
+        it('resolves a parent alias again after the factory of its target failed', () => {
+            const booted = boot();
+            let attempts = 0;
+            booted.bindSingleton('Flaky', (c) => {
+                attempts++;
+
+                if (attempts === 1) {
+                    throw new Error('The first attempt fails');
+                }
+
+                return SingletonFixture.make(c);
+            });
+            booted.bindAlias('flakyAlias', 'Flaky');
+            const request = new ChildContainer(booted, booted.getData());
+
+            expect(() => request.get('flakyAlias')).toThrow('The first attempt fails');
+            expect(request.get('flakyAlias')).toBeInstanceOf(SingletonFixture);
+        });
+
+        it('throws for a cycle a nested parent holds that the id is no part of', () => {
+            const booted = boot();
+            const middle = new ChildContainer(booted, booted.getData());
+            middle.bindAlias('second', 'first');
+            // The grandparent checks only its own map, so a later binding closes a chain
+            booted.bindAlias('first', 'second');
+            booted.bindAlias('third', 'first');
+            const request = new ChildContainer(middle, new ContainerData());
+
+            expect(() => request.get('third')).toThrow(ContainerCyclicAliasException);
+        });
+
+        it('answers a parent alias from the parent when only the child holds a publisher for the target', () => {
+            const booted = boot();
+            // The parent holds a service and no publisher for the id
+            booted.setFromData(
+                new ContainerData({
+                    services: { [PublishingProviderFixture.PROVIDED_ID]: (c) => ServiceFixture.make(c) },
+                }),
+            );
+            booted.bindAlias('providedAlias', PublishingProviderFixture.PROVIDED_ID);
+            const request = new ChildContainer(booted, booted.getData());
+            request.register(new PublishingProviderFixture());
+
+            expect(request.getAliased('providedAlias')).toBeInstanceOf(ServiceFixture);
+            expect(request.get(PublishingProviderFixture.PROVIDED_ID)).toBeInstanceOf(SingletonFixture);
+        });
+
         it('does not read an inherited key from the maps the walk consults', () => {
             const booted = boot();
             booted.bindAlias('outer', 'toString');
