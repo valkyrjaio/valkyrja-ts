@@ -125,7 +125,7 @@ export abstract class RequestFactory {
         const target = rawUrl.replace(/^https?:\/\//i, '');
 
         // The uri percent-encodes the other characters of a host, so a host that is not valid stops here
-        const authority = target === rawUrl ? host : target.replace(/[/?#].*$/s, '').replace(/^[^@]*@/, '');
+        const authority = target === rawUrl ? host : target.replace(/[/?#\\].*$/s, '').replace(/^[^@]*@/, '');
 
         if (!this.HOST.test(authority)) {
             throw new HttpUriInvalidFromStringException(`Invalid host \`${authority}\` provided`);
