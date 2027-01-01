@@ -27,11 +27,11 @@ import { HttpUriInvalidFromStringException } from '../../Uri/Throwable/Exception
 
 export abstract class RequestFactory {
     static fromNodeRequest(req: IncomingMessage): ServerRequest {
-        return RequestFactory.buildFromNodeRequest(req);
+        return this.buildFromNodeRequest(req);
     }
 
     static jsonFromNodeRequest(req: IncomingMessage): JsonServerRequest {
-        const request = RequestFactory.fromNodeRequest(req);
+        const request = this.fromNodeRequest(req);
 
         return new JsonServerRequest(
             request.getUri(),
@@ -62,7 +62,7 @@ export abstract class RequestFactory {
 
         const headerCollection = new HeaderCollection(...headers);
 
-        const address = RequestFactory.getRequestAddress(req);
+        const address = this.getRequestAddress(req);
         const uri = UriFactory.fromString(address);
 
         const cookieHeader = rawHeaders.cookie ?? '';
@@ -86,7 +86,7 @@ export abstract class RequestFactory {
             httpVersion: req.httpVersion,
         };
 
-        const protocol = RequestFactory.getProtocolVersion(req.httpVersion);
+        const protocol = this.getProtocolVersion(req.httpVersion);
         const method = requestMethodFrom(req.method ?? 'GET');
 
         // A lookup for ANY finds a route of each method, so no request can name it
