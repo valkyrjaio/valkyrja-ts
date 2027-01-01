@@ -107,3 +107,38 @@ isValid = validator.isValid() && isValid;
 
 Warning: nothing reports a missed step. The last call returns `true` for valid rules,
 although an earlier call failed.
+
+#### The `IsNumeric` rule accepts decimal numbers only
+
+This change affects an application that uses the `IsNumeric` rule. The rule now fails
+`NaN`, empty text, blank text, and text that is hexadecimal, binary, octal, or
+`'Infinity'`. It also fails a number with a no-break space or another Unicode space
+around it.
+
+Where a field is optional, add the rule only when the field holds a value:
+
+```ts
+// Before
+const rules = [new IsNumeric(age, 'Enter a number.')];
+
+// After
+const rules = age === '' ? [] : [new IsNumeric(age, 'Enter a number.')];
+```
+
+Where another number form is correct input, check it with a rule of your own:
+
+```ts
+// Before
+new IsNumeric(value, 'Enter a color number.');
+
+// After
+new ColorNumber(value, 'Enter a color number.');
+```
+
+```ts
+export class ColorNumber extends Rule {
+    isValid(): boolean {
+        return typeof this.subject === 'string' && /^0x[0-9a-f]{6}$/i.test(this.subject);
+    }
+}
+```

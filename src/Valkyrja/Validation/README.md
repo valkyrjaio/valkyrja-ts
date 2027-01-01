@@ -64,16 +64,21 @@ constructor(
 
 **Identity and presence** — `Rule/Is/`
 
-| Class       | Extra argument   | Passes when                                           |
-| :---------- | :--------------- | :---------------------------------------------------- |
-| `Required`  | —                | The subject is truthy                                 |
-| `NotEmpty`  | —                | The subject is not `''`, `null`, or `undefined`       |
-| `IsEmpty`   | —                | The subject is `''`, `null`, or `undefined`           |
-| `Equal`     | `value: unknown` | The subject is strictly equal to the value            |
-| `NotEqual`  | `value: unknown` | The subject is not strictly equal to the value        |
-| `IsString`  | —                | `typeof` the subject is `'string'`                    |
-| `IsNumeric` | —                | The subject is a number, or a string `Number()` reads |
-| `IsBool`    | —                | `typeof` the subject is `'boolean'`                   |
+| Class       | Extra argument   | Passes when                                      |
+| :---------- | :--------------- | :----------------------------------------------- |
+| `Required`  | —                | The subject is truthy                            |
+| `NotEmpty`  | —                | The subject is not `''`, `null`, or `undefined`  |
+| `IsEmpty`   | —                | The subject is `''`, `null`, or `undefined`      |
+| `Equal`     | `value: unknown` | The subject is strictly equal to the value       |
+| `NotEqual`  | `value: unknown` | The subject is not strictly equal to the value   |
+| `IsString`  | —                | `typeof` the subject is `'string'`               |
+| `IsNumeric` | —                | The subject is a number, or text in decimal form |
+| `IsBool`    | —                | `typeof` the subject is `'boolean'`              |
+
+`IsNumeric` fails `NaN`, empty text, blank text, and hexadecimal text such as
+`'0x1A'`. It passes a sign and an exponent. It also passes spaces, tabs, line breaks,
+vertical tabs, and form feeds around the number, but no other blank character, such as
+a no-break space.
 
 Note that `NotEmpty` and `IsEmpty` test three values only. A `0`, a `false`, and
 an empty array each pass `NotEmpty`. `Required` uses a truthy test instead, so
