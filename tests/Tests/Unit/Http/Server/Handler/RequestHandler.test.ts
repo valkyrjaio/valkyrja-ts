@@ -247,7 +247,10 @@ describe('RequestHandler', () => {
         const response = new Response(
             undefined,
             StatusCode.OK,
-            new HeaderCollection(new Header('Cache-Control', 'no-cache', 'no-store'), new Header('SET-COOKIE', 'c=3')),
+            new HeaderCollection(
+                new Header('Cache-Control', 'no-cache', 'no-store'),
+                new Header('SET-COOKIE', '', 'c=3'),
+            ),
         )
             .withCookie(new Cookie('a', '1'))
             .withCookie(new Cookie('b', '2'));

@@ -124,7 +124,10 @@ export class RequestHandler implements RequestHandlerContract {
     protected getHeaderLines(header: HeaderContract): string[] {
         // A browser does not split a Set-Cookie line, so each cookie needs its own
         if (header.getNormalizedName() === 'set-cookie') {
-            return header.getValues().map((value) => header.withValues(value).getHeaderLine());
+            return header
+                .getValues()
+                .map((value) => header.withValues(value).getHeaderLine())
+                .filter((line) => line !== '');
         }
 
         return [header.getHeaderLine()];
