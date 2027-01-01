@@ -76,7 +76,9 @@ constructor(
 | `IsBool`    | —                | `typeof` the subject is `'boolean'`                   |
 
 `IsNumeric` fails `NaN`, empty text, blank text, and hexadecimal text such as
-`'0x1A'`. It passes a sign, an exponent, and blank space around the number.
+`'0x1A'`. It passes a sign and an exponent. It also passes spaces, tabs, line breaks,
+vertical tabs, and form feeds around the number, but no other blank character, such as
+a no-break space.
 
 Note that `NotEmpty` and `IsEmpty` test three values only. A `0`, a `false`, and
 an empty array each pass `NotEmpty`. `Required` uses a truthy test instead, so

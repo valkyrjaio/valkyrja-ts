@@ -112,9 +112,20 @@ although an earlier call failed.
 
 This change affects an application that uses the `IsNumeric` rule. The rule now fails
 `NaN`, empty text, blank text, and text that is hexadecimal, binary, octal, or
-`'Infinity'`.
+`'Infinity'`. It also fails a number with a no-break space or another Unicode space
+around it.
 
-Where such a value is correct input, check it with a rule of your own:
+Where a field is optional, add the rule only when the field holds a value:
+
+```ts
+// Before
+const rules = [new IsNumeric(age, 'Enter a number.')];
+
+// After
+const rules = age === '' ? [] : [new IsNumeric(age, 'Enter a number.')];
+```
+
+Where another number form is correct input, check it with a rule of your own:
 
 ```ts
 // Before
