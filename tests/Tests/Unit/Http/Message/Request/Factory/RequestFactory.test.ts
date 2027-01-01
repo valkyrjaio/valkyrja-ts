@@ -93,6 +93,18 @@ describe('RequestFactory', () => {
         expect(() => RequestFactory.fromNodeRequest(nodeRequest({ url }))).toThrow(HttpUriInvalidFromStringException);
     });
 
+    it.each(['a/../b', 'a?b', 'a#b', 'a\\b', 'user@a'])('rejects the host header %s', (host) => {
+        expect(() => RequestFactory.fromNodeRequest(nodeRequest({ headers: { host } }))).toThrow(
+            HttpUriInvalidFromStringException,
+        );
+    });
+
+    it('keeps the path when the host header is empty', () => {
+        const request = RequestFactory.fromNodeRequest(nodeRequest({ headers: { host: '' } }));
+
+        expect(String(request.getUri())).toBe('http://localhost/path?q=1&q=2&q=3&single=x');
+    });
+
     it('defaults the host and url when missing', () => {
         const request = RequestFactory.fromNodeRequest(nodeRequest({ headers: {}, url: undefined, method: undefined }));
 

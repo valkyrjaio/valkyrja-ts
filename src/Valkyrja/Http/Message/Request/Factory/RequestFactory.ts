@@ -62,9 +62,15 @@ export abstract class RequestFactory {
 
         const headerCollection = new HeaderCollection(...headers);
 
-        const host = rawHeaders.host ?? 'localhost';
+        const host = rawHeaders.host || 'localhost';
         const scheme = (req.socket as { encrypted?: boolean }).encrypted ? 'https' : 'http';
         const rawUrl = req.url ?? '/';
+
+        // One of these characters ends the host, and the rest of the header then becomes a part of the path
+        if (/[/?#\\@]/.test(host)) {
+            throw new HttpUriInvalidFromStringException(`Invalid host \`${host}\` provided`);
+        }
+
         // A request line can hold the full address. Its host wins over the Host header, but its
         // scheme is only a claim of the client.
         const target = rawUrl.replace(/^https?:\/\//i, '');
