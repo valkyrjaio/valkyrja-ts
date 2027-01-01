@@ -13,11 +13,11 @@ import type { UploadedFileContract } from './Contract/UploadedFileContract.ts';
 import type { StreamContract } from '../Stream/Contract/StreamContract.ts';
 import { Stream } from '../Stream/Stream.ts';
 import { ObjectFactory } from '../../../Type/Object/Factory/ObjectFactory.ts';
-import { HttpStreamInvalidStreamException } from '../Stream/Throwable/Exception/HttpStreamInvalidStreamException.ts';
 import { UploadedFileAlreadyMovedException } from './Throwable/Exception/UploadedFileAlreadyMovedException.ts';
 import { UploadedFileInvalidDirectoryException } from './Throwable/Exception/UploadedFileInvalidDirectoryException.ts';
 import { UploadedFileInvalidUploadedFileException } from './Throwable/Exception/UploadedFileInvalidUploadedFileException.ts';
 import { UploadedFileMoveFailureException } from './Throwable/Exception/UploadedFileMoveFailureException.ts';
+import { UploadedFileUnableToReadFileException } from './Throwable/Exception/UploadedFileUnableToReadFileException.ts';
 import { UploadedFileUnableToWriteFileException } from './Throwable/Exception/UploadedFileUnableToWriteFileException.ts';
 
 export class UploadedFile implements UploadedFileContract {
@@ -100,7 +100,7 @@ export class UploadedFile implements UploadedFileContract {
         try {
             return readFileSync(file);
         } catch (error) {
-            throw new HttpStreamInvalidStreamException(`The uploaded file \`${file}\` cannot be read`, {
+            throw new UploadedFileUnableToReadFileException(`The uploaded file \`${file}\` cannot be read`, {
                 cause: error,
             });
         }
@@ -132,18 +132,20 @@ export class UploadedFile implements UploadedFileContract {
         const stream = this.getStream();
         stream.rewind();
 
+        // A read returns text, so only the detached buffer holds the bytes; the new stream is for a retry
+        const contents = stream.detach() as Buffer;
+        this.stream = new Stream(contents);
+
         await new Promise<void>((resolve, reject) => {
             const writer = createWriteStream(targetPath);
             writer.on('error', () => {
                 reject(new UploadedFileUnableToWriteFileException('Unable to write to designated path'));
             });
             writer.on('finish', resolve);
-
-            // A read returns text, so only a detached buffer holds the bytes; the clone keeps the stream for a retry
-            writer.end(ObjectFactory.clone(stream).detach());
+            writer.end(contents);
         });
 
-        this.stream?.close();
+        this.stream.close();
     }
 
     protected async moveViaFs(targetPath: string): Promise<void> {

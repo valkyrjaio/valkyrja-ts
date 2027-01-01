@@ -23,12 +23,12 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Stream } from '../../../../../../src/Valkyrja/Http/Message/Stream/Stream.ts';
-import { HttpStreamInvalidStreamException } from '../../../../../../src/Valkyrja/Http/Message/Stream/Throwable/Exception/HttpStreamInvalidStreamException.ts';
 import { UploadedFile } from '../../../../../../src/Valkyrja/Http/Message/File/UploadedFile.ts';
 import { UploadedFileAlreadyMovedException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileAlreadyMovedException.ts';
 import { UploadedFileInvalidDirectoryException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileInvalidDirectoryException.ts';
 import { UploadedFileInvalidUploadedFileException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileInvalidUploadedFileException.ts';
 import { UploadedFileMoveFailureException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileMoveFailureException.ts';
+import { UploadedFileUnableToReadFileException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileUnableToReadFileException.ts';
 import { UploadedFileUnableToWriteFileException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileUnableToWriteFileException.ts';
 import { UploadError } from '../../../../../../src/Valkyrja/Http/Message/File/Enum/UploadError.ts';
 import { UploadedFileUploadErrorException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileUploadErrorException.ts';
@@ -136,7 +136,7 @@ describe('UploadedFile', () => {
 
     it('throws when the file cannot be read', () => {
         expect(() => new UploadedFile('/missing/upload').getStream()).toThrow(
-            new HttpStreamInvalidStreamException('The uploaded file `/missing/upload` cannot be read'),
+            new UploadedFileUnableToReadFileException('The uploaded file `/missing/upload` cannot be read'),
         );
     });
 
