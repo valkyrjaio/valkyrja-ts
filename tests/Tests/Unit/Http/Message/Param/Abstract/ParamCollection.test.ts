@@ -55,6 +55,13 @@ describe('ParamCollection', () => {
         expect(collection.getValues('missing')).toStrictEqual([]);
     });
 
+    it('takes a replaced array for a map', () => {
+        const collection = ConcreteParamCollection.fromArray({ list: ['a'] });
+        const replaced = (collection.get('list') as ConcreteParamCollection).with({ name: 'a' });
+
+        expect(collection.with({ list: replaced }).getValues('list')).toStrictEqual([replaced]);
+    });
+
     it('filters a name of an object member as a plain name', () => {
         const data = JSON.parse('{"__proto__":1,"id":2}') as Record<string, unknown>;
         const collection = new ConcreteParamCollection(data);

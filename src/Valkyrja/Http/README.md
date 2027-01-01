@@ -628,7 +628,7 @@ root ship those two and no concrete exception. The rest add their own:
 | :----------------- | :------------------------------------------------------------------------------------- |
 | `Message`          | The three response exceptions above, an invalid param, and an invalid protocol version |
 | `Message/Header`   | An invalid name, an invalid value, and an unsupported call                             |
-| `Message/Request`  | An invalid method and an invalid request target                                        |
+| `Message/Request`  | An invalid method, request target, or JSON body                                        |
 | `Message/Response` | An invalid JSON callback and an invalid redirect status                                |
 | `Message/Stream`   | A read, a seek, a tell, and a write failure                                            |
 | `Message/Uri`      | An invalid path, port, or query                                                        |

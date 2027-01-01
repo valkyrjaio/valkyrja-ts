@@ -68,6 +68,7 @@ export abstract class ParamCollection<V = unknown> implements ParamCollectionCon
     with(params: Record<string, V>): this {
         const clone = ObjectFactory.clone(this);
         clone.params = params;
+        clone.list = false;
         return clone;
     }
 
