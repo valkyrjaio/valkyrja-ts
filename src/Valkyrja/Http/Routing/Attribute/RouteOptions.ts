@@ -54,7 +54,7 @@ export interface RouteOptions<THandler = unknown> {
 /**
  * The options accepted by the `@DynamicRoute` decorator — identical to
  * `RouteOptions`. Both decorators accept `parameters` and both auto-promote
- * `{parameter}` paths; `@DynamicRoute` merely states the dynamic intent
- * explicitly.
+ * `{parameter}` paths. `@DynamicRoute` merely states the intent: a path without
+ * a placeholder gives a static route under both decorators.
  */
 export type DynamicRouteOptions<THandler = unknown> = RouteOptions<THandler>;

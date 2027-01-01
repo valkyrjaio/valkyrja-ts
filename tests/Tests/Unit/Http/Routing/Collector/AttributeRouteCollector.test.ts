@@ -20,7 +20,10 @@ import { RequestStruct } from '../../../../../../src/Valkyrja/Http/Routing/Attri
 import { ResponseStruct } from '../../../../../../src/Valkyrja/Http/Routing/Attribute/Route/ResponseStruct.ts';
 import { Handler } from '../../../../../../src/Valkyrja/Http/Routing/Attribute/Route/Handler.ts';
 import { ensureHttpRouteMethodMetadata } from '../../../../../../src/Valkyrja/Http/Routing/Attribute/RouteAttributeMetadata.ts';
+import { RouteCollection } from '../../../../../../src/Valkyrja/Http/Routing/Collection/RouteCollection.ts';
 import { AttributeRouteCollector } from '../../../../../../src/Valkyrja/Http/Routing/Collector/AttributeRouteCollector.ts';
+import { Matcher } from '../../../../../../src/Valkyrja/Http/Routing/Matcher/Matcher.ts';
+import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 import {
     attachMetadata,
     classDecoratorContext,
@@ -290,5 +293,25 @@ describe('AttributeRouteCollector', () => {
 
         expect(dynamic.getPath()).toBe('/reports/{id}');
         expect(dynamic.getRegex()).not.toBe('');
+    });
+
+    it('builds a static route from a @DynamicRoute whose path has no placeholder', () => {
+        const controller = controllerWith((metadata) => {
+            DynamicRoute({
+                path: '/reports',
+                name: 'reports',
+                parameters: [{ name: 'id', regex: '\\d+' }],
+            })(undefined, methodDecoratorContext('reports', metadata));
+        });
+        const collection = new RouteCollection();
+
+        for (const route of new AttributeRouteCollector().getRoutes(controller)) {
+            collection.add(route);
+        }
+
+        expect(collection.getPaths(RequestMethod.GET)).toStrictEqual({ '/reports': 'reports' });
+        expect(new Matcher(collection, new Container()).match('/reports', RequestMethod.GET)?.getName()).toBe(
+            'reports',
+        );
     });
 });

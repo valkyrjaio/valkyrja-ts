@@ -88,7 +88,7 @@ export class AttributeRouteCollector implements RouteCollectorContract {
             classPath,
             method.paths,
         );
-        const isDynamic = definition.dynamic || composed.getPath().includes('{');
+        const isDynamic = composed.getPath().includes('{');
 
         let route: RouteContract = isDynamic
             ? new DynamicRoute(
