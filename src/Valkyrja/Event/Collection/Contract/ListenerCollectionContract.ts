@@ -69,12 +69,12 @@ export interface ListenerCollectionContract {
     getListenersForEventById(eventId: string): ListenerContract[];
 
     /**
-     * Set listeners for a given event.
+     * Replace every listener for a given event with the given listeners.
      */
     setListenersForEvent(event: EventContract, ...listeners: ListenerContract[]): void;
 
     /**
-     * Set listeners for a given event id.
+     * Replace every listener for a given event id with the given listeners.
      */
     setListenersForEventById(eventId: string, ...listeners: ListenerContract[]): void;
 

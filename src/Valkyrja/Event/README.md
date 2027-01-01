@@ -222,7 +222,7 @@ event id, and it holds a factory for each name.
 | `hasListener()`             | Is the listener's name registered              |
 | `hasListenersForEvent()`    | Does the event id hold one listener or more    |
 | `getListenersForEvent()`    | The listeners for the event, in order          |
-| `setListenersForEvent()`    | Add each listener under the event id           |
+| `setListenersForEvent()`    | Replace every listener of the event id         |
 | `removeListenersForEvent()` | Remove every listener, and remove the event id |
 | `getListeners()`            | Every listener                                 |
 | `getEvents()`               | Every event id                                 |
