@@ -24,18 +24,46 @@ describe('Regex', () => {
         expect(Regex.ULID).toContain('[0-7]');
     });
 
-    it('limits a version 4 uuid to its version and variant', () => {
-        const pattern = new RegExp(`^${Regex.UUID_V4}$`);
+    it.each([
+        ['1', Regex.UUID_V1],
+        ['3', Regex.UUID_V3],
+        ['4', Regex.UUID_V4],
+        ['5', Regex.UUID_V5],
+        ['6', Regex.UUID_V6],
+        ['7', Regex.UUID_V7],
+        ['8', Regex.UUID_V8],
+    ])('limits a version %s uuid to its version and variant', (version, regex) => {
+        const pattern = new RegExp(`^${regex}$`);
+        const general = new RegExp(`^${Regex.UUID}$`);
 
-        for (const variant of '89abAB') {
-            expect(pattern.test(`66a39476-b630-4b95-${variant}bfb-355f3d4843c5`)).toBe(true);
+        for (const variant of '89abAB07cF') {
+            const value = `66a39476-b630-${version}b95-${variant}bfb-355f3d4843c5`;
+            const expected = '89abAB'.includes(variant);
+
+            expect(pattern.test(value)).toBe(expected);
+            expect(general.test(value)).toBe(expected);
         }
 
-        for (const variant of '07cF') {
-            expect(pattern.test(`66a39476-b630-4b95-${variant}bfb-355f3d4843c5`)).toBe(false);
-        }
+        expect(pattern.test('66a39476-b630-2b95-8bfb-355f3d4843c5')).toBe(false);
+        expect(general.test('66a39476-b630-2b95-8bfb-355f3d4843c5')).toBe(true);
+    });
 
-        expect(pattern.test('66a39476-b630-7b95-8bfb-355f3d4843c5')).toBe(false);
+    it.each(['0', '9', 'a', 'F'])('rejects a uuid with the unknown version %s', (version) => {
+        expect(new RegExp(`^${Regex.UUID}$`).test(`66a39476-b630-${version}b95-8bfb-355f3d4843c5`)).toBe(false);
+    });
+
+    it.each([
+        ['1', 12, Regex.VLID_V1],
+        ['2', 16, Regex.VLID_V2],
+        ['3', 8, Regex.VLID_V3],
+        ['4', 4, Regex.VLID_V4],
+    ])('limits a version %s vlid to its length', (version, versionLength, regex) => {
+        for (const length of [4, 8, 12, 16]) {
+            const value = `04YHJMN6F5XHM${version}${'Z'.repeat(length)}`;
+
+            expect(new RegExp(`^${regex}$`).test(value)).toBe(length === versionLength);
+            expect(new RegExp(`^${Regex.VLID}$`).test(value)).toBe(length === versionLength);
+        }
     });
 
     it('exposes the grouping tokens', () => {

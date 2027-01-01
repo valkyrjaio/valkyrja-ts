@@ -7,6 +7,8 @@
  */
 
 const UUID_PART = '[0-9A-Fa-f]';
+// RFC 9562 sets the variant bits to 10, so the first digit of the fourth group is 8, 9, a, or b.
+const UUID_VARIANT = '[89abAB]';
 const ULID_VLID_CHARS = '0123456789ABCDEFGHJKMNPQRSTVWXYZabcdefghjkmnpqrstvwxyz';
 
 export class Regex {
@@ -18,19 +20,18 @@ export class Regex {
 
     static readonly SLUG = '[a-zA-Z0-9-]+';
 
-    static readonly UUID = `${UUID_PART}{8}-${UUID_PART}{4}-${UUID_PART}{4}-${UUID_PART}{4}-${UUID_PART}{12}`;
-    static readonly UUID_V1 = `${UUID_PART}{8}-${UUID_PART}{4}-[1]${UUID_PART}{3}-${UUID_PART}{4}-${UUID_PART}{12}`;
-    static readonly UUID_V3 = `${UUID_PART}{8}-${UUID_PART}{4}-[3]${UUID_PART}{3}-${UUID_PART}{4}-${UUID_PART}{12}`;
-    // RFC 9562 sets the variant bits to 10, so the first digit of the fourth group is 8, 9, a, or b.
-    static readonly UUID_V4 = `${UUID_PART}{8}-${UUID_PART}{4}-[4]${UUID_PART}{3}-[89abAB]${UUID_PART}{3}-${UUID_PART}{12}`;
-    static readonly UUID_V5 = `${UUID_PART}{8}-${UUID_PART}{4}-[5]${UUID_PART}{3}-${UUID_PART}{4}-${UUID_PART}{12}`;
-    static readonly UUID_V6 = `${UUID_PART}{8}-${UUID_PART}{4}-[6]${UUID_PART}{3}-${UUID_PART}{4}-${UUID_PART}{12}`;
-    static readonly UUID_V7 = `${UUID_PART}{8}-${UUID_PART}{4}-[7]${UUID_PART}{3}-${UUID_PART}{4}-${UUID_PART}{12}`;
-    static readonly UUID_V8 = `${UUID_PART}{8}-${UUID_PART}{4}-[8]${UUID_PART}{3}-${UUID_PART}{4}-${UUID_PART}{12}`;
+    static readonly UUID = `${UUID_PART}{8}-${UUID_PART}{4}-[1-8]${UUID_PART}{3}-${UUID_VARIANT}${UUID_PART}{3}-${UUID_PART}{12}`;
+    static readonly UUID_V1 = `${UUID_PART}{8}-${UUID_PART}{4}-[1]${UUID_PART}{3}-${UUID_VARIANT}${UUID_PART}{3}-${UUID_PART}{12}`;
+    static readonly UUID_V3 = `${UUID_PART}{8}-${UUID_PART}{4}-[3]${UUID_PART}{3}-${UUID_VARIANT}${UUID_PART}{3}-${UUID_PART}{12}`;
+    static readonly UUID_V4 = `${UUID_PART}{8}-${UUID_PART}{4}-[4]${UUID_PART}{3}-${UUID_VARIANT}${UUID_PART}{3}-${UUID_PART}{12}`;
+    static readonly UUID_V5 = `${UUID_PART}{8}-${UUID_PART}{4}-[5]${UUID_PART}{3}-${UUID_VARIANT}${UUID_PART}{3}-${UUID_PART}{12}`;
+    static readonly UUID_V6 = `${UUID_PART}{8}-${UUID_PART}{4}-[6]${UUID_PART}{3}-${UUID_VARIANT}${UUID_PART}{3}-${UUID_PART}{12}`;
+    static readonly UUID_V7 = `${UUID_PART}{8}-${UUID_PART}{4}-[7]${UUID_PART}{3}-${UUID_VARIANT}${UUID_PART}{3}-${UUID_PART}{12}`;
+    static readonly UUID_V8 = `${UUID_PART}{8}-${UUID_PART}{4}-[8]${UUID_PART}{3}-${UUID_VARIANT}${UUID_PART}{3}-${UUID_PART}{12}`;
 
     static readonly ULID = `[0-7][${ULID_VLID_CHARS}]{25}`;
 
-    static readonly VLID = `[0-7][${ULID_VLID_CHARS}]{12}[1-4][${ULID_VLID_CHARS}]{4}([${ULID_VLID_CHARS}]{4})?([${ULID_VLID_CHARS}]{4})?([${ULID_VLID_CHARS}]{4})?`;
+    static readonly VLID = `[0-7][${ULID_VLID_CHARS}]{12}(?:1[${ULID_VLID_CHARS}]{12}|2[${ULID_VLID_CHARS}]{16}|3[${ULID_VLID_CHARS}]{8}|4[${ULID_VLID_CHARS}]{4})`;
     static readonly VLID_V1 = `[0-7][${ULID_VLID_CHARS}]{12}[1][${ULID_VLID_CHARS}]{12}`;
     static readonly VLID_V2 = `[0-7][${ULID_VLID_CHARS}]{12}[2][${ULID_VLID_CHARS}]{16}`;
     static readonly VLID_V3 = `[0-7][${ULID_VLID_CHARS}]{12}[3][${ULID_VLID_CHARS}]{8}`;
