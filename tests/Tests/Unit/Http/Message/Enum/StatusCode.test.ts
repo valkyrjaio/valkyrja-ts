@@ -27,6 +27,12 @@ function vectorStatusCode(input: unknown): StatusCode {
     return StatusCode[StatusCode[Number(input)] as keyof typeof StatusCode];
 }
 
+const renamedCases: Record<string, string> = {
+    I_AM_A_TEAPOT: 'IM_A_TEAPOT',
+    PAYLOAD_TOO_LARGE: 'CONTENT_TOO_LARGE',
+    UNPROCESSABLE_ENTITY: 'UNPROCESSABLE_CONTENT',
+};
+
 describe('StatusCode', () => {
     it('exposes well-known status code values', () => {
         expect(StatusCode.OK).toBe(200);
@@ -76,7 +82,7 @@ describe('StatusCode', () => {
             await VectorAssertFixture.assertVector(
                 vectorCase,
                 context,
-                (input) => StatusCode[String(input) as keyof typeof StatusCode],
+                (input) => StatusCode[(renamedCases[String(input)] ?? String(input)) as keyof typeof StatusCode],
             );
         },
     );
