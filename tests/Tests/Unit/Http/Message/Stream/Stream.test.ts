@@ -132,6 +132,90 @@ describe('Stream', () => {
         expect(stream.detach()?.toString('utf8')).toBe(contents);
     });
 
+    it('gives back every byte that it took', () => {
+        const bytes = Uint8Array.of(0x89, 0x50, 0xff, 0x00, 0x0a);
+        const stream = new Stream();
+
+        expect(stream.writeBytes(bytes)).toBe(5);
+        expect(stream.tell()).toBe(5);
+        stream.rewind();
+
+        expect(stream.getBytes()).toStrictEqual(bytes);
+        expect(stream.tell()).toBe(5);
+        expect(stream.getBytes()).toStrictEqual(new Uint8Array());
+    });
+
+    it('writes bytes at the position and reads the rest', () => {
+        const stream = new Stream(Buffer.from([0x89, 0x50, 0xff, 0x00, 0x0a]));
+        stream.seek(1);
+
+        expect(stream.writeBytes(Uint8Array.of(0xfe))).toBe(1);
+        expect(stream.getBytes()).toStrictEqual(Uint8Array.of(0xff, 0x00, 0x0a));
+        stream.rewind();
+        expect(stream.getBytes()).toStrictEqual(Uint8Array.of(0x89, 0xfe, 0xff, 0x00, 0x0a));
+    });
+
+    it('writes bytes at the end in an append mode', () => {
+        const stream = new Stream(Buffer.from([0x89, 0x50]), Mode.WRITE_READ_END);
+        stream.rewind();
+        stream.writeBytes(Uint8Array.of(0xff));
+        stream.rewind();
+
+        expect(stream.getBytes()).toStrictEqual(Uint8Array.of(0x89, 0x50, 0xff));
+    });
+
+    it('shares UTF-8 between the text and the bytes', () => {
+        const stream = new Stream();
+        stream.write('é');
+        stream.writeBytes(Uint8Array.of(0xc3, 0xa8));
+        stream.rewind();
+
+        expect(stream.getBytes()).toStrictEqual(Uint8Array.of(0xc3, 0xa9, 0xc3, 0xa8));
+        stream.rewind();
+        expect(stream.getContents()).toBe('éè');
+    });
+
+    it('copies the bytes that it takes and gives', () => {
+        const bytes = Uint8Array.of(0x89, 0x50);
+        const stream = new Stream();
+        stream.writeBytes(bytes);
+        bytes.fill(0);
+        stream.rewind();
+        stream.getBytes().fill(0);
+        stream.rewind();
+
+        expect(stream.getBytes()).toStrictEqual(Uint8Array.of(0x89, 0x50));
+    });
+
+    it.each([
+        [
+            'closed',
+            (stream: Stream): void => {
+                stream.close();
+            },
+        ],
+        [
+            'detached',
+            (stream: Stream): void => {
+                stream.detach();
+            },
+        ],
+    ])('rejects the bytes of a %s stream', (_, end) => {
+        const stream = new Stream('a');
+        end(stream);
+
+        expect(() => stream.getBytes()).toThrow(HttpStreamUnreadableStreamException);
+        expect(() => stream.writeBytes(Uint8Array.of(1))).toThrow(HttpStreamUnwritableStreamException);
+    });
+
+    it('follows the mode with the bytes', () => {
+        const writeOnly = new Stream('', Mode.WRITE);
+        const readOnly = new Stream('', Mode.READ);
+
+        expect(() => writeOnly.getBytes()).toThrow(HttpStreamUnreadableStreamException);
+        expect(() => readOnly.writeBytes(Uint8Array.of(1))).toThrow(HttpStreamUnwritableStreamException);
+    });
+
     it('exposes its metadata', () => {
         const stream = new Stream('hello');
 

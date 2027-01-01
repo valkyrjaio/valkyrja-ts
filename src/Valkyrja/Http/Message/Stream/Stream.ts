@@ -83,17 +83,20 @@ export class Stream implements StreamContract {
     }
 
     write(string: string): number {
+        return this.writeBytes(Buffer.from(string, 'utf8'));
+    }
+
+    writeBytes(bytes: Uint8Array): number {
         StreamFactory.verifyWritable(this);
-        const chunk = Buffer.from(string, 'utf8');
         if (modeIsAppend(this.mode)) {
             this.position = this.buffer.length;
         }
         const before = this.buffer.subarray(0, this.position);
         const gap = Buffer.alloc(this.position - before.length);
-        const after = this.buffer.subarray(this.position + chunk.length);
-        this.buffer = Buffer.concat([before, gap, chunk, after]);
-        this.position += chunk.length;
-        return chunk.length;
+        const after = this.buffer.subarray(this.position + bytes.length);
+        this.buffer = Buffer.concat([before, gap, bytes, after]);
+        this.position += bytes.length;
+        return bytes.length;
     }
 
     isReadable(): boolean {
@@ -113,10 +116,14 @@ export class Stream implements StreamContract {
     }
 
     getContents(): string {
+        return Buffer.from(this.getBytes()).toString('utf8');
+    }
+
+    getBytes(): Uint8Array {
         StreamFactory.verifyReadable(this);
-        const chunk = this.buffer.subarray(this.position);
-        this.position += chunk.length;
-        return chunk.toString('utf8');
+        const bytes = new Uint8Array(this.buffer.subarray(this.position));
+        this.position += bytes.length;
+        return bytes;
     }
 
     getMetadata(): Record<string, unknown> {

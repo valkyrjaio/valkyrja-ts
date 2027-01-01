@@ -18,9 +18,22 @@ export interface StreamContract {
     rewind(): void;
     isWritable(): boolean;
     write(string: string): number;
+
+    /**
+     * Write a copy of the bytes to the place where `write` writes, move the position to their end,
+     * and get the number of bytes written.
+     */
+    writeBytes(bytes: Uint8Array): number;
+
     isReadable(): boolean;
     read(length: number): string;
     getContents(): string;
+
+    /**
+     * Get a copy of the bytes from the position to the end, and move the position to the end.
+     */
+    getBytes(): Uint8Array;
+
     getMetadata(): Record<string, unknown>;
     getMetadataItem(key: string): unknown;
 }
