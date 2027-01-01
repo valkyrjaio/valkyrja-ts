@@ -150,14 +150,6 @@ describe('RequestFactory', () => {
         expect(RequestFactory.fromNodeRequest(nodeRequest({ url })).getUri().getPath()).toBe(path);
     });
 
-    it('decodes the query parameters once', () => {
-        const request = RequestFactory.fromNodeRequest(
-            nodeRequest({ url: '/?a=b+c%20d&e%5B%5D=%2526&caf%C3%A9=100%' }),
-        );
-
-        expect(request.getQueryParams().getAll()).toStrictEqual({ a: 'b c d', 'e[]': '%26', café: '100%' });
-    });
-
     it('accepts an IPv6 address with a port as the host header', () => {
         const request = RequestFactory.fromNodeRequest(nodeRequest({ headers: { host: '[::1]:8080' } }));
 

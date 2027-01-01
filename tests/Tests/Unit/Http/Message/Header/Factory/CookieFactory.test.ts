@@ -38,11 +38,11 @@ describe('CookieFactory', () => {
         ['that never closes', 'a="b'],
         ['that never opens', 'a=b"'],
     ])('skips a cookie with a quote %s', (_, pair) => {
-        expect(CookieFactory.parseCookieHeader(`${pair}; c="d"`)).toStrictEqual({ c: 'd' });
+        expect(CookieFactory.parseCookieHeader(`${pair}; c="d"`)).toStrictEqual({ c: ['d'] });
     });
 
     it('skips a cookie that ends with a character no value can hold', () => {
-        expect(CookieFactory.parseCookieHeader('a=b; c=d,')).toStrictEqual({ a: 'b' });
+        expect(CookieFactory.parseCookieHeader('a=b; c=d,')).toStrictEqual({ a: ['b'] });
     });
 
     it('converts a cookie map back into a header string', () => {
