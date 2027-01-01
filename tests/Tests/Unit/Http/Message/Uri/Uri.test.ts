@@ -46,6 +46,10 @@ describe('Uri', () => {
         expect(uri.toString()).toBe('http://example.com:8080/path?a=1#frag');
     });
 
+    it('leaves the port out of the host and port when there is no host', () => {
+        expect(new Uri(Scheme.EMPTY, '', '', '', 8080).getHostPort()).toBe('');
+    });
+
     it('returns empty authority and defaults for an empty uri', () => {
         const uri = new Uri();
 

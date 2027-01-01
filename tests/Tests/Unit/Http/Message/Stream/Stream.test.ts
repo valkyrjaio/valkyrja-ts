@@ -66,7 +66,9 @@ describe('Stream', () => {
     });
 
     it('throws when reading a negative length', () => {
-        expect(() => new Stream('hello').read(-1)).toThrow(HttpStreamInvalidLengthException);
+        expect(() => new Stream('hello').read(-1)).toThrow(
+            new HttpStreamInvalidLengthException('Invalid length of -1 provided. Length must be greater than 0'),
+        );
     });
 
     it('writes at the current position and returns the byte count', () => {

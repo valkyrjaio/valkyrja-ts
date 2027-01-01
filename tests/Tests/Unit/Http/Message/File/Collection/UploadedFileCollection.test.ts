@@ -90,7 +90,9 @@ describe('UploadedFileCollection', () => {
         expect(collection.has('avatar')).toBe(true);
         expect(collection.has('missing')).toBe(false);
         expect(collection.get('avatar')).toBe(avatar);
-        expect(() => collection.get('missing')).toThrow(UploadedFileInvalidKeyException);
+        expect(() => collection.get('missing')).toThrow(
+            new UploadedFileInvalidKeyException("The provided key 'missing' does not exist in the collection"),
+        );
     });
 
     it('filters files with getAll, getOnly, and getAllExcept', () => {
