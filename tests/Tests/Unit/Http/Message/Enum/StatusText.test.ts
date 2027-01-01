@@ -15,8 +15,8 @@ describe('StatusText', () => {
         expect(StatusText.OK).toBe('OK');
         expect(StatusText.NOT_FOUND).toBe('Not Found');
         expect(StatusText.INTERNAL_SERVER_ERROR).toBe('Internal Server Error');
-        expect(StatusText.PAYLOAD_TOO_LARGE).toBe('Content Too Large');
-        expect(StatusText.I_AM_A_TEAPOT).toBe("I'm a teapot");
-        expect(StatusText.UNPROCESSABLE_ENTITY).toBe('Unprocessable Content');
+        expect(StatusText.CONTENT_TOO_LARGE).toBe('Content Too Large');
+        expect(StatusText.IM_A_TEAPOT).toBe("I'm a teapot");
+        expect(StatusText.UNPROCESSABLE_CONTENT).toBe('Unprocessable Content');
     });
 });
