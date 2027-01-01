@@ -133,6 +133,65 @@ describe('Router', () => {
         expect(handler).not.toHaveBeenCalled();
     });
 
+    it('adds the middleware of the route to each stage before the first stage runs', () => {
+        class Matched {}
+        class Dispatched {}
+        class Caught {}
+        class Sending {}
+        class Sent {}
+        class Shared {}
+
+        const calls: unknown[][] = [];
+        const stage = (name: string): { add: (...middleware: unknown[]) => void } => ({
+            add: (...middleware) => {
+                calls.push([name, ...middleware]);
+            },
+        });
+        const route = new Route('/x', 'x', () => new Response(), [RequestMethod.GET])
+            .withRouteMatchedMiddleware(Matched as never, Shared as never, Matched as never)
+            .withRouteDispatchedMiddleware(Dispatched as never, Shared as never, Dispatched as never)
+            .withThrowableCaughtMiddleware(Caught as never, Shared as never, Caught as never)
+            .withSendingResponseMiddleware(Sending as never, Shared as never, Sending as never)
+            .withResponseSentMiddleware(Sent as never, Shared as never, Sent as never);
+        const router = new Router(
+            new Container(),
+            undefined,
+            undefined,
+            stage('throwable caught') as never,
+            {
+                ...stage('route matched'),
+                routeMatched: (_request: ServerRequestContract, matched: RouteContract): RouteContract => {
+                    calls.push(['the first stage runs']);
+
+                    return matched;
+                },
+            },
+            undefined,
+            {
+                ...stage('route dispatched'),
+                routeDispatched: (_request: ServerRequestContract, response: ResponseContract): ResponseContract =>
+                    response,
+            },
+            stage('sending response') as never,
+            stage('response sent') as never,
+        );
+
+        router.dispatchRoute(request('/x', RequestMethod.GET), route);
+
+        expect(calls.pop()).toStrictEqual(['the first stage runs']);
+        expect(calls).toHaveLength(5);
+        // The order between the stages has no effect, because each one has its own handler.
+        expect(new Map(calls.map(([name, ...middleware]) => [name, middleware]))).toStrictEqual(
+            new Map<unknown, unknown[]>([
+                ['route matched', [Matched, Shared, Matched]],
+                ['route dispatched', [Dispatched, Shared, Dispatched]],
+                ['throwable caught', [Caught, Shared, Caught]],
+                ['sending response', [Sending, Shared, Sending]],
+                ['response sent', [Sent, Shared, Sent]],
+            ]),
+        );
+    });
+
     it('builds its default matcher with its own container', () => {
         const container = new Container();
         // The bind is the assertion. toStrictEqual compares structure, so the bound entries are the
