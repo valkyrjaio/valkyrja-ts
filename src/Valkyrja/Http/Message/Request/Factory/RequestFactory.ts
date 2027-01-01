@@ -62,25 +62,7 @@ export abstract class RequestFactory {
 
         const headerCollection = new HeaderCollection(...headers);
 
-        const host = rawHeaders.host || 'localhost';
-        const scheme = (req.socket as { encrypted?: boolean }).encrypted ? 'https' : 'http';
-        const rawUrl = req.url ?? '/';
-
-        // One of these characters ends the host, and the rest of the header then becomes a part of the path
-        if (/[/?#\\@]/.test(host)) {
-            throw new HttpUriInvalidFromStringException(`Invalid host \`${host}\` provided`);
-        }
-
-        // A request line can hold the full address. Its host wins over the Host header, but its
-        // scheme is only a claim of the client.
-        const target = rawUrl.replace(/^https?:\/\//i, '');
-
-        // The URL parser reads the first part of the path as the host when the address has none
-        if (target !== rawUrl && /^[/\\]/.test(target)) {
-            throw new HttpUriInvalidFromStringException(`Invalid uri \`${rawUrl}\` provided`);
-        }
-
-        const address = `${scheme}://${target === rawUrl ? host + rawUrl : target}`;
+        const address = RequestFactory.getRequestAddress(req);
         const uri = UriFactory.fromString(address);
 
         const cookieHeader = rawHeaders.cookie ?? '';
@@ -124,6 +106,31 @@ export abstract class RequestFactory {
             new ParsedBodyParamCollection(),
             new UploadedFileCollection(),
         );
+    }
+
+    /**
+     * Get the full address that a request names.
+     */
+    protected static getRequestAddress(req: IncomingMessage): string {
+        const host = req.headers.host || 'localhost';
+        const scheme = (req.socket as { encrypted?: boolean }).encrypted ? 'https' : 'http';
+        const rawUrl = req.url ?? '/';
+
+        // One of these characters ends the host, and the rest of the header then becomes a part of the path
+        if (/[/?#\\@]/.test(host)) {
+            throw new HttpUriInvalidFromStringException(`Invalid host \`${host}\` provided`);
+        }
+
+        // A request line can hold the full address. Its host wins over the Host header, but its
+        // scheme is only a claim of the client.
+        const target = rawUrl.replace(/^https?:\/\//i, '');
+
+        // The URL parser reads the first part of the path as the host when the address has none
+        if (target !== rawUrl && /^[/\\]/.test(target)) {
+            throw new HttpUriInvalidFromStringException(`Invalid uri \`${rawUrl}\` provided`);
+        }
+
+        return `${scheme}://${target === rawUrl ? host + rawUrl : target}`;
     }
 
     protected static getProtocolVersion(httpVersion: string): ProtocolVersion {
