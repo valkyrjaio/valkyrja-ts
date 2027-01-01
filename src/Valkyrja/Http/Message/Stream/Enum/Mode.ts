@@ -44,3 +44,7 @@ export function modeIsWritable(mode: Mode): boolean {
         Mode.WRITE_READ_CREATE,
     ].includes(mode);
 }
+
+export function modeIsAppend(mode: Mode): boolean {
+    return [Mode.WRITE_END, Mode.WRITE_READ_END].includes(mode);
+}

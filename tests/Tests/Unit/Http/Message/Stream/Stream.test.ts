@@ -92,8 +92,44 @@ describe('Stream', () => {
         expect(stream.tell()).toBe(stream.getSize() - 1);
 
         expect(() => {
-            stream.seek(999);
+            stream.seek(-1);
         }).toThrow(HttpStreamStreamSeekException);
+        expect(stream.tell()).toBe(stream.getSize() - 1);
+    });
+
+    it.each([-1, 3])('rejects the unknown whence %d', (whence) => {
+        expect(() => {
+            new Stream('hello').seek(0, whence);
+        }).toThrow(HttpStreamStreamSeekException);
+    });
+
+    it('seeks past the end and fills the gap on the next write', () => {
+        const stream = new Stream('abc');
+
+        stream.seek(5);
+        expect(stream.tell()).toBe(5);
+        expect(stream.eof()).toBe(true);
+        expect(stream.read(1)).toBe('');
+        expect(stream.getContents()).toBe('');
+        expect(stream.tell()).toBe(5);
+        expect(stream.getSize()).toBe(3);
+
+        expect(stream.write('Z')).toBe(1);
+        expect(stream.tell()).toBe(6);
+        expect(stream.toString()).toBe('abc\0\0Z');
+    });
+
+    it.each([
+        [Mode.WRITE_END, 'helloX'],
+        [Mode.WRITE_READ_END, 'helloX'],
+        [Mode.WRITE_READ, 'Xello'],
+    ])('writes after a rewind in the mode %s', (mode, contents) => {
+        const stream = new Stream('hello', mode);
+
+        stream.rewind();
+        stream.write('X');
+
+        expect(stream.detach()?.toString('utf8')).toBe(contents);
     });
 
     it('exposes its metadata', () => {

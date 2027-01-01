@@ -7,7 +7,7 @@
  */
 
 import type { StreamContract } from './Contract/StreamContract.ts';
-import { Mode, modeIsReadable, modeIsWritable } from './Enum/Mode.ts';
+import { Mode, modeIsAppend, modeIsReadable, modeIsWritable } from './Enum/Mode.ts';
 import { StreamFactory } from './Factory/StreamFactory.ts';
 import { HttpStreamInvalidLengthException } from './Throwable/Exception/HttpStreamInvalidLengthException.ts';
 
@@ -68,18 +68,10 @@ export class Stream implements StreamContract {
 
     seek(offset: number, whence: number = 0): void {
         StreamFactory.verifySeekable(this);
-        let newPos: number;
-        if (whence === 0) {
-            newPos = offset;
-        } else if (whence === 1) {
-            newPos = this.position + offset;
-        } else {
-            newPos = this.buffer.length + offset;
-        }
-        if (newPos < 0 || newPos > this.buffer.length) {
-            StreamFactory.verifySeekResult(-1);
-        }
-        this.position = newPos;
+        const start = [0, this.position, this.buffer.length][whence] ?? Number.NaN;
+        const position = start + offset;
+        StreamFactory.verifySeekResult(position >= 0 ? 0 : -1);
+        this.position = position;
     }
 
     rewind(): void {
@@ -93,9 +85,13 @@ export class Stream implements StreamContract {
     write(string: string): number {
         StreamFactory.verifyWritable(this);
         const chunk = Buffer.from(string, 'utf8');
+        if (modeIsAppend(this.mode)) {
+            this.position = this.buffer.length;
+        }
         const before = this.buffer.subarray(0, this.position);
+        const gap = Buffer.alloc(this.position - before.length);
         const after = this.buffer.subarray(this.position + chunk.length);
-        this.buffer = Buffer.concat([before, chunk, after]);
+        this.buffer = Buffer.concat([before, gap, chunk, after]);
         this.position += chunk.length;
         return chunk.length;
     }
@@ -119,7 +115,7 @@ export class Stream implements StreamContract {
     getContents(): string {
         StreamFactory.verifyReadable(this);
         const chunk = this.buffer.subarray(this.position);
-        this.position = this.buffer.length;
+        this.position += chunk.length;
         return chunk.toString('utf8');
     }
 
