@@ -12,28 +12,28 @@ import { Response } from '../../../../../../../src/Valkyrja/Http/Message/Respons
 import { LogThrowableCaughtMiddleware } from '../../../../../../../src/Valkyrja/Http/Server/Middleware/ThrowableCaught/LogThrowableCaughtMiddleware.ts';
 
 import type { ServerRequestContract } from '../../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
-import type { ResponseContract } from '../../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
 import type { ThrowableCaughtHandlerContract } from '../../../../../../../src/Valkyrja/Http/Middleware/Handler/Contract/ThrowableCaughtHandlerContract.ts';
 import type { LoggerContract } from '../../../../../../../src/Valkyrja/Log/Logger/Contract/LoggerContract.ts';
 
 const request = { getUri: () => ({ getPath: () => '/users' }) } as unknown as ServerRequestContract;
-const handler = {
-    throwableCaught: (_request: ServerRequestContract, response: ResponseContract): ResponseContract => response,
-} as unknown as ThrowableCaughtHandlerContract;
 
 describe('LogThrowableCaughtMiddleware', () => {
     it('logs the throwable and continues the chain', () => {
         const logger = { throwable: vi.fn() } as unknown as LoggerContract;
         const response = new Response();
+        const throwable = new Error('boom');
+        const handled = new Response();
+        const handler = { throwableCaught: vi.fn(() => handled) };
 
         const result = new LogThrowableCaughtMiddleware(logger).throwableCaught(
             request,
             response,
-            new Error('boom'),
-            handler,
+            throwable,
+            handler as unknown as ThrowableCaughtHandlerContract,
         );
 
-        expect(logger.throwable).toHaveBeenCalledTimes(1);
-        expect(result).toBe(response);
+        expect(logger.throwable).toHaveBeenCalledExactlyOnceWith(throwable, 'Http Server Error\nUrl: /users');
+        expect(handler.throwableCaught).toHaveBeenCalledExactlyOnceWith(request, response, throwable);
+        expect(result).toBe(handled);
     });
 });

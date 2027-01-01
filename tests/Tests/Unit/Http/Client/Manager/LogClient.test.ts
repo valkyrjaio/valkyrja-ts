@@ -25,7 +25,9 @@ describe('LogClient', () => {
 
         const response = new LogClient(logger).sendRequest(request);
 
-        expect(logger.info).toHaveBeenCalledTimes(1);
+        expect(logger.info).toHaveBeenCalledExactlyOnceWith(
+            expect.stringContaining('request: GET, uri http://example.com, options '),
+        );
         expect(response).toBeInstanceOf(EmptyResponse);
     });
 });

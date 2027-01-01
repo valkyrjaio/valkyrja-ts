@@ -38,4 +38,12 @@ describe('JsonRequestStruct', () => {
             HttpStructJsonServerRequestExpectedException,
         );
     });
+
+    it('requires a json server request to detect extra parameters', () => {
+        const plainRequest = {} as ServerRequestContract;
+
+        expect(() => new TestJsonStruct(['a']).determineIfRequestContainsExtraData(plainRequest)).toThrow(
+            HttpStructJsonServerRequestExpectedException,
+        );
+    });
 });
