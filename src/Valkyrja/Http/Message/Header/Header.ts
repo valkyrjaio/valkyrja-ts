@@ -38,7 +38,7 @@ export class Header implements HeaderContract {
             ? valuesStr.split(valueDeliminator).map((v) => v.trim())
             : [valuesStr.trim()];
 
-        return new Header(name.trim(), ...parts);
+        return new Header(name, ...parts);
     }
 
     getName(): string {

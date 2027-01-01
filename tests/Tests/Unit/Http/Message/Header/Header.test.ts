@@ -91,6 +91,13 @@ describe('Header', () => {
         expect(header.getValues()).toStrictEqual(['text/html', 'application/json']);
     });
 
+    it.each(['Host : example.com', ' Host: example.com', 'Host\t: example.com'])(
+        'rejects whitespace around the name of %j',
+        (value) => {
+            expect(() => Header.fromValue(value)).toThrow(HttpHeaderInvalidNameException);
+        },
+    );
+
     it('parses a header with no colon as a name with a single empty value', () => {
         const header = Header.fromValue('X-Custom');
 
