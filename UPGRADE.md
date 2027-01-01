@@ -373,9 +373,9 @@ It also affects an application that calls `CookieFactory.parseCookieHeader()`, o
 its own implementation of `QueryParamCollectionContract`,
 `ParsedBodyParamCollectionContract` or `CookieParamCollectionContract`.
 
-`get()` now always gives a string, which is the first value of the name. Version 26 gave
-an array for a repeated name of the query or of the parsed body, and the last value of a
-repeated cookie.
+`get()` now gives the first value of a name, and `undefined` for a name that is missing.
+Version 26 gave an array for a repeated name of the query or of the parsed body, and the
+last value of a repeated cookie.
 
 1. Read a repeated name with the new `getValues()`, which gives every value of the name.
 2. Pass a list of strings for each name to the constructor, to `with()` and to
