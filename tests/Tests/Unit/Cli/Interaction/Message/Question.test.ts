@@ -124,13 +124,13 @@ describe('Question', () => {
         expect(result).toBe(answer);
     });
 
-    it('ask stops reading at the 1024 byte limit', () => {
-        feedStdin('a'.repeat(2000));
+    it('ask reads a long line to its end, and leaves the next one for the next question', () => {
+        feedStdin('a'.repeat(5000) + '\nsecond\n');
 
-        const answer = new Answer('default');
-        const result = new Question('Name?', callable, answer).ask();
+        const question = new Question('Name?', callable, new Answer('default'));
 
-        expect(result.getUserResponse()).toBe('a'.repeat(1024));
+        expect(question.ask().getUserResponse()).toBe('a'.repeat(5000));
+        expect(question.ask().getUserResponse()).toBe('second');
     });
 
     it('instanceOf is true for a Question and false otherwise', () => {
