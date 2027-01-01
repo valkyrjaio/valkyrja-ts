@@ -188,14 +188,18 @@ looked for the text `application/json` in the `Content-Type` header, so it also 
 body with the media type `application/json-patch+json`.
 
 This change affects an application that reads `getParsedJson()` of a request with another
-media type that contains that text. Parse that body yourself:
+media type that contains that text. Parse that body yourself, and give the result to the
+request. Check for an empty body first, because `JSON.parse()` throws for it:
 
 ```ts
 // Before
 const params = request.getParsedJson();
 
 // After
-const params = new ParsedJsonParamCollection(JSON.parse(request.getBody().toString()) as Record<string, unknown>);
+const body = request.getBody().toString();
+const data = body === '' ? {} : (JSON.parse(body) as Record<string, unknown>);
+const jsonRequest = request.withParsedJson(new ParsedJsonParamCollection(data));
+const params = jsonRequest.getParsedJson();
 ```
 
 ### Cli
