@@ -80,7 +80,7 @@ describe('Http (functional)', () => {
         expect(body.getContents()).toContain('Welcome!');
     });
 
-    it('serves a live GET / end to end through run(), writing the response back', () => {
+    it('serves a live GET / end to end through run(), writing the response back', async () => {
         Http.directory(Directory.basePath);
 
         // Double only the runtime seams: capture the connection handler run()
@@ -102,7 +102,9 @@ describe('Http (functional)', () => {
         const nodeResponse = new NodeServerResponseFixture();
         connectionHandler?.(NodeServerRequestFixture.make('/', 'GET'), nodeResponse.asServerResponse());
 
-        expect(nodeResponse.ended).toBe(true);
+        await vi.waitFor(() => {
+            expect(nodeResponse.ended).toBe(true);
+        });
         expect(nodeResponse.statusCode).toBe(StatusCode.OK);
         expect(nodeResponse.body).toContain('Welcome!');
     });

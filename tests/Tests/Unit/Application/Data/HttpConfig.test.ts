@@ -15,6 +15,10 @@ describe('HttpConfig', () => {
         expect(new HttpConfig().key).toBe('');
     });
 
+    it('limits a request body to 8 MiB by default', () => {
+        expect(new HttpConfig().requestBodyLimit).toBe(8_388_608);
+    });
+
     it('writes the generated data below the provider directory of the application', () => {
         const config = new HttpConfig();
 

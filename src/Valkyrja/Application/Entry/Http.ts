@@ -9,37 +9,29 @@
 import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 
-import { App } from './Abstract/App.ts';
+import { HttpApp } from './Abstract/HttpApp.ts';
 import { HttpServerServiceId } from '../../Http/Server/Constant/HttpServerServiceId.ts';
-import { HttpInvalidArgumentException } from '../../Http/Throwable/Exception/Abstract/HttpInvalidArgumentException.ts';
-import { StatusCode } from '../../Http/Message/Enum/StatusCode.ts';
-import { RequestFactory } from '../../Http/Message/Request/Factory/RequestFactory.ts';
 
 import type { HttpConfigContract } from '../Data/Contract/HttpConfigContract.ts';
-import type { ServerRequestContract } from '../../Http/Message/Request/Contract/ServerRequestContract.ts';
 import type { RequestHandlerContract } from '../../Http/Server/Handler/Contract/RequestHandlerContract.ts';
 
-export class Http extends App {
+export class Http extends HttpApp {
     static run(config: HttpConfigContract, port: number = 3000): void {
         const server = this.createServer((req, res) => {
-            this.handle(config, req, res);
+            void this.handle(config, req, res);
         });
 
         this.listen(server, port);
     }
 
-    static handle(config: HttpConfigContract, nodeRequest: IncomingMessage, nodeResponse: ServerResponse): void {
-        let request: ServerRequestContract;
+    static async handle(
+        config: HttpConfigContract,
+        nodeRequest: IncomingMessage,
+        nodeResponse: ServerResponse,
+    ): Promise<void> {
+        const request = await this.receiveRequest(config, nodeRequest, nodeResponse);
 
-        try {
-            request = this.getRequest(nodeRequest);
-        } catch (error) {
-            if (!(error instanceof HttpInvalidArgumentException)) {
-                throw error;
-            }
-
-            this.handleInvalidRequest(nodeResponse);
-
+        if (request === undefined) {
             return;
         }
 
@@ -51,18 +43,6 @@ export class Http extends App {
         const handler = container.getSingleton<RequestHandlerContract>(HttpServerServiceId.RequestHandlerContract);
 
         handler.run(request, nodeResponse);
-    }
-
-    static getRequest(nodeRequest: IncomingMessage): ServerRequestContract {
-        return RequestFactory.fromNodeRequest(nodeRequest);
-    }
-
-    /**
-     * Handle a node request that is not a valid request.
-     */
-    static handleInvalidRequest(nodeResponse: ServerResponse): void {
-        nodeResponse.writeHead(StatusCode.BAD_REQUEST, { connection: 'close' });
-        nodeResponse.end();
     }
 
     /**

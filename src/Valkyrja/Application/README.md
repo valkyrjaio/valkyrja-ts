@@ -11,13 +11,14 @@ the provider tree. See [Container](../Container/README.md) for the container.
 
 ## Entry points
 
-The component ships three entry classes over one abstract base:
+The component ships three entry classes over two abstract bases:
 
 | Class        | Runtime                           | Boots             |
 | :----------- | :-------------------------------- | :---------------- |
 | `Http`       | Node `http`, one boot per request | On each request   |
 | `WorkerHttp` | Node `http`, persistent           | Once, at startup  |
 | `Cli`        | A command-line process            | Once, per process |
+| `HttpApp`    | The abstract base of the HTTP two | —                 |
 | `App`        | The abstract base                 | —                 |
 
 **This port ships no OpenSwoole, RoadRunner, or FrankenPHP entry.** The PHP
@@ -57,23 +58,16 @@ caller. See [Cli](../Cli/README.md) for the command-line syntax.
 container for each request:
 
 ```ts
-static handle(
+static async handle(
     app: ApplicationContract,
     data: ContainerData,
     nodeRequest: IncomingMessage,
     nodeResponse: ServerResponse,
-): void {
-    let request: ServerRequestContract;
+): Promise<void> {
+    const config = app.getContainer().getSingleton<HttpConfigContract>(ApplicationServiceId.ConfigContract);
+    const request = await this.receiveRequest(config, nodeRequest, nodeResponse);
 
-    try {
-        request = this.getRequest(nodeRequest);
-    } catch (error) {
-        if (!(error instanceof HttpInvalidArgumentException)) {
-            throw error;
-        }
-
-        this.handleInvalidRequest(nodeResponse);
-
+    if (request === undefined) {
         return;
     }
 
@@ -85,8 +79,15 @@ static handle(
 }
 ```
 
-`handleInvalidRequest()` answers 400 when the request is not valid, such as a
-request with the host `a:99999`. `Http` does the same.
+`receiveRequest()` reads the body and builds the request, before a container of the
+request exists. It gives no request where it cannot build one, and no middleware runs
+then. `Http` does the same:
+
+| The node request                                        | The answer                        |
+| :------------------------------------------------------ | :-------------------------------- |
+| Is not valid, such as a request with the host `a:99999` | 400, by `handleInvalidRequest()`  |
+| Has a body above the limit                              | 413, by `handleTooLargeRequest()` |
+| Ends because the client breaks off                      | None                              |
 
 The child container keeps request state out of the parent. See
 [Container](../Container/README.md) for the resolution order and for what the
@@ -94,6 +95,22 @@ child copies.
 
 `bootstrapParentServices()` resolves the route collection once in the parent, so
 every child reads one collection.
+
+### The limit of a request body
+
+The entry reads a request body into memory, and it keeps no more than
+`requestBodyLimit` of `HttpConfig`, which is 8 MiB by default. Set the limit in your
+config:
+
+```ts
+class AppConfig extends HttpConfig {
+    override readonly requestBodyLimit: number = 32 * 1024 * 1024;
+}
+```
+
+Warning: each request in progress can hold a body as large as the limit, and its form and
+its files take more memory. Send a very large file to a file store rather than raise the
+limit for every route.
 
 ### Customizing an entry class
 
@@ -160,7 +177,8 @@ application uses it.
 | `CliConfig`  | `CliConfigContract`  | `CliWithHttpApplicationComponentProvider` |
 
 `HttpConfig` and `CliConfig` each add the middleware lists for their protocol.
-Each list holds binding keys, and not classes:
+Each list holds binding keys, and not classes. `HttpConfig` also adds
+[the limit of a request body](#the-limit-of-a-request-body):
 
 ```ts
 export interface HttpConfigContract extends ConfigContract {
@@ -171,6 +189,7 @@ export interface HttpConfigContract extends ConfigContract {
     readonly throwableCaughtMiddleware: string[];
     readonly sendingResponseMiddleware: string[];
     readonly responseSentMiddleware: string[];
+    readonly requestBodyLimit: number;
 }
 ```
 

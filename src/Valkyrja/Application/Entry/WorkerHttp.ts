@@ -15,10 +15,7 @@ import { ApplicationServiceId } from '../Constant/ApplicationServiceId.ts';
 import { ContainerServiceId } from '../../Container/Constant/ContainerServiceId.ts';
 import { HttpServerServiceId } from '../../Http/Server/Constant/HttpServerServiceId.ts';
 import { HttpRoutingServiceId } from '../../Http/Routing/Constant/HttpRoutingServiceId.ts';
-import { HttpInvalidArgumentException } from '../../Http/Throwable/Exception/Abstract/HttpInvalidArgumentException.ts';
-import { StatusCode } from '../../Http/Message/Enum/StatusCode.ts';
-import { RequestFactory } from '../../Http/Message/Request/Factory/RequestFactory.ts';
-import { App } from './Abstract/App.ts';
+import { HttpApp } from './Abstract/HttpApp.ts';
 
 import type { ApplicationContract } from '../Kernel/Contract/ApplicationContract.ts';
 import type { ContainerContract } from '../../Container/Manager/Contract/ContainerContract.ts';
@@ -28,13 +25,13 @@ import type { ServerRequestContract } from '../../Http/Message/Request/Contract/
 import type { RequestHandlerContract } from '../../Http/Server/Handler/Contract/RequestHandlerContract.ts';
 import type { RouteCollectionContract } from '../../Http/Routing/Collection/Contract/RouteCollectionContract.ts';
 
-export class WorkerHttp extends App {
+export class WorkerHttp extends HttpApp {
     static run(config: HttpConfigContract, port: number = 3000): void {
         const app = this.bootstrap(config);
         const data = app.getContainer().getData();
 
         const server = this.createServer((req, res) => {
-            this.handle(app, data, req, res);
+            void this.handle(app, data, req, res);
         });
 
         this.listen(server, port);
@@ -50,23 +47,16 @@ export class WorkerHttp extends App {
         return app;
     }
 
-    static handle(
+    static async handle(
         app: ApplicationContract,
         data: ContainerData,
         nodeRequest: IncomingMessage,
         nodeResponse: ServerResponse,
-    ): void {
-        let request: ServerRequestContract;
+    ): Promise<void> {
+        const config = app.getContainer().getSingleton<HttpConfigContract>(ApplicationServiceId.ConfigContract);
+        const request = await this.receiveRequest(config, nodeRequest, nodeResponse);
 
-        try {
-            request = this.getRequest(nodeRequest);
-        } catch (error) {
-            if (!(error instanceof HttpInvalidArgumentException)) {
-                throw error;
-            }
-
-            this.handleInvalidRequest(nodeResponse);
-
+        if (request === undefined) {
             return;
         }
 
@@ -97,18 +87,6 @@ export class WorkerHttp extends App {
     ): void {
         const handler = container.getSingleton<RequestHandlerContract>(HttpServerServiceId.RequestHandlerContract);
         handler.run(request, nodeResponse);
-    }
-
-    /**
-     * Handle a node request that is not a valid request.
-     */
-    static handleInvalidRequest(nodeResponse: ServerResponse): void {
-        nodeResponse.writeHead(StatusCode.BAD_REQUEST, { connection: 'close' });
-        nodeResponse.end();
-    }
-
-    static getRequest(nodeRequest: IncomingMessage): ServerRequestContract {
-        return RequestFactory.fromNodeRequest(nodeRequest);
     }
 
     static bootstrapParentServices(app: ApplicationContract): void {

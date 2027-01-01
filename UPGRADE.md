@@ -97,6 +97,45 @@ export class AppThrowableHandler extends ThrowableHandler {
 }
 ```
 
+#### The entry points read the request body
+
+This change affects an application that overrides or calls `handle()` of `Http` or
+`WorkerHttp`, that has its own implementation of `HttpConfigContract`, or that receives a
+request body above 8 MiB.
+
+Version 26 gives a request with an empty body. The entry points now read the body before
+they start on the request, so `handle()` returns a promise. They answer a body above
+`requestBodyLimit` with the status code 413, and no middleware runs.
+
+1. Wait for `handle()`, and return a promise from an override.
+
+```ts
+// Before
+Http.handle(config, nodeRequest, nodeResponse);
+
+// After
+await Http.handle(config, nodeRequest, nodeResponse);
+```
+
+2. Pass the body on in an override of `getRequest()`.
+
+```ts
+// Before
+static override getRequest(nodeRequest: IncomingMessage): ServerRequestContract {
+    return RequestFactory.jsonFromNodeRequest(nodeRequest);
+}
+
+// After
+static override getRequest(nodeRequest: IncomingMessage, body?: Uint8Array): ServerRequestContract {
+    return RequestFactory.jsonFromNodeRequest(nodeRequest, body);
+}
+```
+
+3. Add `requestBodyLimit` to your own implementation of `HttpConfigContract`. An
+   application that extends `HttpConfig` has the default of 8 MiB, and raises it where it
+   accepts a larger body. Generate the cached config again, because one without the
+   setting has no limit.
+
 ### Http
 
 #### The route stages of the middleware move to `Http/Routing/Middleware`

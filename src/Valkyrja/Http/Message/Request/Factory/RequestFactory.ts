@@ -31,12 +31,12 @@ export abstract class RequestFactory {
     protected static readonly HOST: RegExp =
         /^(?:\[[\w:.~!$&'()*+,;=-]+\]|(?:[\w.~!$&'()*+,;=-]|%[\da-f]{2})+)(?::\d*)?$/i;
 
-    static fromNodeRequest(req: IncomingMessage): ServerRequest {
-        return this.buildFromNodeRequest(req);
+    static fromNodeRequest(req: IncomingMessage, body?: Uint8Array): ServerRequest {
+        return this.buildFromNodeRequest(req, body);
     }
 
-    static jsonFromNodeRequest(req: IncomingMessage): JsonServerRequest {
-        const request = this.fromNodeRequest(req);
+    static jsonFromNodeRequest(req: IncomingMessage, body?: Uint8Array): JsonServerRequest {
+        const request = this.fromNodeRequest(req, body);
 
         return new JsonServerRequest(
             request.getUri(),
@@ -53,7 +53,7 @@ export abstract class RequestFactory {
         );
     }
 
-    protected static buildFromNodeRequest(req: IncomingMessage): ServerRequest {
+    protected static buildFromNodeRequest(req: IncomingMessage, body: Uint8Array = new Uint8Array()): ServerRequest {
         const rawHeaders = req.headers;
         const headers: Header[] = [];
 
@@ -90,7 +90,7 @@ export abstract class RequestFactory {
         return new ServerRequest(
             uri,
             method,
-            new Stream(),
+            new Stream(Buffer.from(body.buffer, body.byteOffset, body.byteLength)),
             headerCollection,
             protocol,
             new ServerParamCollection(serverParams),

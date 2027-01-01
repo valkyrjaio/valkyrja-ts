@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApplicationServiceId } from '../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
 import { Config } from '../../../../../src/Valkyrja/Application/Data/Config.ts';
+import { HttpConfig } from '../../../../../src/Valkyrja/Application/Data/HttpConfig.ts';
 import { WorkerHttp } from '../../../../../src/Valkyrja/Application/Entry/WorkerHttp.ts';
 import { ChildApplication } from '../../../../../src/Valkyrja/Application/Kernel/ChildApplication.ts';
 import { Valkyrja } from '../../../../../src/Valkyrja/Application/Kernel/Valkyrja.ts';
@@ -31,7 +32,7 @@ import type { ApplicationContract } from '../../../../../src/Valkyrja/Applicatio
 import type { ContainerContract } from '../../../../../src/Valkyrja/Container/Manager/Contract/ContainerContract.ts';
 import type { HttpConfigContract } from '../../../../../src/Valkyrja/Application/Data/Contract/HttpConfigContract.ts';
 
-const nodeRequest = NodeServerRequestFixture.make();
+let nodeRequest: IncomingMessage;
 const nodeResponse = new NodeServerResponseFixture().asServerResponse();
 
 describe('WorkerHttp', () => {
@@ -40,10 +41,12 @@ describe('WorkerHttp', () => {
     let requestHandler: { run: ReturnType<typeof vi.fn> };
 
     beforeEach(() => {
+        nodeRequest = NodeServerRequestFixture.make();
         parentContainer = new Container();
         app = new Valkyrja(parentContainer, new Config());
         requestHandler = { run: vi.fn() };
         parentContainer.setSingleton(HttpServerServiceId.RequestHandlerContract, requestHandler);
+        parentContainer.setSingleton(ApplicationServiceId.ConfigContract, new HttpConfig());
         parentContainer.setSingleton(HttpRoutingServiceId.RouteCollectionContract, new RouteCollection());
     });
 
@@ -56,7 +59,7 @@ describe('WorkerHttp', () => {
             getContainer: () => ({ getData: () => new ContainerData() }),
         } as unknown as ApplicationContract;
         vi.spyOn(WorkerHttp, 'bootstrap').mockReturnValue(bootstrapped);
-        const handleSpy = vi.spyOn(WorkerHttp, 'handle').mockImplementation(() => {});
+        const handleSpy = vi.spyOn(WorkerHttp, 'handle').mockResolvedValue();
 
         // Double the runtime seams so no real socket is created or bound.
         let capturedHandler: ((request: IncomingMessage, response: ServerResponse) => void) | undefined;
@@ -83,7 +86,7 @@ describe('WorkerHttp', () => {
             getContainer: () => ({ getData: () => new ContainerData() }),
         } as unknown as ApplicationContract;
         vi.spyOn(WorkerHttp, 'bootstrap').mockReturnValue(bootstrapped);
-        vi.spyOn(WorkerHttp, 'handle').mockImplementation(() => {});
+        vi.spyOn(WorkerHttp, 'handle').mockResolvedValue();
         vi.spyOn(WorkerHttp, 'createServer').mockReturnValue(new Server());
         const listen = vi.spyOn(WorkerHttp, 'listen').mockImplementation(() => {});
 
@@ -122,15 +125,16 @@ describe('WorkerHttp', () => {
         expect(requestHandler.run).toHaveBeenCalledTimes(1);
     });
 
-    it('handle builds the child scope and dispatches the request', () => {
-        WorkerHttp.handle(app, new ContainerData(), nodeRequest, nodeResponse);
+    it('handle builds the child scope and dispatches the request', async () => {
+        await WorkerHttp.handle(app, new ContainerData(), nodeRequest, nodeResponse);
 
         expect(requestHandler.run).toHaveBeenCalledTimes(1);
     });
 
-    it('handle gives the request handler the child scope of the request', () => {
+    it('handle gives the request handler the child scope of the request', async () => {
         const parent = new Container();
         const parentApp = new Valkyrja(parent, new Config());
+        parent.setSingleton(ApplicationServiceId.ConfigContract, new HttpConfig());
         parent.setSingleton(ContainerServiceId.Contract, parent);
         parent.setSingleton(ApplicationServiceId.ApplicationContract, parentApp);
 
@@ -147,7 +151,7 @@ describe('WorkerHttp', () => {
             },
         });
 
-        WorkerHttp.handle(parentApp, data, nodeRequest, nodeResponse);
+        await WorkerHttp.handle(parentApp, data, nodeRequest, nodeResponse);
 
         expect(scope.self).toBeInstanceOf(ChildContainer);
         expect(scope.container).toBe(scope.self);
@@ -199,10 +203,10 @@ describe('WorkerHttp', () => {
         expect(result).toBe(app);
     });
 
-    it('answers 400 to a request with an invalid host', () => {
+    it('answers 400 to a request with an invalid host', async () => {
         const response = new NodeServerResponseFixture();
 
-        WorkerHttp.handle(
+        await WorkerHttp.handle(
             app,
             new ContainerData(),
             NodeServerRequestFixture.make('/', 'GET', { host: 'a:99999' }),
@@ -214,19 +218,19 @@ describe('WorkerHttp', () => {
         expect(response.ended).toBe(true);
     });
 
-    it('throws an error that is not about the request', () => {
+    it('throws an error that is not about the request', async () => {
         const error = new Error('Failure');
         vi.spyOn(WorkerHttp, 'getRequest').mockImplementation(() => {
             throw error;
         });
 
-        expect(() => {
+        await expect(
             WorkerHttp.handle(
                 app,
                 new ContainerData(),
                 nodeRequest,
                 new NodeServerResponseFixture().asServerResponse(),
-            );
-        }).toThrow(error);
+            ),
+        ).rejects.toThrow(error);
     });
 });

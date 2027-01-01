@@ -96,6 +96,15 @@ describe('RequestFactory', () => {
         expect(request.getUploadedFiles()).toBeInstanceOf(UploadedFileCollection);
     });
 
+    it('reads the JSON of a body', () => {
+        const request = RequestFactory.jsonFromNodeRequest(
+            nodeRequest({ headers: { 'content-type': 'application/json' } }),
+            new TextEncoder().encode('{"name":"é"}'),
+        );
+
+        expect(request.getParsedJson().get('name')).toBe('é');
+    });
+
     it('uses https when the socket is encrypted', () => {
         const request = RequestFactory.fromNodeRequest(nodeRequest({ socket: { encrypted: true } }));
 

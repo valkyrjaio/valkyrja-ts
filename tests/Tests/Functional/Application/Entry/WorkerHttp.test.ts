@@ -55,7 +55,7 @@ describe('WorkerHttp (functional)', () => {
         expect(container.has(ApplicationServiceId.ApplicationContract)).toBe(true);
     });
 
-    it('serves a live GET / end to end through run(), writing the response back', () => {
+    it('serves a live GET / end to end through run(), writing the response back', async () => {
         WorkerHttp.directory(Directory.basePath);
 
         // Double only the runtime seams: capture the connection handler run()
@@ -77,12 +77,14 @@ describe('WorkerHttp (functional)', () => {
         const nodeResponse = new NodeServerResponseFixture();
         connectionHandler?.(NodeServerRequestFixture.make('/', 'GET'), nodeResponse.asServerResponse());
 
-        expect(nodeResponse.ended).toBe(true);
+        await vi.waitFor(() => {
+            expect(nodeResponse.ended).toBe(true);
+        });
         expect(nodeResponse.statusCode).toBe(StatusCode.OK);
         expect(nodeResponse.body).toContain('Welcome!');
     });
 
-    it('bootstraps once and serves each request from an isolated child scope', () => {
+    it('bootstraps once and serves each request from an isolated child scope', async () => {
         WorkerHttp.directory(Directory.basePath);
 
         const bootstrapSpy = vi.spyOn(WorkerHttp, 'bootstrap');
@@ -103,6 +105,10 @@ describe('WorkerHttp (functional)', () => {
         const second = new NodeServerResponseFixture();
         connectionHandler?.(NodeServerRequestFixture.make('/', 'GET'), first.asServerResponse());
         connectionHandler?.(NodeServerRequestFixture.make('/', 'GET'), second.asServerResponse());
+
+        await vi.waitFor(() => {
+            expect(first.ended && second.ended).toBe(true);
+        });
 
         // The application is bootstrapped exactly once, but each request gets its
         // own child container — no state leaks between sibling requests.
