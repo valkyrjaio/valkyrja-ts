@@ -9,9 +9,7 @@
 import type { IncomingMessage } from 'node:http';
 
 import { ContentTypeValue } from '../../Constant/ContentTypeValue.ts';
-import { UploadError } from '../../File/Enum/UploadError.ts';
 import { UploadedFileFactory } from '../../File/Factory/UploadedFileFactory.ts';
-import { UploadedFileUploadErrorException } from '../../File/Throwable/Exception/UploadedFileUploadErrorException.ts';
 import { ParamFactory } from '../../Param/Factory/ParamFactory.ts';
 import { Stream } from '../../Stream/Stream.ts';
 import { ParsedRequestBody } from '../Data/ParsedRequestBody.ts';
@@ -74,7 +72,8 @@ export abstract class RequestBodyFactory {
         for (const [name, value] of await this.getFormData(contentType, body)) {
             if (typeof value === 'string') {
                 params.push([name, value]);
-            } else {
+            } else if (value.name !== '' || value.size > 0) {
+                // A browser sends a part with no name and no bytes for a file input that the user left empty
                 files.push([name, await this.getUploadedFile(value)]);
             }
         }
@@ -85,7 +84,9 @@ export abstract class RequestBodyFactory {
     protected static isForm(contentType: string): boolean {
         const mediaType = contentType.replace(/;.*$/s, '').trim().toLowerCase();
 
-        return mediaType === ContentTypeValue.APPLICATION_X_WWW_FORM || mediaType === ContentTypeValue.MULTIPART_FORM_DATA;
+        return (
+            mediaType === ContentTypeValue.APPLICATION_X_WWW_FORM || mediaType === ContentTypeValue.MULTIPART_FORM_DATA
+        );
     }
 
     protected static async getFormData(contentType: string, body: Uint8Array): Promise<FormData> {
@@ -99,11 +100,6 @@ export abstract class RequestBodyFactory {
     }
 
     protected static async getUploadedFile(file: File): Promise<UploadedFileContract> {
-        // A browser sends a part with no name and no bytes for a file input that the user left empty
-        if (file.name === '' && file.size === 0) {
-            return UploadedFileFactory.create({ error: new UploadedFileUploadErrorException(UploadError.NO_FILE) });
-        }
-
         return UploadedFileFactory.create({
             stream: new Stream(Buffer.from(await file.arrayBuffer())),
             size: file.size,

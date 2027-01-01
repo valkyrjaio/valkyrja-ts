@@ -113,6 +113,32 @@ describe.each([
         expect(bodies).toStrictEqual(['first', 'second']);
     });
 
+    it('reaches the application as a form and a file', async () => {
+        const run = vi.spyOn(echo, 'run');
+        const port = await serve();
+        const bytes = new Uint8Array([0xff, 0x00, 0x0d, 0x0a, 0xc3]);
+        const form = new FormData();
+        form.append('tag', 'a');
+        form.append('tag', 'b');
+        form.append('photo', new File([bytes], 'photo.png', { type: 'image/png' }));
+
+        await post(port, form);
+        const request = run.mock.calls[0]?.[0];
+
+        expect(request?.getParsedBody().getValues('tag')).toStrictEqual(['a', 'b']);
+        expect(request?.getUploadedFiles().get('photo').getStream().getBytes()).toStrictEqual(bytes);
+    });
+
+    it('answers 400 to a multipart body with no boundary', async () => {
+        const run = vi.spyOn(echo, 'run');
+        const port = await serve();
+
+        const response = await post(port, 'a', { 'content-type': 'multipart/form-data' });
+
+        expect(response.status).toBe(400);
+        expect(run).not.toHaveBeenCalled();
+    });
+
     it('accepts a body as large as the limit', async () => {
         const port = await serve();
 

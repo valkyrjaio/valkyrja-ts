@@ -15,6 +15,9 @@ import { ParsedJsonParamCollection } from '../../../../../../../src/Valkyrja/Htt
 import { JsonServerRequest } from '../../../../../../../src/Valkyrja/Http/Message/Request/JsonServerRequest.ts';
 import { ServerRequest } from '../../../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
 import { HttpUriInvalidFromStringException } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Throwable/Exception/HttpUriInvalidFromStringException.ts';
+import { Stream } from '../../../../../../../src/Valkyrja/Http/Message/Stream/Stream.ts';
+import { UploadedFileFactory } from '../../../../../../../src/Valkyrja/Http/Message/File/Factory/UploadedFileFactory.ts';
+import { ParsedRequestBody } from '../../../../../../../src/Valkyrja/Http/Message/Request/Data/ParsedRequestBody.ts';
 import { RequestFactory } from '../../../../../../../src/Valkyrja/Http/Message/Request/Factory/RequestFactory.ts';
 import { HttpRequestInvalidMethodException } from '../../../../../../../src/Valkyrja/Http/Message/Request/Throwable/Exception/HttpRequestInvalidMethodException.ts';
 import { NodeRequestFixture } from '../../../../../Fixtures/Http/Message/Request/NodeRequestFixture.ts';
@@ -125,6 +128,16 @@ describe('RequestFactory', () => {
         );
 
         expect(request.getParsedJson().get('name')).toBe('é');
+    });
+
+    it.each(['fromNodeRequest', 'jsonFromNodeRequest'] as const)('gives the parsed body to %s', (method) => {
+        const file = UploadedFileFactory.create({ stream: new Stream(), fileName: 'a.txt' });
+        const parsedBody = new ParsedRequestBody({ a: ['1', '2'] }, { b: [file] });
+
+        const request = RequestFactory[method](nodeRequest({ headers: {} }), new Uint8Array(), parsedBody);
+
+        expect(request.getParsedBody().getAll()).toStrictEqual({ a: ['1', '2'] });
+        expect(request.getUploadedFiles().get('b')).toBe(file);
     });
 
     it('uses https when the socket is encrypted', () => {

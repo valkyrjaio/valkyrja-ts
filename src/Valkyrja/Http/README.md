@@ -302,14 +302,20 @@ export interface UrlContract {
 
 ```ts
 const body = await RequestBodyFactory.fromNodeRequest(nodeRequest, config.requestBodyLimit);
+const parsedBody = await RequestBodyFactory.getParsed(nodeRequest.headers['content-type'] ?? '', body);
 
-const request = RequestFactory.fromNodeRequest(nodeRequest, body);
-const jsonRequest = RequestFactory.jsonFromNodeRequest(nodeRequest, body);
+const request = RequestFactory.fromNodeRequest(nodeRequest, body, parsedBody);
+const jsonRequest = RequestFactory.jsonFromNodeRequest(nodeRequest, body, parsedBody);
 ```
 
 `RequestBodyFactory` reads the bytes of the body. It throws
 `HttpRequestBodyTooLargeException` for a body above the limit, and
 `HttpRequestIncompleteBodyException` where the client breaks off.
+
+`getParsed()` gives the form and the files of an `application/x-www-form-urlencoded` or a
+`multipart/form-data` body, and nothing for each other media type. It throws
+`HttpRequestInvalidFormBodyException` for a multipart body that it cannot parse. A file
+input that the user left empty gives no file.
 
 The factory joins a repeated header with `', '`, reads the scheme from the
 socket's `encrypted` flag, parses the cookie header, and reads the query from
