@@ -28,6 +28,7 @@ import { CliRoutingInvalidOptionWithValueException } from '../../../../../../src
 import { CliRoutingOptionValuesValidationException } from '../../../../../../src/Valkyrja/Cli/Routing/Throwable/Exception/CliRoutingOptionValuesValidationException.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 
+import type { InputContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Input/Contract/InputContract.ts';
 import type { RouteContract } from '../../../../../../src/Valkyrja/Cli/Routing/Data/Contract/RouteContract.ts';
 
 describe('Router', () => {
@@ -51,6 +52,86 @@ describe('Router', () => {
         const result = router.dispatch(new Input('cli', 'missing'));
 
         expect(OutputContract.instanceOf(result)).toBe(true);
+        expect(
+            result
+                .getMessages()
+                .map((message) => message.getText())
+                .join(''),
+        ).toContain('Command `missing` was not found.');
+    });
+
+    it('adds the middleware of the route to each stage before the first stage runs', () => {
+        const calls: string[][] = [];
+        const stage = (name: string): { add: (...middleware: string[]) => void } => ({
+            add: (...middleware) => {
+                calls.push([name, ...middleware]);
+            },
+        });
+        // The first class comes twice, because the router appends and never deduplicates.
+        const route = new Route('build', 'desc', () => new Output())
+            .withRouteMatchedMiddleware('matched', 'shared', 'matched')
+            .withRouteDispatchedMiddleware('dispatched', 'shared', 'dispatched')
+            .withThrowableCaughtMiddleware('caught', 'shared', 'caught')
+            .withProcessExitingMiddleware('exiting', 'shared', 'exiting');
+        const router = new Router(
+            new Container(),
+            undefined,
+            undefined,
+            stage('throwable caught') as never,
+            {
+                ...stage('route matched'),
+                routeMatched: (_input: InputContract, matched: RouteContract): RouteContract => {
+                    calls.push(['the first stage runs']);
+
+                    return matched;
+                },
+            },
+            undefined,
+            {
+                ...stage('route dispatched'),
+                routeDispatched: (_input: InputContract, output: OutputContract): OutputContract => output,
+            },
+            stage('process exiting') as never,
+        );
+
+        router.dispatchRoute(new Input('cli', 'build'), route);
+
+        expect(calls.pop()).toStrictEqual(['the first stage runs']);
+        expect(calls).toHaveLength(4);
+        // The order between the stages has no effect, because each one has its own handler.
+        expect(new Map(calls.map(([name, ...middleware]) => [name, middleware]))).toStrictEqual(
+            new Map([
+                ['route matched', ['matched', 'shared', 'matched']],
+                ['route dispatched', ['dispatched', 'shared', 'dispatched']],
+                ['throwable caught', ['caught', 'shared', 'caught']],
+                ['process exiting', ['exiting', 'shared', 'exiting']],
+            ]),
+        );
+    });
+
+    it('registers the matched route for the middleware, and the route of the middleware for the handler', () => {
+        const container = new Container();
+        const registered: RouteContract[] = [];
+        const read = (): void => {
+            registered.push(container.getSingleton<RouteContract>(CliRoutingServiceId.RouteContract));
+        };
+        const replacement = new Route('replacement', 'desc', () => {
+            read();
+
+            return new Output();
+        });
+        const router = new Router(container, undefined, undefined, undefined, {
+            add: (): void => {},
+            routeMatched: (): RouteContract => {
+                read();
+
+                return replacement;
+            },
+        });
+
+        router.dispatchRoute(new Input('cli', 'build'), new Route('build', 'desc', () => new Output()));
+
+        expect(registered.map((route) => route.getName())).toStrictEqual(['build', 'replacement']);
     });
 
     it('binds default and array arguments to their parameters', () => {
