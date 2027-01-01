@@ -129,11 +129,7 @@ export class ChildContainer extends Container {
 
             // The parent reads these before it follows an alias, so it can answer at this
             // hop rather than continue the chain.
-            if (
-                (this.parent.isDeferred(current) && !this.parent.isPublished(current)) ||
-                this.parent.isSingleton(current) ||
-                this.parent.isService(current)
-            ) {
+            if (this.parent.isDeferred(current) || this.parent.isSingleton(current) || this.parent.isService(current)) {
                 break;
             }
 
@@ -149,7 +145,7 @@ export class ChildContainer extends Container {
     protected resolvesInChild(target: string): boolean {
         // The parent publishes before it reads any map, so this test comes first. The
         // parent's state and the child's callback each decide one half.
-        if (this.parent.isDeferred(target) && !this.parent.isPublished(target) && this.isDeferred(target)) {
+        if (this.parent.isDeferred(target) && this.getDeferredCallback(target) !== undefined) {
             return true;
         }
 
