@@ -133,7 +133,8 @@ static override getRequest(nodeRequest: IncomingMessage, body?: Uint8Array): Ser
 
 3. Add `requestBodyLimit` to your own implementation of `HttpConfigContract`. An
    application that extends `HttpConfig` has the default of 8 MiB, and raises it where it
-   accepts a larger body.
+   accepts a larger body. Generate the cached config again, because one without the
+   setting has no limit.
 
 ### Http
 

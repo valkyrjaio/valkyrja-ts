@@ -53,7 +53,7 @@ export class WorkerHttp extends HttpApp {
         nodeRequest: IncomingMessage,
         nodeResponse: ServerResponse,
     ): Promise<void> {
-        const config = app.getContainer().getSingleton<HttpConfigContract>(ApplicationServiceId.HttpConfigContract);
+        const config = app.getContainer().getSingleton<HttpConfigContract>(ApplicationServiceId.ConfigContract);
         const request = await this.receiveRequest(config, nodeRequest, nodeResponse);
 
         if (request === undefined) {

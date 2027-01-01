@@ -83,11 +83,11 @@ static async handle(
 request exists. It gives no request where it cannot build one, and no middleware runs
 then. `Http` does the same:
 
-| The node request                                                | The answer                      |
-| :-------------------------------------------------------------- | :------------------------------ |
-| Is not valid, such as a request with the host `a:99999`         | 400, by `handleInvalidRequest()`  |
-| Has a body above the limit                                      | 413, by `handleTooLargeRequest()` |
-| Ends because the client breaks off                              | None                            |
+| The node request                                        | The answer                        |
+| :------------------------------------------------------ | :-------------------------------- |
+| Is not valid, such as a request with the host `a:99999` | 400, by `handleInvalidRequest()`  |
+| Has a body above the limit                              | 413, by `handleTooLargeRequest()` |
+| Ends because the client breaks off                      | None                              |
 
 ### The limit of a request body
 
@@ -177,7 +177,8 @@ application uses it.
 | `CliConfig`  | `CliConfigContract`  | `CliWithHttpApplicationComponentProvider` |
 
 `HttpConfig` and `CliConfig` each add the middleware lists for their protocol.
-Each list holds binding keys, and not classes:
+Each list holds binding keys, and not classes. `HttpConfig` also adds
+[the limit of a request body](#the-limit-of-a-request-body):
 
 ```ts
 export interface HttpConfigContract extends ConfigContract {
@@ -188,6 +189,7 @@ export interface HttpConfigContract extends ConfigContract {
     readonly throwableCaughtMiddleware: string[];
     readonly sendingResponseMiddleware: string[];
     readonly responseSentMiddleware: string[];
+    readonly requestBodyLimit: number;
 }
 ```
 
