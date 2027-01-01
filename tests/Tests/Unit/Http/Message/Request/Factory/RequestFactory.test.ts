@@ -9,6 +9,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ProtocolVersion } from '../../../../../../../src/Valkyrja/Http/Message/Enum/ProtocolVersion.ts';
+import { HttpMessageInvalidProtocolVersionException } from '../../../../../../../src/Valkyrja/Http/Message/Throwable/Exception/HttpMessageInvalidProtocolVersionException.ts';
 import { RequestMethod } from '../../../../../../../src/Valkyrja/Http/Message/Enum/RequestMethod.ts';
 import { UploadedFileCollection } from '../../../../../../../src/Valkyrja/Http/Message/File/Collection/UploadedFileCollection.ts';
 import { ParsedJsonParamCollection } from '../../../../../../../src/Valkyrja/Http/Message/Param/ParsedJsonParamCollection.ts';
@@ -17,6 +18,7 @@ import { ServerRequest } from '../../../../../../../src/Valkyrja/Http/Message/Re
 import { HttpUriInvalidFromStringException } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Throwable/Exception/HttpUriInvalidFromStringException.ts';
 import { Stream } from '../../../../../../../src/Valkyrja/Http/Message/Stream/Stream.ts';
 import { UploadedFileFactory } from '../../../../../../../src/Valkyrja/Http/Message/File/Factory/UploadedFileFactory.ts';
+import { UploadedFile } from '../../../../../../../src/Valkyrja/Http/Message/File/UploadedFile.ts';
 import { ParsedRequestBody } from '../../../../../../../src/Valkyrja/Http/Message/Request/Data/ParsedRequestBody.ts';
 import { RequestFactory } from '../../../../../../../src/Valkyrja/Http/Message/Request/Factory/RequestFactory.ts';
 import { HttpRequestInvalidMethodException } from '../../../../../../../src/Valkyrja/Http/Message/Request/Throwable/Exception/HttpRequestInvalidMethodException.ts';
@@ -310,8 +312,79 @@ describe('RequestFactory', () => {
     it.for(VectorLoaderFixture.provide('http.message.request.factory.request-factory.from-globals'))(
         'from-globals: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, () =>
-                VectorAssertFixture.unsupported('TS has no RequestFactory.fromGlobals'),
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { server } = input as { server: Record<string, string> };
+                const request = RequestFactory.fromGlobals(server);
+                const uri = request.getUri();
+
+                return {
+                    method: request.getMethod(),
+                    protocol: request.getProtocolVersion(),
+                    requestTarget: request.getRequestTarget(),
+                    uri: uri.toString(),
+                    scheme: uri.getScheme(),
+                    host: uri.getHost(),
+                    port: uri.getPort(),
+                    path: uri.getPath(),
+                    query: uri.getQuery(),
+                    fragment: uri.getFragment(),
+                    headers: Object.fromEntries(
+                        Object.entries(request.getHeaders().getAll()).map(([name, header]) => [
+                            name,
+                            [header.getHeaderLine()],
+                        ]),
+                    ),
+                    cookies: request.getCookieParams().getAll(),
+                    serverParams: request.getServerParams().getAll(),
+                    xhr: request.isXmlHttpRequest(),
+                };
+            });
+        },
+    );
+
+    it('builds a request from the server variables with the body, the form and the files', () => {
+        const file = new UploadedFile(null, new Stream());
+        const request = RequestFactory.fromGlobals(
+            { REQUEST_METHOD: 'POST', REQUEST_URI: '/users?id=1&id=2', QUERY_STRING: 'id=1&id=2' },
+            Buffer.from('name=a'),
+            new ParsedRequestBody({ name: ['a'] }, { avatar: [file] }),
+        );
+
+        expect(request).not.toBeInstanceOf(JsonServerRequest);
+        expect(request.getBody().toString()).toBe('name=a');
+        expect(request.getQueryParams().getValues('id')).toStrictEqual(['1', '2']);
+        expect(request.getParsedBody().getAll()).toStrictEqual({ name: ['a'] });
+        expect(request.getUploadedFiles().getAll()).toStrictEqual({ avatar: [file] });
+    });
+
+    it('builds a json request from the server variables', () => {
+        const request = RequestFactory.jsonFromGlobals(
+            { REQUEST_METHOD: 'POST', CONTENT_TYPE: 'application/json' },
+            Buffer.from('{"name":"a"}'),
+        );
+
+        expect(request).toBeInstanceOf(JsonServerRequest);
+        expect(request.getMethod()).toBe(RequestMethod.POST);
+        expect(request.getParsedJson().get('name')).toBe('a');
+    });
+
+    it('rejects the request method ANY in the server variables', () => {
+        expect(() => RequestFactory.fromGlobals({ REQUEST_METHOD: 'ANY' })).toThrow(HttpRequestInvalidMethodException);
+    });
+
+    it.each([
+        ['HTTP/2.0', ProtocolVersion.V2],
+        ['HTTP/3.0', ProtocolVersion.V3],
+        ['2.0', ProtocolVersion.V2],
+    ])('maps the server protocol %s', (protocol, expected) => {
+        expect(RequestFactory.fromGlobals({ SERVER_PROTOCOL: protocol }).getProtocolVersion()).toBe(expected);
+    });
+
+    it.each(['', 'HTTP/', 'HTTP/4', 'HTTP/1.2', 'http/1.1', 'FTP/1.1', 'HTTP/HTTP/1.1', 'HTTP/1.1\n', 'HTTP/2.0.0'])(
+        'rejects the server protocol `%s`',
+        (protocol) => {
+            expect(() => RequestFactory.fromGlobals({ SERVER_PROTOCOL: protocol })).toThrow(
+                HttpMessageInvalidProtocolVersionException,
             );
         },
     );
@@ -346,4 +419,8 @@ describe('RequestFactory', () => {
             });
         },
     );
+
+    it('rejects a host header in the server variables that is not a valid host', () => {
+        expect(() => RequestFactory.fromGlobals({ HTTP_HOST: 'a b' })).toThrow(HttpUriInvalidFromStringException);
+    });
 });

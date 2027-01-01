@@ -6,7 +6,6 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import type { ProtocolVersion } from '../../Enum/ProtocolVersion.ts';
 import type { UriContract } from '../../Uri/Contract/UriContract.ts';
 import type { IncomingMessage } from 'node:http';
 import { ServerRequest } from '../ServerRequest.ts';
@@ -23,7 +22,8 @@ import { ParsedBodyParamCollection } from '../../Param/ParsedBodyParamCollection
 import { ParsedJsonParamCollection } from '../../Param/ParsedJsonParamCollection.ts';
 import { UploadedFileCollection } from '../../File/Collection/UploadedFileCollection.ts';
 import { CookieFactory } from '../../Header/Factory/CookieFactory.ts';
-import { protocolVersionFrom } from '../../Enum/ProtocolVersion.ts';
+import { HeaderFactory } from '../../Header/Factory/HeaderFactory.ts';
+import { ProtocolVersion, protocolVersionFrom } from '../../Enum/ProtocolVersion.ts';
 import { RequestMethod, requestMethodFrom } from '../../Enum/RequestMethod.ts';
 import { Stream } from '../../Stream/Stream.ts';
 import { MarshalUriFactory } from '../../Uri/Factory/MarshalUriFactory.ts';
@@ -40,8 +40,59 @@ export abstract class RequestFactory {
         body?: Uint8Array,
         parsedBody?: ParsedRequestBody,
     ): JsonServerRequest {
-        const request = this.fromNodeRequest(req, body, parsedBody);
+        return this.getJsonRequest(this.fromNodeRequest(req, body, parsedBody));
+    }
 
+    /**
+     * Build a request from the server variables that a CGI server or a proxy gives.
+     *
+     * @throws HttpMessageInvalidProtocolVersionException when the server names no known protocol version
+     * @throws HttpRequestInvalidMethodException when the server names no known method
+     * @throws HttpUriInvalidFromStringException when the host header is not a valid host
+     */
+    static fromGlobals(
+        server: Record<string, string>,
+        body: Uint8Array = new Uint8Array(),
+        parsedBody: ParsedRequestBody = new ParsedRequestBody(),
+    ): ServerRequest {
+        const headers = new HeaderCollection(
+            ...Object.entries(HeaderFactory.marshalHeaders(server)).map(([name, value]) => new Header(name, value)),
+        );
+        const uri = MarshalUriFactory.marshalUriFromServer(server, headers.getAll());
+
+        return new ServerRequest(
+            uri,
+            this.getRequestMethod(server['REQUEST_METHOD'] ?? RequestMethod.GET),
+            this.getBodyStream(body),
+            headers,
+            this.getProtocolVersionFromServer(server),
+            new ServerParamCollection(server),
+            new CookieParamCollection(CookieFactory.parseCookieHeader(headers.getHeaderLine('cookie'))),
+            new QueryParamCollection(ParamFactory.getGrouped(new URLSearchParams(uri.getQuery()))),
+            new ParsedBodyParamCollection(parsedBody.parsedBody),
+            new UploadedFileCollection(parsedBody.files),
+        );
+    }
+
+    /**
+     * Build a json request from the server variables that a CGI server or a proxy gives.
+     *
+     * @throws HttpMessageInvalidProtocolVersionException when the server names no known protocol version
+     * @throws HttpRequestInvalidMethodException when the server names no known method
+     * @throws HttpUriInvalidFromStringException when the host header is not a valid host
+     */
+    static jsonFromGlobals(
+        server: Record<string, string>,
+        body?: Uint8Array,
+        parsedBody?: ParsedRequestBody,
+    ): JsonServerRequest {
+        return this.getJsonRequest(this.fromGlobals(server, body, parsedBody));
+    }
+
+    /**
+     * Get the json request that holds the parts of a request.
+     */
+    protected static getJsonRequest(request: ServerRequest): JsonServerRequest {
         return new JsonServerRequest(
             request.getUri(),
             request.getMethod(),
@@ -89,17 +140,12 @@ export abstract class RequestFactory {
         };
 
         const protocol = this.getProtocolVersion(req.httpVersion);
-        const method = requestMethodFrom(req.method ?? 'GET');
-
-        // A lookup for ANY finds a route of each method, so no request can name it
-        if (method === RequestMethod.ANY) {
-            throw new HttpRequestInvalidMethodException('Unknown request method: ANY');
-        }
+        const method = this.getRequestMethod(req.method ?? 'GET');
 
         return new ServerRequest(
             uri,
             method,
-            new Stream(Buffer.from(body.buffer, body.byteOffset, body.byteLength)),
+            this.getBodyStream(body),
             headerCollection,
             protocol,
             new ServerParamCollection(serverParams),
@@ -155,6 +201,41 @@ export abstract class RequestFactory {
         const hasPath = !isHost && !this.isOtherTarget(req, target);
 
         return `${scheme}://${host}${hasPath ? MarshalUriFactory.stripHostFromTarget(target) : ''}`;
+    }
+
+    /**
+     * Get the request method from its name.
+     *
+     * @throws HttpRequestInvalidMethodException when no request can name the method
+     */
+    protected static getRequestMethod(name: string): RequestMethod {
+        const method = requestMethodFrom(name);
+
+        // A lookup for ANY finds a route of each method, so no request can name it
+        if (method === RequestMethod.ANY) {
+            throw new HttpRequestInvalidMethodException('Unknown request method: ANY');
+        }
+
+        return method;
+    }
+
+    /**
+     * Get a stream of the bytes of a body.
+     */
+    protected static getBodyStream(body: Uint8Array): Stream {
+        return new Stream(Buffer.from(body.buffer, body.byteOffset, body.byteLength));
+    }
+
+    /**
+     * Get the protocol version from the server variables.
+     *
+     * @throws HttpMessageInvalidProtocolVersionException when the server names no known protocol version
+     */
+    protected static getProtocolVersionFromServer(server: Record<string, string>): ProtocolVersion {
+        const protocol = server['SERVER_PROTOCOL'] ?? ProtocolVersion.V1_1;
+
+        // A server can report HTTP/2 and HTTP/3 with a minor version, which neither one has
+        return protocolVersionFrom(protocol.replace(/^HTTP\//, '').replace(/^([23])\.0$/, '$1'));
     }
 
     protected static getProtocolVersion(httpVersion: string): ProtocolVersion {

@@ -389,6 +389,20 @@ value names.
 Warning: `requestMethodFrom()` throws `HttpRequestInvalidMethodException` for an
 unknown value.
 
+`RequestFactory` also builds a request from the server variables that a CGI server or
+a proxy gives:
+
+```ts
+const server = { REQUEST_METHOD: 'GET', REQUEST_URI: '/users', HTTP_HOST: 'example.com' };
+
+const request = RequestFactory.fromGlobals(server, body, parsedBody);
+const jsonRequest = RequestFactory.jsonFromGlobals(server, body, parsedBody);
+```
+
+Each `HTTP_*` variable becomes a header, and so do `CONTENT_TYPE`, `CONTENT_LENGTH` and
+`CONTENT_MD5`. A missing method is `GET`, and a missing protocol is `1.1`. A protocol
+that is not known throws `HttpMessageInvalidProtocolVersionException`.
+
 `MarshalUriFactory` builds the uri from the server variables that a CGI server
 or a proxy gives, and from the headers:
 
