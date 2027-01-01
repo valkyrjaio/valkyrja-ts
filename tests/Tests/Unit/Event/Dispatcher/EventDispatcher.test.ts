@@ -18,9 +18,14 @@ import { ArgumentsCapableEventFixture } from '../../../Fixtures/Event/ArgumentsC
 import { DispatchCollectableEventFixture } from '../../../Fixtures/Event/DispatchCollectableEventFixture.ts';
 import { EventFixture } from '../../../Fixtures/Event/EventFixture.ts';
 import { StoppableEventFixture } from '../../../Fixtures/Event/StoppableEventFixture.ts';
+import { EventVectorFixture } from '../../../Fixtures/Event/Vector/EventVectorFixture.ts';
+import { VectorAssertFixture } from '../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { ContainerContract } from '../../../../../src/Valkyrja/Container/Manager/Contract/ContainerContract.ts';
+import type { EventContract } from '../../../../../src/Valkyrja/Event/Contract/EventContract.ts';
 import type { ListenerContract } from '../../../../../src/Valkyrja/Event/Data/Contract/ListenerContract.ts';
+import type { EventVectorListenerContract } from '../../../Fixtures/Event/Vector/Contract/EventVectorListenerContract.ts';
 
 const collectableEventId = DispatchCollectableEventFixture.EVENT_ID;
 
@@ -37,6 +42,100 @@ const makeContainer = (): ContainerContract => {
 
     return container;
 };
+
+interface DispatchVectorInput {
+    event: string;
+    eventId: string;
+    listeners: EventVectorListenerContract[];
+    given?: EventVectorListenerContract[];
+    bindings?: Record<string, string>;
+}
+
+/**
+ * Create a collection that holds the listeners that a vector describes, in order.
+ */
+function vectorCollection(listeners: EventVectorListenerContract[]): ListenerCollection {
+    const collection = new ListenerCollection();
+
+    for (const listener of listeners) {
+        collection.addListener(EventVectorFixture.createListener(listener));
+    }
+
+    return collection;
+}
+
+/**
+ * Dispatch the event that a vector names, and project the event that the call returns.
+ */
+function runDispatchVector(
+    input: unknown,
+    dispatch: (dispatcher: EventDispatcher, event: EventContract, given: ListenerContract[]) => EventContract,
+): Record<string, unknown> {
+    const vector = input as DispatchVectorInput;
+    const event = EventVectorFixture.createEvent(vector.event);
+    const given = (vector.given ?? []).map((listener) => EventVectorFixture.createListener(listener));
+    const result = dispatch(new EventDispatcher(vectorCollection(vector.listeners), new Container()), event, given);
+
+    return { sameEvent: result === event, dispatches: EventVectorFixture.projectDispatches(result) };
+}
+
+/**
+ * Dispatch the event that a vector names to its one given listener, and project what the handler received too.
+ */
+function runDispatchListenerVector(input: unknown): Record<string, unknown> {
+    const received: unknown[][] = [];
+    const container = new Container();
+
+    return {
+        ...runDispatchVector(input, (_dispatcher, event) => {
+            const [listener] = (input as DispatchVectorInput).given ?? [];
+
+            assert.isDefined(listener);
+
+            return new EventDispatcher(new ListenerCollection(), container).dispatchListener(
+                event,
+                EventVectorFixture.createListener(listener, (handlerContainer, args) => {
+                    received.push([handlerContainer === container, args['event'] === event]);
+
+                    return listener.returns;
+                }),
+            );
+        }),
+        receivedContainer: received.length === 1 && received[0]?.[0] === true,
+        receivedEvent: received.length === 1 && received[0]?.[1] === true,
+    };
+}
+
+/**
+ * Dispatch the event id that a vector names, and project the event that the call returns.
+ */
+function runDispatchByIdVector(
+    input: unknown,
+    dispatch: (dispatcher: EventDispatcher, eventId: string) => EventContract,
+): Record<string, unknown> {
+    const { eventId, listeners, bindings } = input as DispatchVectorInput;
+    const container = new Container();
+    const resolved: object[] = [];
+
+    // With no bindings, the container resolves the event id to a new event of that id.
+    for (const [id, target] of Object.entries(bindings ?? { [eventId]: eventId })) {
+        container.bind(id, () => {
+            const object = EventVectorFixture.create(target);
+
+            resolved.push(object);
+
+            return object;
+        });
+    }
+
+    const result = dispatch(new EventDispatcher(vectorCollection(listeners), container), eventId);
+
+    return {
+        eventId: result.getEventId(),
+        returnsTheResolvedEvent: resolved.length === 1 && result === resolved[0],
+        dispatches: EventVectorFixture.projectDispatches(result),
+    };
+}
 
 describe('EventDispatcher', () => {
     it('builds with its own collection and container when it is given neither', () => {
@@ -257,4 +356,56 @@ describe('EventDispatcher', () => {
         expect(dispatcher.dispatchListener(event, makeListener('listener', collectableEventId))).toBe(event);
         expect(event.getDispatches()).toStrictEqual(['test']);
     });
+
+    it.for(VectorLoaderFixture.provide('event.dispatcher.event-dispatcher.dispatch'))(
+        'dispatch: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                runDispatchVector(input, (dispatcher, event) => dispatcher.dispatch(event)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('event.dispatcher.event-dispatcher.dispatch-if-has-listeners'))(
+        'dispatch-if-has-listeners: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                runDispatchVector(input, (dispatcher, event) => dispatcher.dispatchIfHasListeners(event)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('event.dispatcher.event-dispatcher.dispatch-listeners'))(
+        'dispatch-listeners: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                runDispatchVector(input, (dispatcher, event, given) => dispatcher.dispatchListeners(event, ...given)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('event.dispatcher.event-dispatcher.dispatch-listener'))(
+        'dispatch-listener: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, runDispatchListenerVector);
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('event.dispatcher.event-dispatcher.dispatch-by-id'))(
+        'dispatch-by-id: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                runDispatchByIdVector(input, (dispatcher, eventId) => dispatcher.dispatchById(eventId)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('event.dispatcher.event-dispatcher.dispatch-by-id-if-has-listeners'))(
+        'dispatch-by-id-if-has-listeners: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                runDispatchByIdVector(input, (dispatcher, eventId) => dispatcher.dispatchByIdIfHasListeners(eventId)),
+            );
+        },
+    );
 });

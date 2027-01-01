@@ -19,6 +19,8 @@ import { EventServiceProvider } from '../../../../../src/Valkyrja/Event/Provider
 
 import { EventFixture } from '../../../Fixtures/Event/EventFixture.ts';
 import { ListenerProviderFixture } from '../../../Fixtures/Event/Provider/ListenerProviderFixture.ts';
+import { VectorAssertFixture } from '../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { ApplicationContract } from '../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
 import type { ContainerContract } from '../../../../../src/Valkyrja/Container/Manager/Contract/ContainerContract.ts';
@@ -131,4 +133,15 @@ describe('EventServiceProvider', () => {
                 .hasListenerById(ListenerProviderFixture.LISTENER_NAME),
         ).toBe(true);
     });
+
+    it.for(VectorLoaderFixture.provide('event.provider.event-service-provider.publishers'))(
+        'publishers: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                Object.keys(new EventServiceProvider().publishers()).some(
+                    (binding) => binding.split('.').pop() === (input as { key: string }).key,
+                ),
+            );
+        },
+    );
 });
