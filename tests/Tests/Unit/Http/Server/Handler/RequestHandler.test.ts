@@ -6,10 +6,14 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { createServer, type ServerResponse } from 'node:http';
+import type { AddressInfo } from 'node:net';
+
 import { describe, expect, it, vi } from 'vitest';
 
 import { StatusCode } from '../../../../../../src/Valkyrja/Http/Message/Enum/StatusCode.ts';
 import { Header } from '../../../../../../src/Valkyrja/Http/Message/Header/Header.ts';
+import { Cookie } from '../../../../../../src/Valkyrja/Http/Message/Header/Value/Cookie.ts';
 import { HeaderCollection } from '../../../../../../src/Valkyrja/Http/Message/Header/Collection/HeaderCollection.ts';
 import { Response } from '../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
 import { Stream } from '../../../../../../src/Valkyrja/Http/Message/Stream/Stream.ts';
@@ -19,7 +23,6 @@ import { RequestHandler } from '../../../../../../src/Valkyrja/Http/Server/Handl
 import { HttpMessageServiceId } from '../../../../../../src/Valkyrja/Http/Message/Constant/HttpMessageServiceId.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 
-import type { ServerResponse } from 'node:http';
 import type { Mock } from 'vitest';
 
 import type { ServerRequestContract } from '../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
@@ -235,6 +238,34 @@ describe('RequestHandler', () => {
         expect(nodeResponse.statusCode).toBe(StatusCode.OK);
         expect(nodeResponse.setHeader).toHaveBeenCalledWith('X-Test', 'value');
         expect(nodeResponse.end).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends each cookie on a line of its own', async () => {
+        const { handler } = build({});
+        const response = new Response(
+            undefined,
+            StatusCode.OK,
+            new HeaderCollection(new Header('X-Test', 'a', 'b'), new Header('SET-COOKIE', 'c=3')),
+        )
+            .withCookie(new Cookie('a', '1'))
+            .withCookie(new Cookie('b', '2'));
+        const server = createServer((_request, nodeResponse) => {
+            handler.send(response, nodeResponse);
+        });
+        await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+
+        try {
+            const sent = await fetch(`http://127.0.0.1:${String((server.address() as AddressInfo).port)}/`);
+
+            expect(sent.headers.getSetCookie()).toStrictEqual([
+                'c=3',
+                'a=1; path=/; httponly; samesite=lax',
+                'b=2; path=/; httponly; samesite=lax',
+            ]);
+            expect(sent.headers.get('X-Test')).toBe(response.getHeaders().getHeaderLine('X-Test'));
+        } finally {
+            server.close();
+        }
     });
 
     it('runs the full request lifecycle', () => {

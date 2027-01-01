@@ -77,7 +77,13 @@ export class RequestHandler implements RequestHandlerContract {
         const headers = response.getHeaders().getAll();
 
         for (const header of Object.values(headers)) {
-            nodeResponse.setHeader(header.getName(), header.getHeaderLine());
+            // A browser does not split a Set-Cookie line, so each cookie needs its own
+            const lines =
+                header.getNormalizedName() === 'set-cookie'
+                    ? header.getValues().map((value) => header.withValues(value).getHeaderLine())
+                    : header.getHeaderLine();
+
+            nodeResponse.setHeader(header.getName(), lines);
         }
 
         const body = response.getBody();
