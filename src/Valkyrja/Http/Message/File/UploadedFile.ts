@@ -131,7 +131,7 @@ export class UploadedFile implements UploadedFileContract {
         const stream = this.getStream();
         stream.rewind();
 
-        // A read returns text, so only the detached buffer holds the bytes; the new stream is for a retry
+        // The detached buffer holds the bytes without a copy; the new stream is for a retry
         const contents = stream.detach();
 
         if (contents === null) {
