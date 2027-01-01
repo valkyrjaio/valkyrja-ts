@@ -6,8 +6,8 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import type { ServerRequestContract } from '../../Message/Request/Contract/ServerRequestContract.ts';
-import type { ResponseContract } from '../../Message/Response/Contract/ResponseContract.ts';
+import type { ServerRequestContract } from '../../../Message/Request/Contract/ServerRequestContract.ts';
+import type { ResponseContract } from '../../../Message/Response/Contract/ResponseContract.ts';
 import type { RouteNotMatchedHandlerContract } from '../Handler/Contract/RouteNotMatchedHandlerContract.ts';
 
 export interface RouteNotMatchedMiddlewareContract {

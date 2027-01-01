@@ -10,6 +10,55 @@ newest version comes first.
 Upgrade the application to the latest version 26 release first. This guide starts
 from that release.
 
+### Http
+
+#### The route stages of the middleware move to `Http/Routing/Middleware`
+
+This change affects an application that has middleware for `RouteMatched`,
+`RouteNotMatched` or `RouteDispatched`, or that names a handler of one of these
+stages. It also affects an application that calls one of their publishers.
+
+1. Replace each name in the table below.
+2. Replace a service id that your code writes as a string. The id of each of the three
+   handlers now starts with `Valkyrja.Http.Routing.Middleware.Handler`, and it started
+   with `Valkyrja.Http.Middleware.Handler`.
+3. Replace a call to `publishRouteMatchedHandler()`, `publishRouteNotMatchedHandler()`
+   or `publishRouteDispatchedHandler()` of `HttpMiddlewareServiceProvider` with the
+   method of the same name of `HttpRoutingServiceProvider`.
+   `HttpMiddlewareServiceProvider` no longer has these methods.
+4. Move an entry of `publishers()` that binds your own handler for one of these stages from
+   a subclass of `HttpMiddlewareServiceProvider` to a subclass of
+   `HttpRoutingServiceProvider`. An entry that stays in the old subclass gives no error.
+   The application then uses the framework's own handler, because
+   `HttpRoutingServiceProvider` binds it later.
+5. Generate the cache again. The generated container data names the service ids and the
+   provider that publishes them.
+
+A path in the table starts at `@valkyrjaio/valkyrja/`:
+
+| Version 26                                                           | Version 27                                                                   |
+| :------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
+| `Http/Middleware/Contract/RouteMatchedMiddlewareContract.ts`         | `Http/Routing/Middleware/Contract/RouteMatchedMiddlewareContract.ts`         |
+| `Http/Middleware/Handler/Contract/RouteMatchedHandlerContract.ts`    | `Http/Routing/Middleware/Handler/Contract/RouteMatchedHandlerContract.ts`    |
+| `Http/Middleware/Handler/RouteMatchedHandler.ts`                     | `Http/Routing/Middleware/Handler/RouteMatchedHandler.ts`                     |
+| `Http/Middleware/Contract/RouteNotMatchedMiddlewareContract.ts`      | `Http/Routing/Middleware/Contract/RouteNotMatchedMiddlewareContract.ts`      |
+| `Http/Middleware/Handler/Contract/RouteNotMatchedHandlerContract.ts` | `Http/Routing/Middleware/Handler/Contract/RouteNotMatchedHandlerContract.ts` |
+| `Http/Middleware/Handler/RouteNotMatchedHandler.ts`                  | `Http/Routing/Middleware/Handler/RouteNotMatchedHandler.ts`                  |
+| `Http/Middleware/Contract/RouteDispatchedMiddlewareContract.ts`      | `Http/Routing/Middleware/Contract/RouteDispatchedMiddlewareContract.ts`      |
+| `Http/Middleware/Handler/Contract/RouteDispatchedHandlerContract.ts` | `Http/Routing/Middleware/Handler/Contract/RouteDispatchedHandlerContract.ts` |
+| `Http/Middleware/Handler/RouteDispatchedHandler.ts`                  | `Http/Routing/Middleware/Handler/RouteDispatchedHandler.ts`                  |
+| `HttpMiddlewareServiceId.RouteMatchedHandlerContract`                | `HttpRoutingServiceId.RouteMatchedHandlerContract`                           |
+| `HttpMiddlewareServiceId.RouteNotMatchedHandlerContract`             | `HttpRoutingServiceId.RouteNotMatchedHandlerContract`                        |
+| `HttpMiddlewareServiceId.RouteDispatchedHandlerContract`             | `HttpRoutingServiceId.RouteDispatchedHandlerContract`                        |
+
+```ts
+// Before
+import type { RouteMatchedMiddlewareContract } from '@valkyrjaio/valkyrja/Http/Middleware/Contract/RouteMatchedMiddlewareContract.ts';
+
+// After
+import type { RouteMatchedMiddlewareContract } from '@valkyrjaio/valkyrja/Http/Routing/Middleware/Contract/RouteMatchedMiddlewareContract.ts';
+```
+
 ### Validation
 
 #### The `Email` rule moves to the rules for text

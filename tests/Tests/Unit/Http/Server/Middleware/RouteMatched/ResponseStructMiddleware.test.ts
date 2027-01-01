@@ -18,7 +18,7 @@ import type { ServerRequestContract } from '../../../../../../../src/Valkyrja/Ht
 import type { ResponseContract } from '../../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
 import type { JsonResponseContract } from '../../../../../../../src/Valkyrja/Http/Message/Response/Contract/JsonResponseContract.ts';
 import type { RouteContract } from '../../../../../../../src/Valkyrja/Http/Routing/Data/Contract/RouteContract.ts';
-import type { RouteDispatchedHandlerContract } from '../../../../../../../src/Valkyrja/Http/Middleware/Handler/Contract/RouteDispatchedHandlerContract.ts';
+import type { RouteDispatchedHandlerContract } from '../../../../../../../src/Valkyrja/Http/Routing/Middleware/Handler/Contract/RouteDispatchedHandlerContract.ts';
 import type { ResponseStructContract } from '../../../../../../../src/Valkyrja/Http/Struct/Response/Contract/ResponseStructContract.ts';
 
 const request = {} as ServerRequestContract;

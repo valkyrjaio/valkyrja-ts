@@ -12,18 +12,15 @@ import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Cont
 import { HttpMiddlewareServiceId } from '../../../../../../src/Valkyrja/Http/Middleware/Constant/HttpMiddlewareServiceId.ts';
 import { RequestReceivedHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/RequestReceivedHandler.ts';
 import { ResponseSentHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/ResponseSentHandler.ts';
-import { RouteDispatchedHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/RouteDispatchedHandler.ts';
-import { RouteMatchedHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/RouteMatchedHandler.ts';
-import { RouteNotMatchedHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/RouteNotMatchedHandler.ts';
 import { SendingResponseHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/SendingResponseHandler.ts';
 import { ThrowableCaughtHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/ThrowableCaughtHandler.ts';
 import { HttpMiddlewareServiceProvider } from '../../../../../../src/Valkyrja/Http/Middleware/Provider/HttpMiddlewareServiceProvider.ts';
 
 describe('HttpMiddlewareServiceProvider', () => {
-    it('publishes all seven middleware handler ids', () => {
+    it('publishes all four middleware handler ids', () => {
         const publishers = new HttpMiddlewareServiceProvider().publishers();
 
-        expect(Object.keys(publishers)).toHaveLength(7);
+        expect(Object.keys(publishers)).toHaveLength(4);
     });
 
     it.each([
@@ -36,21 +33,6 @@ describe('HttpMiddlewareServiceProvider', () => {
             HttpMiddlewareServiceProvider.publishThrowableCaughtHandler,
             HttpMiddlewareServiceId.ThrowableCaughtHandlerContract,
             ThrowableCaughtHandler,
-        ],
-        [
-            HttpMiddlewareServiceProvider.publishRouteMatchedHandler,
-            HttpMiddlewareServiceId.RouteMatchedHandlerContract,
-            RouteMatchedHandler,
-        ],
-        [
-            HttpMiddlewareServiceProvider.publishRouteNotMatchedHandler,
-            HttpMiddlewareServiceId.RouteNotMatchedHandlerContract,
-            RouteNotMatchedHandler,
-        ],
-        [
-            HttpMiddlewareServiceProvider.publishRouteDispatchedHandler,
-            HttpMiddlewareServiceId.RouteDispatchedHandlerContract,
-            RouteDispatchedHandler,
         ],
         [
             HttpMiddlewareServiceProvider.publishSendingResponseHandler,

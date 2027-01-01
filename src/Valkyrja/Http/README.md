@@ -8,15 +8,15 @@ response to the Node response.
 
 The component holds seven sub-components:
 
-| Sub-component | Holds                                                                  |
-| :------------ | :--------------------------------------------------------------------- |
-| `Message`     | The request, the response, the URI, the headers, and the streams       |
-| `Routing`     | The routes, the matcher, the router, and the URL generator             |
-| `Middleware`  | The seven middleware stages and their handlers                         |
-| `Server`      | The request handler and the built-in middleware                        |
-| `Struct`      | The typed request and response shapes                                  |
-| `Client`      | The outgoing client contract                                           |
-| `Application` | The HTTP application contract and the HTTP component provider contract |
+| Sub-component | Holds                                                                              |
+| :------------ | :--------------------------------------------------------------------------------- |
+| `Message`     | The request, the response, the URI, the headers, and the streams                   |
+| `Routing`     | The routes, the matcher, the router, the URL generator, and the three route stages |
+| `Middleware`  | The other four middleware stages and their handlers                                |
+| `Server`      | The request handler and the built-in middleware                                    |
+| `Struct`      | The typed request and response shapes                                              |
+| `Client`      | The outgoing client contract                                                       |
+| `Application` | The HTTP application contract and the HTTP component provider contract             |
 
 ## Configuration and entry point
 
@@ -387,7 +387,8 @@ Warning: `JsonRequestStruct` throws
 ## The middleware pipeline
 
 Seven stages run in one request. Each stage has a middleware contract and a
-handler contract:
+handler contract. `Routing/Middleware` holds `RouteMatched`, `RouteNotMatched` and
+`RouteDispatched`, and `Middleware` holds the others:
 
 | Stage             | Middleware method   | Returns                                    |
 | :---------------- | :------------------ | :----------------------------------------- |
@@ -495,20 +496,21 @@ standards.
 
 ## Container bindings
 
-| Id                                             | Holds                                    |
-| :--------------------------------------------- | :--------------------------------------- |
-| `HttpServerServiceId.RequestHandlerContract`   | A `RequestHandler`                       |
-| `HttpMessageServiceId.ServerRequestContract`   | The current request                      |
-| `HttpMessageServiceId.ResponseFactoryContract` | A `ResponseFactory`                      |
-| `HttpRoutingServiceId.RouterContract`          | A `Router`                               |
-| `HttpRoutingServiceId.RouteCollectionContract` | A `RouteCollection`                      |
-| `HttpRoutingServiceId.RouteCollectorContract`  | An `AttributeRouteCollector`             |
-| `HttpRoutingServiceId.MatcherContract`         | A `Matcher`                              |
-| `HttpRoutingServiceId.ProcessorContract`       | A `Processor`                            |
-| `HttpRoutingServiceId.UrlContract`             | A `Url`                                  |
-| `HttpRoutingServiceId.RoutingResponseFactory`  | The routing response factory             |
-| `HttpRoutingServiceId.HttpRoutingData`         | The collection's `HttpRoutingData`       |
-| `HttpMiddlewareServiceId.*HandlerContract`     | One handler for each of the seven stages |
+| Id                                             | Holds                                          |
+| :--------------------------------------------- | :--------------------------------------------- |
+| `HttpServerServiceId.RequestHandlerContract`   | A `RequestHandler`                             |
+| `HttpMessageServiceId.ServerRequestContract`   | The current request                            |
+| `HttpMessageServiceId.ResponseFactoryContract` | A `ResponseFactory`                            |
+| `HttpRoutingServiceId.RouterContract`          | A `Router`                                     |
+| `HttpRoutingServiceId.RouteCollectionContract` | A `RouteCollection`                            |
+| `HttpRoutingServiceId.RouteCollectorContract`  | An `AttributeRouteCollector`                   |
+| `HttpRoutingServiceId.MatcherContract`         | A `Matcher`                                    |
+| `HttpRoutingServiceId.ProcessorContract`       | A `Processor`                                  |
+| `HttpRoutingServiceId.UrlContract`             | A `Url`                                        |
+| `HttpRoutingServiceId.RoutingResponseFactory`  | The routing response factory                   |
+| `HttpRoutingServiceId.HttpRoutingData`         | The collection's `HttpRoutingData`             |
+| `HttpRoutingServiceId.Route*HandlerContract`   | One handler for each of the three route stages |
+| `HttpMiddlewareServiceId.*HandlerContract`     | One handler for each of the other four stages  |
 
 Note that `HttpServerServiceId.ExceptionResponseHandlerContract` is declared,
 and no provider publishes it. `HttpRoutingServiceId.ListCommand` names the CLI

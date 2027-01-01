@@ -6,6 +6,9 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { RouteMatchedHandler } from '../Middleware/Handler/RouteMatchedHandler.ts';
+import { RouteNotMatchedHandler } from '../Middleware/Handler/RouteNotMatchedHandler.ts';
+import { RouteDispatchedHandler } from '../Middleware/Handler/RouteDispatchedHandler.ts';
 import { ApplicationServiceId } from '../../../Application/Constant/ApplicationServiceId.ts';
 import type { ApplicationContract } from '../../../Application/Kernel/Contract/ApplicationContract.ts';
 import type { ContainerContract } from '../../../Container/Manager/Contract/ContainerContract.ts';
@@ -14,9 +17,9 @@ import { HttpMessageServiceId } from '../../Message/Constant/HttpMessageServiceI
 import type { ResponseFactoryContract } from '../../Message/Response/Factory/Contract/ResponseFactoryContract.ts';
 import { HttpMiddlewareServiceId } from '../../Middleware/Constant/HttpMiddlewareServiceId.ts';
 import type { ResponseSentHandlerContract } from '../../Middleware/Handler/Contract/ResponseSentHandlerContract.ts';
-import type { RouteDispatchedHandlerContract } from '../../Middleware/Handler/Contract/RouteDispatchedHandlerContract.ts';
-import type { RouteMatchedHandlerContract } from '../../Middleware/Handler/Contract/RouteMatchedHandlerContract.ts';
-import type { RouteNotMatchedHandlerContract } from '../../Middleware/Handler/Contract/RouteNotMatchedHandlerContract.ts';
+import type { RouteDispatchedHandlerContract } from '../Middleware/Handler/Contract/RouteDispatchedHandlerContract.ts';
+import type { RouteMatchedHandlerContract } from '../Middleware/Handler/Contract/RouteMatchedHandlerContract.ts';
+import type { RouteNotMatchedHandlerContract } from '../Middleware/Handler/Contract/RouteNotMatchedHandlerContract.ts';
 import type { SendingResponseHandlerContract } from '../../Middleware/Handler/Contract/SendingResponseHandlerContract.ts';
 import type { ThrowableCaughtHandlerContract } from '../../Middleware/Handler/Contract/ThrowableCaughtHandlerContract.ts';
 import type { RouteCollectionContract } from '../Collection/Contract/RouteCollectionContract.ts';
@@ -49,6 +52,11 @@ export class HttpRoutingServiceProvider implements ServiceProviderContract {
             [HttpRoutingServiceId.ProcessorContract]: HttpRoutingServiceProvider.publishProcessor,
             [HttpRoutingServiceId.RoutingResponseFactory]: HttpRoutingServiceProvider.publishResponseFactory,
             [HttpRoutingServiceId.HttpRoutingData]: HttpRoutingServiceProvider.publishData,
+            [HttpRoutingServiceId.RouteMatchedHandlerContract]: HttpRoutingServiceProvider.publishRouteMatchedHandler,
+            [HttpRoutingServiceId.RouteNotMatchedHandlerContract]:
+                HttpRoutingServiceProvider.publishRouteNotMatchedHandler,
+            [HttpRoutingServiceId.RouteDispatchedHandlerContract]:
+                HttpRoutingServiceProvider.publishRouteDispatchedHandler,
         };
     }
 
@@ -62,14 +70,12 @@ export class HttpRoutingServiceProvider implements ServiceProviderContract {
                 container.getSingleton<ThrowableCaughtHandlerContract>(
                     HttpMiddlewareServiceId.ThrowableCaughtHandlerContract,
                 ),
-                container.getSingleton<RouteMatchedHandlerContract>(
-                    HttpMiddlewareServiceId.RouteMatchedHandlerContract,
-                ),
+                container.getSingleton<RouteMatchedHandlerContract>(HttpRoutingServiceId.RouteMatchedHandlerContract),
                 container.getSingleton<RouteNotMatchedHandlerContract>(
-                    HttpMiddlewareServiceId.RouteNotMatchedHandlerContract,
+                    HttpRoutingServiceId.RouteNotMatchedHandlerContract,
                 ),
                 container.getSingleton<RouteDispatchedHandlerContract>(
-                    HttpMiddlewareServiceId.RouteDispatchedHandlerContract,
+                    HttpRoutingServiceId.RouteDispatchedHandlerContract,
                 ),
                 container.getSingleton<SendingResponseHandlerContract>(
                     HttpMiddlewareServiceId.SendingResponseHandlerContract,
@@ -169,5 +175,26 @@ export class HttpRoutingServiceProvider implements ServiceProviderContract {
         }
 
         container.setSingleton(HttpRoutingServiceId.HttpRoutingData, collection.getData());
+    }
+
+    static publishRouteMatchedHandler(this: void, container: ContainerContract): void {
+        container.setSingleton<RouteMatchedHandlerContract>(
+            HttpRoutingServiceId.RouteMatchedHandlerContract,
+            new RouteMatchedHandler(container),
+        );
+    }
+
+    static publishRouteNotMatchedHandler(this: void, container: ContainerContract): void {
+        container.setSingleton<RouteNotMatchedHandlerContract>(
+            HttpRoutingServiceId.RouteNotMatchedHandlerContract,
+            new RouteNotMatchedHandler(container),
+        );
+    }
+
+    static publishRouteDispatchedHandler(this: void, container: ContainerContract): void {
+        container.setSingleton<RouteDispatchedHandlerContract>(
+            HttpRoutingServiceId.RouteDispatchedHandlerContract,
+            new RouteDispatchedHandler(container),
+        );
     }
 }
