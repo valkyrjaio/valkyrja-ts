@@ -12,6 +12,8 @@ import { StatusCode } from '../../../../../../../src/Valkyrja/Http/Message/Enum/
 import { HttpRedirectResponseException } from '../../../../../../../src/Valkyrja/Http/Message/Throwable/Exception/HttpRedirectResponseException.ts';
 import { Scheme } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Enum/Scheme.ts';
 import { Uri } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Uri.ts';
+import { HeaderCollection } from '../../../../../../../src/Valkyrja/Http/Message/Header/Collection/HeaderCollection.ts';
+import { Header } from '../../../../../../../src/Valkyrja/Http/Message/Header/Header.ts';
 import { HeaderName } from '../../../../../../../src/Valkyrja/Http/Message/Constant/HeaderName.ts';
 import { Response } from '../../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
 import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
@@ -52,6 +54,8 @@ describe('HttpRedirectResponseException', () => {
 
         expect(exception.getStatusCode()).toBe(StatusCode.FOUND);
         expect(exception.getUri().getPath()).toBe('/');
+        expect(exception.getUri().getUsername()).toBe('');
+        expect(exception.getUri().getPassword()).toBe('');
         expect(exception.getResponse()).not.toBeNull();
     });
 
@@ -60,6 +64,14 @@ describe('HttpRedirectResponseException', () => {
         const exception = new HttpRedirectResponseException(uri);
 
         expect(exception.getUri()).toBe(uri);
+    });
+
+    it('carries the given headers, also on its response', () => {
+        const headers = new HeaderCollection(new Header('Retry-After', '5'));
+        const exception = new HttpRedirectResponseException(null, null, headers);
+
+        expect(exception.getHeaders()).toBe(headers);
+        expect(exception.getResponse()?.getHeaders().getHeaderLine('Retry-After')).toBe('5');
     });
 
     it.for(VectorLoaderFixture.provide('http.message.throwable.exception.http-redirect-response-exception.construct'))(

@@ -8,6 +8,8 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { Mode } from '../../../../../../../src/Valkyrja/Http/Message/Stream/Enum/Mode.ts';
+import { Stream } from '../../../../../../../src/Valkyrja/Http/Message/Stream/Stream.ts';
 import { StreamFactory } from '../../../../../../../src/Valkyrja/Http/Message/Stream/Factory/StreamFactory.ts';
 import { HttpStreamStreamReadException } from '../../../../../../../src/Valkyrja/Http/Message/Stream/Throwable/Exception/HttpStreamStreamReadException.ts';
 import { HttpStreamStreamSeekException } from '../../../../../../../src/Valkyrja/Http/Message/Stream/Throwable/Exception/HttpStreamStreamSeekException.ts';
@@ -67,6 +69,14 @@ describe('StreamFactory', () => {
         expect(() => {
             StreamFactory.verifyTellResult(false);
         }).toThrow(HttpStreamStreamTellException);
+    });
+
+    it('returns an empty string for a stream that is not readable, and keeps its position', () => {
+        const stream = new Stream('', Mode.WRITE);
+        stream.write('ab');
+
+        expect(StreamFactory.toString(stream)).toBe('');
+        expect(stream.tell()).toBe(2);
     });
 
     it('returns an empty string when reading the contents fails', () => {
