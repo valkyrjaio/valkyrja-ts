@@ -15,12 +15,20 @@ import { Output } from '../../../../../../../src/Valkyrja/Cli/Interaction/Output
 import { RouteCollection } from '../../../../../../../src/Valkyrja/Cli/Routing/Collection/RouteCollection.ts';
 import { Route } from '../../../../../../../src/Valkyrja/Cli/Routing/Data/Route.ts';
 import { CheckCommandForTypoMiddleware } from '../../../../../../../src/Valkyrja/Cli/Server/Middleware/RouteNotMatched/CheckCommandForTypoMiddleware.ts';
+import { ExitCode } from '../../../../../../../src/Valkyrja/Cli/Interaction/Enum/ExitCode.ts';
+import { Router } from '../../../../../../../src/Valkyrja/Cli/Routing/Dispatcher/Router.ts';
+import { RouteNotMatchedHandler } from '../../../../../../../src/Valkyrja/Cli/Routing/Middleware/Handler/RouteNotMatchedHandler.ts';
+
+import { InteractionVectorFixture } from '../../../../../Fixtures/Cli/Vector/InteractionVectorFixture.ts';
+import { RouteVectorFixture } from '../../../../../Fixtures/Cli/Vector/RouteVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { OutputContract } from '../../../../../../../src/Valkyrja/Cli/Interaction/Output/Contract/OutputContract.ts';
 import type { RouteNotMatchedHandlerContract } from '../../../../../../../src/Valkyrja/Cli/Routing/Middleware/Handler/Contract/RouteNotMatchedHandlerContract.ts';
 import type { RouterContract } from '../../../../../../../src/Valkyrja/Cli/Routing/Dispatcher/Contract/RouterContract.ts';
 
-vi.mock('node:fs', () => ({ readSync: vi.fn() }));
+vi.mock('node:fs', async (importOriginal) => ({ ...(await importOriginal<object>()), readSync: vi.fn() }));
 
 const readSyncMock = vi.mocked(readSync);
 const stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
@@ -168,5 +176,28 @@ describe('CheckCommandForTypoMiddleware', () => {
         expect(text).toContain('(`build` or `no`)');
         expect(text).toContain('You answered: `no`');
         expect(router.dispatch).not.toHaveBeenCalled();
+    });
+
+    it.for(
+        VectorLoaderFixture.provide(
+            'cli.server.middleware.route-not-matched.check-command-for-typo-middleware.route-not-matched',
+        ),
+    )('route-not-matched: $id', async (vectorCase, context) => {
+        await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+            const vector = input as { routes: string[]; commandName: string; isInteractive?: boolean };
+            const collection = RouteVectorFixture.createCollection(vector.routes);
+            const output = new Output(vector.isInteractive, undefined, undefined, ExitCode.ERROR);
+            // No line arrives, so an interactive question takes its default answer.
+            feedStdin('');
+            const result = new CheckCommandForTypoMiddleware(
+                new Router(undefined, collection),
+                collection,
+            ).routeNotMatched(new Input(undefined, vector.commandName), output, new RouteNotMatchedHandler());
+            // The middleware passes on the output that it received, so the question shows in what reached standard output.
+            return {
+                asked: stdoutSpy.mock.calls.some(([text]) => String(text).includes('Did you mean to run')),
+                exitCode: InteractionVectorFixture.projectExitCode(result.getExitCode()),
+            };
+        });
     });
 });

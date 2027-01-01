@@ -17,6 +17,7 @@ import { Format } from '../../../../../src/Valkyrja/Cli/Interaction/Format/Forma
 import { StyleFormat } from '../../../../../src/Valkyrja/Cli/Interaction/Format/StyleFormat.ts';
 import { TextColorFormat } from '../../../../../src/Valkyrja/Cli/Interaction/Format/TextColorFormat.ts';
 import { Formatter } from '../../../../../src/Valkyrja/Cli/Interaction/Formatter/Formatter.ts';
+import { InputContract } from '../../../../../src/Valkyrja/Cli/Interaction/Input/Contract/InputContract.ts';
 import { Input } from '../../../../../src/Valkyrja/Cli/Interaction/Input/Input.ts';
 import { Answer } from '../../../../../src/Valkyrja/Cli/Interaction/Message/Answer.ts';
 import { Message } from '../../../../../src/Valkyrja/Cli/Interaction/Message/Message.ts';
@@ -29,7 +30,6 @@ import { VectorOperationExceptionFixture } from '../../Vector/VectorOperationExc
 
 import type { ArgumentContract } from '../../../../../src/Valkyrja/Cli/Interaction/Argument/Contract/ArgumentContract.ts';
 import type { FormatContract } from '../../../../../src/Valkyrja/Cli/Interaction/Format/Contract/FormatContract.ts';
-import type { InputContract } from '../../../../../src/Valkyrja/Cli/Interaction/Input/Contract/InputContract.ts';
 import type { AnswerContract } from '../../../../../src/Valkyrja/Cli/Interaction/Message/Contract/AnswerContract.ts';
 import type { MessageContract } from '../../../../../src/Valkyrja/Cli/Interaction/Message/Contract/MessageContract.ts';
 import type { OptionContract } from '../../../../../src/Valkyrja/Cli/Interaction/Option/Contract/OptionContract.ts';
@@ -164,6 +164,17 @@ export class InteractionVectorFixture {
         }
 
         return written;
+    }
+
+    /**
+     * Get an input that an operation returned, and fail the operation when the value is no input.
+     */
+    static requireInput(input: unknown): InputContract {
+        if (!InputContract.instanceOf(input)) {
+            throw new VectorOperationExceptionFixture('The operation returned a value that is not an input');
+        }
+
+        return input;
     }
 
     /**

@@ -20,6 +20,14 @@ import { InputHandler } from '../../../../../../src/Valkyrja/Cli/Server/Handler/
 import { CliInteractionServiceId } from '../../../../../../src/Valkyrja/Cli/Interaction/Constant/CliInteractionServiceId.ts';
 import { Exiter } from '../../../../../../src/Valkyrja/Cli/Server/Support/Exiter.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
+import { RouteCollection } from '../../../../../../src/Valkyrja/Cli/Routing/Collection/RouteCollection.ts';
+import { Router } from '../../../../../../src/Valkyrja/Cli/Routing/Dispatcher/Router.ts';
+
+import { InteractionVectorFixture } from '../../../../Fixtures/Cli/Vector/InteractionVectorFixture.ts';
+import { RouteVectorFixture } from '../../../../Fixtures/Cli/Vector/RouteVectorFixture.ts';
+import { StageInputMiddlewareFixture } from '../../../../Fixtures/Cli/Vector/StageInputMiddlewareFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { Mock } from 'vitest';
 
@@ -29,6 +37,8 @@ import type { ProcessExitingHandlerContract } from '../../../../../../src/Valkyr
 import type { InputReceivedHandlerContract } from '../../../../../../src/Valkyrja/Cli/Middleware/Handler/Contract/InputReceivedHandlerContract.ts';
 import type { ThrowableCaughtHandlerContract } from '../../../../../../src/Valkyrja/Cli/Middleware/Handler/Contract/ThrowableCaughtHandlerContract.ts';
 import type { RouterContract } from '../../../../../../src/Valkyrja/Cli/Routing/Dispatcher/Contract/RouterContract.ts';
+import type { InputVectorContract } from '../../../../Fixtures/Cli/Vector/Contract/InputVectorContract.ts';
+import type { RouteVectorContract } from '../../../../Fixtures/Cli/Vector/Contract/RouteVectorContract.ts';
 
 const stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
 
@@ -802,4 +812,40 @@ describe('InputHandler', () => {
             expect(processExiting.mock.calls[0]?.[0]).toBe(arrived);
         });
     });
+
+    it.for(VectorLoaderFixture.provide('cli.server.handler.input-handler.handle'))(
+        'handle: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as {
+                    routes: (RouteVectorContract & { handler?: 'throws' })[];
+                    input: InputVectorContract;
+                };
+                const collection = new RouteCollection().add(
+                    ...vector.routes.map((route) =>
+                        RouteVectorFixture.createRoute(route, () => {
+                            if (route.handler === 'throws') {
+                                throw new Error('The handler threw');
+                            }
+                            return new Output();
+                        }),
+                    ),
+                );
+                const container = new Container();
+                const output = new InputHandler(container, new Router(container, collection)).handle(
+                    InteractionVectorFixture.createInput(vector.input),
+                );
+                return { exitCode: InteractionVectorFixture.projectExitCode(output.getExitCode()) };
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.server.handler.input-handler.run'))(
+        'run: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                StageInputMiddlewareFixture.run(input),
+            );
+        },
+    );
 });

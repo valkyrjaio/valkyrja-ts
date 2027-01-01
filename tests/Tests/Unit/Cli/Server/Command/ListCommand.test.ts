@@ -18,6 +18,11 @@ import { OptionParameter } from '../../../../../../src/Valkyrja/Cli/Routing/Data
 import { Route } from '../../../../../../src/Valkyrja/Cli/Routing/Data/Route.ts';
 import { ListCommand } from '../../../../../../src/Valkyrja/Cli/Server/Command/ListCommand.ts';
 
+import { InteractionVectorFixture } from '../../../../Fixtures/Cli/Vector/InteractionVectorFixture.ts';
+import { RouteVectorFixture } from '../../../../Fixtures/Cli/Vector/RouteVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
 import type { OutputContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Contract/OutputContract.ts';
 
 const handler = (): OutputContract => new OutputFactory().createOutput();
@@ -122,6 +127,26 @@ describe('ListCommand', () => {
             expect(text.slice(text.indexOf('Commands'))).toBe(
                 [heading, '  app:build', '    - Build the app', '  app:test', '    - Test the app', '', ''].join('\n'),
             );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.server.command.list-command.run'))(
+        'run: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as { routes: string[]; namespace: string | null };
+                const route = RouteVectorFixture.createRoute({
+                    name: 'list',
+                    options: [{ name: 'namespace', options: vector.namespace === null ? [] : [vector.namespace] }],
+                });
+                const output = new ListCommand(
+                    new CliConfig(),
+                    route,
+                    RouteVectorFixture.createCollection(vector.routes),
+                    new OutputFactory(),
+                ).run();
+                return { exitCode: InteractionVectorFixture.projectExitCode(output.getExitCode()) };
+            });
         },
     );
 });

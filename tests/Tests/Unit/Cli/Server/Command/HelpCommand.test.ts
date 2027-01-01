@@ -23,6 +23,11 @@ import { OptionMode } from '../../../../../../src/Valkyrja/Cli/Routing/Enum/Opti
 import { OptionValueMode } from '../../../../../../src/Valkyrja/Cli/Routing/Enum/OptionValueMode.ts';
 import { HelpCommand } from '../../../../../../src/Valkyrja/Cli/Server/Command/HelpCommand.ts';
 
+import { InteractionVectorFixture } from '../../../../Fixtures/Cli/Vector/InteractionVectorFixture.ts';
+import { RouteVectorFixture } from '../../../../Fixtures/Cli/Vector/RouteVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
 import type { OutputContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Contract/OutputContract.ts';
 
 const handler = (): OutputContract => new OutputFactory().createOutput();
@@ -217,4 +222,24 @@ describe('HelpCommand', () => {
             `Description:\n  ${words}\n  123456789\n`,
         );
     });
+
+    it.for(VectorLoaderFixture.provide('cli.server.command.help-command.run'))(
+        'run: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as { routes: string[]; command: string };
+                const route = RouteVectorFixture.createRoute({
+                    name: 'help',
+                    options: [{ name: 'command', options: [vector.command] }],
+                });
+                const output = new HelpCommand(
+                    new CliConfig(),
+                    route,
+                    RouteVectorFixture.createCollection(vector.routes),
+                    outputFactory(),
+                ).run();
+                return { exitCode: InteractionVectorFixture.projectExitCode(output.getExitCode()) };
+            });
+        },
+    );
 });
