@@ -20,9 +20,9 @@ import { HttpMessageServiceId } from '../../../../../../src/Valkyrja/Http/Messag
 import { ResponseFactory } from '../../../../../../src/Valkyrja/Http/Message/Response/Factory/ResponseFactory.ts';
 import { HttpMiddlewareServiceId } from '../../../../../../src/Valkyrja/Http/Middleware/Constant/HttpMiddlewareServiceId.ts';
 import { ResponseSentHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/ResponseSentHandler.ts';
-import { RouteDispatchedHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/RouteDispatchedHandler.ts';
-import { RouteMatchedHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/RouteMatchedHandler.ts';
-import { RouteNotMatchedHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/RouteNotMatchedHandler.ts';
+import { RouteDispatchedHandler } from '../../../../../../src/Valkyrja/Http/Routing/Middleware/Handler/RouteDispatchedHandler.ts';
+import { RouteMatchedHandler } from '../../../../../../src/Valkyrja/Http/Routing/Middleware/Handler/RouteMatchedHandler.ts';
+import { RouteNotMatchedHandler } from '../../../../../../src/Valkyrja/Http/Routing/Middleware/Handler/RouteNotMatchedHandler.ts';
 import { SendingResponseHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/SendingResponseHandler.ts';
 import { ThrowableCaughtHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/ThrowableCaughtHandler.ts';
 import { RouteCollection } from '../../../../../../src/Valkyrja/Http/Routing/Collection/RouteCollection.ts';
@@ -102,7 +102,7 @@ describe('HttpRoutingServiceProvider', () => {
     it('publishes all routing ids', () => {
         const publishers = new HttpRoutingServiceProvider().publishers();
 
-        expect(Object.keys(publishers)).toHaveLength(8);
+        expect(Object.keys(publishers)).toHaveLength(11);
     });
 
     it('publishAttributeRouteCollector registers the attribute collector', () => {
@@ -204,13 +204,13 @@ describe('HttpRoutingServiceProvider', () => {
             HttpMiddlewareServiceId.ThrowableCaughtHandlerContract,
             new ThrowableCaughtHandler(container),
         );
-        container.setSingleton(HttpMiddlewareServiceId.RouteMatchedHandlerContract, new RouteMatchedHandler(container));
+        container.setSingleton(HttpRoutingServiceId.RouteMatchedHandlerContract, new RouteMatchedHandler(container));
         container.setSingleton(
-            HttpMiddlewareServiceId.RouteNotMatchedHandlerContract,
+            HttpRoutingServiceId.RouteNotMatchedHandlerContract,
             new RouteNotMatchedHandler(container),
         );
         container.setSingleton(
-            HttpMiddlewareServiceId.RouteDispatchedHandlerContract,
+            HttpRoutingServiceId.RouteDispatchedHandlerContract,
             new RouteDispatchedHandler(container),
         );
         container.setSingleton(
@@ -257,5 +257,29 @@ describe('HttpRoutingServiceProvider', () => {
 
         const collection = container.getSingleton<RouteCollection>(HttpRoutingServiceId.RouteCollectionContract);
         expect(collection.hasName('welcome')).toBe(true);
+    });
+
+    it.each([
+        [
+            HttpRoutingServiceProvider.publishRouteMatchedHandler,
+            HttpRoutingServiceId.RouteMatchedHandlerContract,
+            RouteMatchedHandler,
+        ],
+        [
+            HttpRoutingServiceProvider.publishRouteNotMatchedHandler,
+            HttpRoutingServiceId.RouteNotMatchedHandlerContract,
+            RouteNotMatchedHandler,
+        ],
+        [
+            HttpRoutingServiceProvider.publishRouteDispatchedHandler,
+            HttpRoutingServiceId.RouteDispatchedHandlerContract,
+            RouteDispatchedHandler,
+        ],
+    ])('registers the route stage handler singleton', (publish, id, handlerClass) => {
+        const container = new Container();
+
+        publish(container);
+
+        expect(container.getSingleton(id)).toBeInstanceOf(handlerClass);
     });
 });

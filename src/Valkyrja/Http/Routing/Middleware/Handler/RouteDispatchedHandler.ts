@@ -6,11 +6,11 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import type { ServerRequestContract } from '../../Message/Request/Contract/ServerRequestContract.ts';
-import type { ResponseContract } from '../../Message/Response/Contract/ResponseContract.ts';
-import type { RouteContract } from '../../Routing/Data/Contract/RouteContract.ts';
+import type { ServerRequestContract } from '../../../Message/Request/Contract/ServerRequestContract.ts';
+import type { ResponseContract } from '../../../Message/Response/Contract/ResponseContract.ts';
+import type { RouteContract } from '../../Data/Contract/RouteContract.ts';
 import type { RouteDispatchedMiddlewareContract } from '../Contract/RouteDispatchedMiddlewareContract.ts';
-import { Handler } from './Abstract/Handler.ts';
+import { Handler } from '../../../Middleware/Handler/Abstract/Handler.ts';
 import type { RouteDispatchedHandlerContract } from './Contract/RouteDispatchedHandlerContract.ts';
 
 export class RouteDispatchedHandler

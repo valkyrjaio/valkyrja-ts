@@ -17,4 +17,10 @@ export class HttpRoutingServiceId {
     static readonly RouteContract = 'Valkyrja.Http.Routing.Data.RouteContract' as const;
     static readonly HttpRoutingData = 'Valkyrja.Http.Routing.Data.HttpRoutingData' as const;
     static readonly ListCommand = 'Valkyrja.Http.Routing.Cli.Command.ListCommand' as const;
+    static readonly RouteMatchedHandlerContract =
+        'Valkyrja.Http.Routing.Middleware.Handler.RouteMatchedHandlerContract' as const;
+    static readonly RouteNotMatchedHandlerContract =
+        'Valkyrja.Http.Routing.Middleware.Handler.RouteNotMatchedHandlerContract' as const;
+    static readonly RouteDispatchedHandlerContract =
+        'Valkyrja.Http.Routing.Middleware.Handler.RouteDispatchedHandlerContract' as const;
 }

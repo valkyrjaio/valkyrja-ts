@@ -8,11 +8,11 @@
 
 import { describe, expect, it, vi } from 'vitest';
 
-import { Response } from '../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
-import { RouteNotMatchedHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/RouteNotMatchedHandler.ts';
-import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
+import { Response } from '../../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
+import { RouteNotMatchedHandler } from '../../../../../../../src/Valkyrja/Http/Routing/Middleware/Handler/RouteNotMatchedHandler.ts';
+import { Container } from '../../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 
-import type { ServerRequestContract } from '../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
+import type { ServerRequestContract } from '../../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
 
 const request = {} as ServerRequestContract;
 
