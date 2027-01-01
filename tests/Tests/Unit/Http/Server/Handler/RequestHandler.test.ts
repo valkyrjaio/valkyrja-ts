@@ -12,9 +12,11 @@ import { StatusCode } from '../../../../../../src/Valkyrja/Http/Message/Enum/Sta
 import { Header } from '../../../../../../src/Valkyrja/Http/Message/Header/Header.ts';
 import { HeaderCollection } from '../../../../../../src/Valkyrja/Http/Message/Header/Collection/HeaderCollection.ts';
 import { Response } from '../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
+import { Stream } from '../../../../../../src/Valkyrja/Http/Message/Stream/Stream.ts';
 import { HttpResponseException } from '../../../../../../src/Valkyrja/Http/Message/Throwable/Exception/HttpResponseException.ts';
 import { Route } from '../../../../../../src/Valkyrja/Http/Routing/Data/Route.ts';
 import { RequestHandler } from '../../../../../../src/Valkyrja/Http/Server/Handler/RequestHandler.ts';
+import { HttpMessageServiceId } from '../../../../../../src/Valkyrja/Http/Message/Constant/HttpMessageServiceId.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 
 import type { ServerResponse } from 'node:http';
@@ -91,7 +93,10 @@ describe('RequestHandler', () => {
             } as unknown as RouterContract,
         });
 
-        expect(handler.handle(request).getStatusCode()).toBe(StatusCode.INTERNAL_SERVER_ERROR);
+        const response = handler.handle(request);
+
+        expect(response.getStatusCode()).toBe(StatusCode.INTERNAL_SERVER_ERROR);
+        expect(response.getBody().getContents()).toBe('Unknown Server Error Occurred');
     });
 
     it('keeps the error response when a throwable-caught middleware throws', () => {
@@ -114,6 +119,36 @@ describe('RequestHandler', () => {
         expect(response.getStatusCode()).toBe(StatusCode.NOT_FOUND);
         expect(container.getSingleton(Response.name)).toBe(response);
         expect(throwableCaught).toHaveBeenCalledTimes(1);
+    });
+
+    it('registers the request before the request-received middleware runs', () => {
+        const container = new Container();
+        const resolved: unknown[] = [];
+        const { handler } = build({
+            container,
+            requestReceivedHandler: {
+                requestReceived: (req: ServerRequestContract): ServerRequestContract => {
+                    resolved.push(container.getSingleton(HttpMessageServiceId.ServerRequestContract));
+
+                    return req;
+                },
+            } as RequestReceivedHandlerContract,
+        });
+
+        handler.handle(request);
+
+        expect(resolved).toStrictEqual([request]);
+    });
+
+    it('sends the whole body when a stage read it already', () => {
+        const response = new Response(new Stream('the whole body'));
+        response.getBody().getContents();
+        const { handler } = build({ router: { dispatch: () => response } as unknown as RouterContract });
+        const nodeResponse = { statusCode: 0, statusMessage: '', setHeader: vi.fn(), end: vi.fn() };
+
+        handler.run(request, nodeResponse as never);
+
+        expect(nodeResponse.end).toHaveBeenCalledWith('the whole body');
     });
 
     it('gives the default router its own container', () => {
@@ -162,15 +197,19 @@ describe('RequestHandler', () => {
     });
 
     it('builds a default error response for an HttpResponseException without a response', () => {
+        const exception = new HttpResponseException(StatusCode.BAD_REQUEST, 'bad');
         const { handler } = build({
             router: {
                 dispatch: () => {
-                    throw new HttpResponseException(StatusCode.BAD_REQUEST, 'bad');
+                    throw exception;
                 },
             } as unknown as RouterContract,
         });
 
-        expect(handler.handle(request).getStatusCode()).toBe(StatusCode.BAD_REQUEST);
+        const response = handler.handle(request);
+
+        expect(response.getStatusCode()).toBe(StatusCode.BAD_REQUEST);
+        expect(response.getBody().getContents()).toBe(`Unknown Server Error Occurred - ${exception.getTraceCode()}`);
     });
 
     it('rethrows in debug mode', () => {
