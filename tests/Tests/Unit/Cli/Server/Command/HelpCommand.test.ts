@@ -12,7 +12,6 @@ import { CliConfig } from '../../../../../../src/Valkyrja/Application/Data/CliCo
 import { CliInteractionConfig } from '../../../../../../src/Valkyrja/Cli/Interaction/Data/CliInteractionConfig.ts';
 import { ExitCode } from '../../../../../../src/Valkyrja/Cli/Interaction/Enum/ExitCode.ts';
 import { Message } from '../../../../../../src/Valkyrja/Cli/Interaction/Message/Message.ts';
-import type { MessageContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Message/Contract/MessageContract.ts';
 import { Option } from '../../../../../../src/Valkyrja/Cli/Interaction/Option/Option.ts';
 import { OutputFactory } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Factory/OutputFactory.ts';
 import { RouteCollection } from '../../../../../../src/Valkyrja/Cli/Routing/Collection/RouteCollection.ts';
@@ -40,12 +39,6 @@ function textOf(output: OutputContract): string {
         .getMessages()
         .map((message) => message.getFormattedText())
         .join('');
-}
-
-class TestableHelpCommand extends HelpCommand {
-    public indent(message: Message): MessageContract {
-        return this.getIndentedText(message);
-    }
 }
 
 describe('HelpCommand', () => {
@@ -118,15 +111,32 @@ describe('HelpCommand', () => {
         expect(HelpCommand.help().getText()).toContain('help');
     });
 
-    it('wraps empty indented text without a trailing line', () => {
-        const command = new TestableHelpCommand(
-            new CliConfig(),
-            helpRouteFor('x'),
-            new RouteCollection(),
-            outputFactory(),
-        );
+    it('indents the description, the usage and the help text', () => {
+        const target = new Route('simple', 'A simple command', handler).withHelpText(() => new Message('Run it.'));
+        const collection = new RouteCollection().add(target);
 
-        expect(command.indent(new Message('')).getText()).toBe('');
+        const output = new HelpCommand(new CliConfig(), helpRouteFor('simple'), collection, outputFactory()).run();
+        const text = output
+            .getMessages()
+            .map((message) => message.getText())
+            .join('');
+
+        expect(text).toContain('Description:\n  A simple command\n');
+        expect(text).toContain('Usage:\n  simple [global options]\n');
+        expect(text).toContain('Help:\n  Run it.\n');
+    });
+
+    it('wraps a long text after 100 characters, and indents every line', () => {
+        const words = (count: number): string => Array<string>(count).fill('abcdefghi').join(' ');
+        // The indent of the first line counts, so a word of 8 characters fills its 100 characters
+        const target = new Route('simple', `${words(9)} 12345678 ${words(11)}`, handler);
+        const collection = new RouteCollection().add(target);
+
+        const output = new HelpCommand(new CliConfig(), helpRouteFor('simple'), collection, outputFactory()).run();
+
+        expect(output.getMessages().map((message) => message.getText())).toContain(
+            `Description:\n  ${words(9)} 12345678\n  ${words(10)}\n  abcdefghi`,
+        );
     });
 
     it('reports the miss when the route declares no command option', () => {

@@ -290,23 +290,22 @@ export class HelpCommand {
     protected getIndentedText(message: MessageContract): MessageContract {
         const spaces = '  ';
         const maxWidth = 100;
-        const words = (spaces + message.getText()).split(' ');
         const lines: string[] = [];
-        let currentLine = '';
+        let currentLine: string = spaces;
 
-        for (const word of words) {
-            if (currentLine.length + word.length + 1 <= maxWidth) {
-                currentLine += (currentLine ? ' ' : '') + word;
+        for (const [index, word] of message.getText().split(' ').entries()) {
+            if (index === 0) {
+                currentLine += word;
+            } else if (currentLine.length + word.length + 1 <= maxWidth) {
+                currentLine += ' ' + word;
             } else {
                 lines.push(currentLine);
-                currentLine = spaces + word;
+                currentLine = word;
             }
         }
 
-        if (currentLine) {
-            lines.push(currentLine);
-        }
+        lines.push(currentLine);
 
-        return message.withText(lines.join('\n'));
+        return message.withText(lines.join('\n' + spaces));
     }
 }
