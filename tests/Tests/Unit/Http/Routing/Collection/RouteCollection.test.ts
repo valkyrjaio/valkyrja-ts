@@ -224,11 +224,36 @@ describe('RouteCollection', () => {
         ]);
     });
 
-    it('lists the static routes alone of one method', () => {
+    it('lists the static and the dynamic routes of one method', () => {
         const collection = collectionWithRoutes();
 
-        expect(Object.keys(collection.getAll(RequestMethod.GET))).toStrictEqual(['users.index', 'any.route']);
+        expect(Object.keys(collection.getAll(RequestMethod.GET))).toStrictEqual([
+            'users.index',
+            'any.route',
+            'users.show',
+        ]);
+        expect(collection.getPaths(RequestMethod.GET)).toStrictEqual({
+            '/users': 'users.index',
+            '/any': 'any.route',
+            '/users/{id}': 'users.show',
+        });
         expect(Object.keys(collection.getAll(RequestMethod.DELETE))).toStrictEqual(['any.route']);
         expect(new RouteCollection().getAll(RequestMethod.GET)).toStrictEqual({});
+    });
+
+    it('lists the static routes before the dynamic routes', () => {
+        const collection = new RouteCollection();
+        collection.add(new DynamicRoute('/users/{id}', 'users.show', '/a', [], handler, [RequestMethod.GET]));
+        collection.add(new Route('/users', 'users.index', handler, [RequestMethod.GET]));
+        collection.add(new Route('/posts', 'posts.create', handler, [RequestMethod.POST]));
+
+        expect(Object.keys(collection.getAll(RequestMethod.GET))).toStrictEqual(['users.index', 'users.show']);
+        expect(Object.keys(collection.getPaths(RequestMethod.GET))).toStrictEqual(['/users', '/users/{id}']);
+        expect(Object.keys(collection.getAll(RequestMethod.ANY))).toStrictEqual([
+            'users.index',
+            'posts.create',
+            'users.show',
+        ]);
+        expect(Object.keys(collection.getPaths(RequestMethod.ANY))).toStrictEqual(['/users', '/posts', '/users/{id}']);
     });
 });
