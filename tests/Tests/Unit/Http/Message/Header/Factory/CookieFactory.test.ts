@@ -26,10 +26,10 @@ describe('CookieFactory', () => {
     });
 
     it.each([
-        ['a=%; b=2', { a: '%', b: '2' }],
-        ['a=%zz%41', { a: '%zzA' }],
-        ['a=%FF', { a: '\uFFFD' }],
-        ['a=caf%C3%A9', { a: 'café' }],
+        ['a=%; b=2', { a: ['%'], b: ['2'] }],
+        ['a=%zz%41', { a: ['%zzA'] }],
+        ['a=%FF', { a: ['\uFFFD'] }],
+        ['a=caf%C3%A9', { a: ['café'] }],
     ])('reads the malformed or wide escapes of %j', (header, cookies) => {
         expect(CookieFactory.parseCookieHeader(header)).toStrictEqual(cookies);
     });
