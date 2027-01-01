@@ -19,7 +19,7 @@ import { ParsedJsonParamCollection } from '../../Param/ParsedJsonParamCollection
 import { UploadedFileCollection } from '../../File/Collection/UploadedFileCollection.ts';
 import { CookieFactory } from '../../Header/Factory/CookieFactory.ts';
 import { ProtocolVersion } from '../../Enum/ProtocolVersion.ts';
-import { RequestMethod } from '../../Enum/RequestMethod.ts';
+import { requestMethodFrom } from '../../Enum/RequestMethod.ts';
 import { Stream } from '../../Stream/Stream.ts';
 import { UriFactory } from '../../Uri/Factory/UriFactory.ts';
 
@@ -87,7 +87,7 @@ export abstract class RequestFactory {
         };
 
         const protocol = RequestFactory.getProtocolVersion(req.httpVersion);
-        const method = RequestMethod[(req.method ?? 'GET').toUpperCase() as keyof typeof RequestMethod];
+        const method = requestMethodFrom(req.method ?? 'GET');
 
         return new ServerRequest(
             uri,
