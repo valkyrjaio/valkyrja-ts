@@ -199,4 +199,13 @@ describe('Route', () => {
         expect(route.getOptionValue('format', 'none')).toBe('csv');
         expect(() => route.getOption('missing')).toThrow('`missing`');
     });
+
+    it('has no middleware by default', () => {
+        const route = new Route('name', 'description', handler);
+
+        expect(route.getRouteMatchedMiddleware()).toStrictEqual([]);
+        expect(route.getRouteDispatchedMiddleware()).toStrictEqual([]);
+        expect(route.getThrowableCaughtMiddleware()).toStrictEqual([]);
+        expect(route.getProcessExitingMiddleware()).toStrictEqual([]);
+    });
 });
