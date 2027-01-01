@@ -265,6 +265,7 @@ describe('Container', () => {
         container.bind('KeptService', (c) => ServiceFixture.make(c));
         container.bindAlias('keptAlias', 'KeptService');
         container.register(new PublishingProviderFixture());
+        container.bindAlias('movedAlias', 'KeptService');
         container.bind('Replaced', (c) => ServiceFixture.make(c));
         container.setFromData(
             new ContainerData({
@@ -275,6 +276,7 @@ describe('Container', () => {
         const incoming = new Container();
         incoming.bindSingleton('NewSingleton', (c) => SingletonFixture.make(c));
         incoming.bind('Replaced', (c) => SingletonFixture.make(c));
+        incoming.bindAlias('movedAlias', 'Replaced');
         incoming.register(new ProviderFixture());
         incoming.setFromData(
             new ContainerData({
@@ -290,6 +292,7 @@ describe('Container', () => {
         expect(container.isDeferred(ProviderFixture.PROVIDED_ID)).toBe(true);
         expect(container.getService('Replaced')).toBeInstanceOf(SingletonFixture);
         expect(container.getService('Published')).toBeInstanceOf(SingletonFixture);
+        expect(container.getAliased('movedAlias')).toBeInstanceOf(SingletonFixture);
     });
 
     it('constructs from existing data', () => {
