@@ -25,6 +25,7 @@ import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Cont
 
 import type { Mock } from 'vitest';
 
+import type { HeaderContract } from '../../../../../../src/Valkyrja/Http/Message/Header/Contract/HeaderContract.ts';
 import type { ServerRequestContract } from '../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
 import type { ResponseContract } from '../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
 import type { RequestReceivedHandlerContract } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/Contract/RequestReceivedHandlerContract.ts';
@@ -266,6 +267,26 @@ describe('RequestHandler', () => {
         } finally {
             server.close();
         }
+    });
+
+    it('lets a subclass replace each step that sends the headers', () => {
+        const sent: string[] = [];
+        class StepHandler extends RequestHandler {
+            protected override sendHeader(header: HeaderContract): void {
+                sent.push(`header ${header.getName()}`);
+            }
+
+            protected override sendCookies(header: HeaderContract): void {
+                sent.push(`cookies ${header.getName()}`);
+            }
+        }
+        const headers = new HeaderCollection(new Header('X-Test', 'a'), new Header('Set-Cookie', 'a=1', 'b=2'));
+
+        new StepHandler().send(new Response(undefined, StatusCode.OK, headers), {
+            end: vi.fn(),
+        } as unknown as ServerResponse);
+
+        expect(sent).toStrictEqual(['header X-Test', 'cookies Set-Cookie']);
     });
 
     it('runs the full request lifecycle', () => {

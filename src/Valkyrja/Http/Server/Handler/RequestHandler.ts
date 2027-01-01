@@ -21,6 +21,7 @@ import { ThrowableCaughtHandler } from '../../Middleware/Handler/ThrowableCaught
 import { Router } from '../../Routing/Dispatcher/Router.ts';
 
 import type { ContainerContract } from '../../../Container/Manager/Contract/ContainerContract.ts';
+import type { HeaderContract } from '../../Message/Header/Contract/HeaderContract.ts';
 import type { ServerRequestContract } from '../../Message/Request/Contract/ServerRequestContract.ts';
 import type { ResponseContract } from '../../Message/Response/Contract/ResponseContract.ts';
 import type { RequestReceivedHandlerContract } from '../../Middleware/Handler/Contract/RequestReceivedHandlerContract.ts';
@@ -74,17 +75,7 @@ export class RequestHandler implements RequestHandlerContract {
         nodeResponse.statusCode = statusCode;
         nodeResponse.statusMessage = response.getReasonPhrase();
 
-        const headers = response.getHeaders().getAll();
-
-        for (const header of Object.values(headers)) {
-            // A browser does not split a Set-Cookie line, so each cookie needs its own
-            const lines =
-                header.getNormalizedName() === 'set-cookie'
-                    ? header.getValues().map((value) => header.withValues(value).getHeaderLine())
-                    : header.getHeaderLine();
-
-            nodeResponse.setHeader(header.getName(), lines);
-        }
+        this.sendHeaders(response, nodeResponse);
 
         const body = response.getBody();
         body.rewind();
@@ -111,6 +102,36 @@ export class RequestHandler implements RequestHandlerContract {
     /**
      * Get the request that was dispatched.
      */
+    /**
+     * Send the headers of a response.
+     */
+    protected sendHeaders(response: ResponseContract, nodeResponse: ServerResponse): void {
+        for (const header of Object.values(response.getHeaders().getAll())) {
+            if (header.getNormalizedName() === 'set-cookie') {
+                this.sendCookies(header, nodeResponse);
+            } else {
+                this.sendHeader(header, nodeResponse);
+            }
+        }
+    }
+
+    /**
+     * Send one header.
+     */
+    protected sendHeader(header: HeaderContract, nodeResponse: ServerResponse): void {
+        nodeResponse.setHeader(header.getName(), header.getHeaderLine());
+    }
+
+    /**
+     * Send each value of a Set-Cookie header.
+     */
+    protected sendCookies(header: HeaderContract, nodeResponse: ServerResponse): void {
+        // A browser does not split a Set-Cookie line, so each cookie needs its own
+        const lines = header.getValues().map((value) => header.withValues(value).getHeaderLine());
+
+        nodeResponse.setHeader(header.getName(), lines);
+    }
+
     protected getDispatchedRequest(request: ServerRequestContract): ServerRequestContract {
         // RequestReceived middleware can replace the request, and the container holds the one the router got.
         return this.container.isSingleton(HttpMessageServiceId.ServerRequestContract)
