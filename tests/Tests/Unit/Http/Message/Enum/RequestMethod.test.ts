@@ -8,7 +8,12 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { RequestMethod, allRequestMethods } from '../../../../../../src/Valkyrja/Http/Message/Enum/RequestMethod.ts';
+import {
+    RequestMethod,
+    allRequestMethods,
+    requestMethodFrom,
+} from '../../../../../../src/Valkyrja/Http/Message/Enum/RequestMethod.ts';
+import { HttpRequestInvalidMethodException } from '../../../../../../src/Valkyrja/Http/Message/Request/Throwable/Exception/HttpRequestInvalidMethodException.ts';
 import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
 import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
@@ -28,6 +33,14 @@ describe('RequestMethod', () => {
         expect(methods).toHaveLength(9);
     });
 
+    it('finds a method by its value', () => {
+        expect(requestMethodFrom('GET')).toBe(RequestMethod.GET);
+    });
+
+    it.each(['', 'get', 'PURGE'])('rejects the unknown method %j', (value) => {
+        expect(() => requestMethodFrom(value)).toThrow(HttpRequestInvalidMethodException);
+    });
+
     it.for(VectorLoaderFixture.provide('http.message.enum.request-method.all'))(
         'all: $id',
         async (vectorCase, context) => {
@@ -38,9 +51,7 @@ describe('RequestMethod', () => {
     it.for(VectorLoaderFixture.provide('http.message.enum.request-method.from'))(
         'from: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, () =>
-                VectorAssertFixture.unsupported('TS has no RequestMethod.from'),
-            );
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => requestMethodFrom(String(input)));
         },
     );
 });

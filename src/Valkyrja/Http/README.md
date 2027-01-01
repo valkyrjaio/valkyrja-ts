@@ -306,7 +306,8 @@ socket's `encrypted` flag, parses the cookie header, and reads the query from a
 
 `RequestMethod` holds `GET`, `HEAD`, `POST`, `PUT`, `DELETE`, `CONNECT`,
 `OPTIONS`, `TRACE`, `PATCH`, and `ANY`. `allRequestMethods()` returns the nine
-real methods, and it omits `ANY`.
+real methods, and it omits `ANY`. `requestMethodFrom()` returns the method that a
+value names, and it throws for an unknown value.
 
 The `Message` sub-component also holds the `Uri`, the `Header` collection, the
 `Stream` classes, the `Param` collections, and the uploaded `File` classes.
@@ -364,6 +365,8 @@ The status class functions follow RFC 9110: `statusCodeIsRedirect` covers
 3xx, `statusCodeIsClientError` covers 4xx, `statusCodeIsServerError` covers
 5xx, and `statusCodeIsError` covers 4xx and 5xx together.
 `ProtocolVersion`, `Scheme`, and `SameSite` hold the other message enums.
+`protocolVersionFrom()` returns the version that a value names, and it throws for
+an unknown value.
 
 ## Structs
 
