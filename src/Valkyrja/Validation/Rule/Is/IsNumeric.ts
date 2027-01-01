@@ -8,8 +8,8 @@
 
 import { Rule } from '../Abstract/Rule.ts';
 
-// `Number()` reads empty text as 0 and reads hexadecimal text, so a pattern decides what is decimal.
-const DECIMAL = /^[ \t\n\r\v\f]*[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?[ \t\n\r\v\f]*$/;
+// `Number()` also reads blank, hexadecimal and `Infinity` text, so this pattern admits only the characters of a decimal.
+const DECIMAL_CHARACTERS = /^[ \t\n\r\v\f]*[-+.\d][-+.\de]*[ \t\n\r\v\f]*$/i;
 
 export class IsNumeric extends Rule {
     isValid(): boolean {
@@ -17,6 +17,10 @@ export class IsNumeric extends Rule {
             return !Number.isNaN(this.subject);
         }
 
-        return typeof this.subject === 'string' && DECIMAL.test(this.subject);
+        return (
+            typeof this.subject === 'string' &&
+            DECIMAL_CHARACTERS.test(this.subject) &&
+            !Number.isNaN(Number(this.subject))
+        );
     }
 }
