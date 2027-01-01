@@ -64,11 +64,15 @@ export abstract class RequestFactory {
         const host = rawHeaders.host ?? 'localhost';
         const scheme = (req.socket as { encrypted?: boolean }).encrypted ? 'https' : 'http';
         const rawUrl = req.url ?? '/';
-        const uri = UriFactory.fromString(`${scheme}://${host}${rawUrl}`);
+        // A request line can hold the full address. Its host wins over the Host header, but its
+        // scheme is only a claim of the client.
+        const target = rawUrl.replace(/^https?:\/\//i, '');
+        const address = `${scheme}://${target === rawUrl ? host + rawUrl : target}`;
+        const uri = UriFactory.fromString(address);
 
         const cookieHeader = rawHeaders.cookie ?? '';
         const cookies = cookieHeader ? CookieFactory.parseCookieHeader(cookieHeader) : {};
-        const searchParams = new URL(`${scheme}://${host}${rawUrl}`).searchParams;
+        const searchParams = new URL(address).searchParams;
         const query: Record<string, string | string[]> = {};
 
         for (const [key, value] of searchParams.entries()) {

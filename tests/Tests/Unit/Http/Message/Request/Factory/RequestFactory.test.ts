@@ -77,6 +77,17 @@ describe('RequestFactory', () => {
         expect(request.getUri().isSecure()).toBe(true);
     });
 
+    it.each([
+        ['http://other.example:81/path?q=1', 'http://other.example:81/path?q=1'],
+        ['HTTPS://other.example/path?q=1', 'http://other.example/path?q=1'],
+        ['/path/http://other.example/?q=1', 'http://example.com/path/http://other.example/?q=1'],
+    ])('reads the address of the request line %s', (url, address) => {
+        const request = RequestFactory.fromNodeRequest(nodeRequest({ url }));
+
+        expect(String(request.getUri())).toBe(address);
+        expect(request.getQueryParams().get('q')).toBe('1');
+    });
+
     it('defaults the host and url when missing', () => {
         const request = RequestFactory.fromNodeRequest(nodeRequest({ headers: {}, url: undefined, method: undefined }));
 
