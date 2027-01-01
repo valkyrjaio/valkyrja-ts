@@ -6,12 +6,13 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { Config } from '../../../../../src/Valkyrja/Application/Data/Config.ts';
 import { Valkyrja } from '../../../../../src/Valkyrja/Application/Kernel/Valkyrja.ts';
 import { ApplicationComponentProvider } from '../../../../../src/Valkyrja/Application/Provider/ApplicationComponentProvider.ts';
 import { CliWithHttpApplicationComponentProvider } from '../../../../../src/Valkyrja/Application/Provider/CliWithHttpApplicationComponentProvider.ts';
+import { ApplicationProviderCycleException } from '../../../../../src/Valkyrja/Application/Throwable/Exception/ApplicationProviderCycleException.ts';
 import { CliInteractionComponentProvider } from '../../../../../src/Valkyrja/Cli/Interaction/Provider/CliInteractionComponentProvider.ts';
 import { CliMiddlewareComponentProvider } from '../../../../../src/Valkyrja/Cli/Middleware/Provider/CliMiddlewareComponentProvider.ts';
 import { CliRoutingComponentProvider } from '../../../../../src/Valkyrja/Cli/Routing/Provider/CliRoutingComponentProvider.ts';
@@ -26,6 +27,7 @@ import { CliContainerDataProviderFixture } from '../../../Fixtures/Application/P
 import { CliRouteComponentProviderFixture } from '../../../Fixtures/Application/Provider/CliRouteComponentProviderFixture.ts';
 import { CliRouteProviderFixture } from '../../../Fixtures/Application/Provider/CliRouteProviderFixture.ts';
 import { CliRoutingDataProviderFixture } from '../../../Fixtures/Application/Provider/CliRoutingDataProviderFixture.ts';
+import { CycleComponentProviderFixture } from '../../../Fixtures/Application/Provider/CycleComponentProviderFixture.ts';
 import { ComponentProviderFixture } from '../../../Fixtures/Application/Provider/ComponentProviderFixture.ts';
 import { EventComponentProviderFixture } from '../../../Fixtures/Application/Provider/EventComponentProviderFixture.ts';
 import { HttpComponentProviderFixture } from '../../../Fixtures/Application/Provider/HttpComponentProviderFixture.ts';
@@ -127,6 +129,53 @@ describe('Application (Valkyrja kernel)', () => {
         expect(result).toHaveLength(3);
         expect(internals(application).providers).toBe(result);
         expect(application.getProviders()).toBe(result);
+    });
+
+    it('keeps a provider that the tree names twice in each list', () => {
+        const provider = new CliComponentProviderFixture();
+        const cliProviders = [new CliRouteProviderFixture()];
+        const containerProviders = [new CliContainerDataProviderFixture()];
+        const eventProviders = [new ListenerProviderFixture()];
+        const httpProviders = [new HttpRouteProviderFixture()];
+        vi.spyOn(provider, 'getCliProviders').mockReturnValue(cliProviders);
+        vi.spyOn(provider, 'getContainerProviders').mockReturnValue(containerProviders);
+        vi.spyOn(provider, 'getEventProviders').mockReturnValue(eventProviders);
+        vi.spyOn(provider, 'getHttpProviders').mockReturnValue(httpProviders);
+
+        const application = new Valkyrja(new Container(), makeConfig([provider, provider]));
+
+        expect(application.getProviders()).toEqual([provider, provider]);
+        expect(application.getCliProviders()).toEqual([...cliProviders, ...cliProviders]);
+        expect(application.getContainerProviders()).toEqual([...containerProviders, ...containerProviders]);
+        expect(application.getEventProviders()).toEqual([...eventProviders, ...eventProviders]);
+        expect(application.getHttpProviders()).toEqual([...httpProviders, ...httpProviders]);
+    });
+
+    it('keeps a provider that two parents name', () => {
+        const application = new Valkyrja(
+            new Container(),
+            makeConfig([new ComponentProviderFixture(), new ComponentProviderFixture()]),
+        );
+
+        expect(application.getProviders()).toHaveLength(6);
+    });
+
+    it('getProviders throws on each call for a cycle', () => {
+        const application = new Valkyrja(
+            new Container(),
+            makeConfig([new CliComponentProviderFixture(), new CycleComponentProviderFixture()]),
+        );
+        const error = expect.objectContaining({
+            message:
+                'Component provider `CycleComponentProviderFixture` names itself through its dependencies: ' +
+                'CycleComponentProviderFixture -> CycleDependencyComponentProviderFixture -> CycleComponentProviderFixture.',
+            name: 'ApplicationProviderCycleException',
+        }) as Error;
+
+        expect(() => application.getProviders()).toThrow(ApplicationProviderCycleException);
+
+        // The failed walk caches no partial list, so the second call reports the cycle again.
+        expect(() => application.getProviders()).toThrow(error);
     });
 
     it('getContainerProviders collects results from all expanded providers', () => {

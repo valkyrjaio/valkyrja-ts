@@ -6,6 +6,8 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { ApplicationProviderCycleException } from '../Throwable/Exception/ApplicationProviderCycleException.ts';
+
 import type { ApplicationContract } from './Contract/ApplicationContract.ts';
 import type { ConfigContract } from '../Data/Contract/ConfigContract.ts';
 import type { ComponentProviderContract } from '../Provider/Contract/ComponentProviderContract.ts';
@@ -44,19 +46,41 @@ export class Valkyrja implements ApplicationContract {
             return this.providers;
         }
 
+        // The walk fills a list of its own, so a failed walk caches no partial list.
+        const collected: ComponentProviderContract[] = [];
+
         for (const provider of this.config.providers) {
-            this.collectProviders(provider);
+            this.collectProviders(provider, collected, new Set());
         }
+
+        this.providers = collected;
 
         return this.providers;
     }
 
-    protected collectProviders(provider: ComponentProviderContract): void {
-        for (const subProvider of provider.getComponentProviders(this)) {
-            this.collectProviders(subProvider);
+    protected collectProviders(
+        provider: ComponentProviderContract,
+        collected: ComponentProviderContract[],
+        path: Set<object & { name: string }>,
+    ): void {
+        // A provider list constructs new instances each time it runs, so the path compares classes.
+        const providerClass = provider.constructor;
+
+        if (path.has(providerClass)) {
+            throw new ApplicationProviderCycleException(
+                providerClass.name,
+                [...path].map((pathClass) => pathClass.name),
+            );
         }
 
-        this.providers.push(provider);
+        path.add(providerClass);
+
+        for (const subProvider of provider.getComponentProviders(this)) {
+            this.collectProviders(subProvider, collected, path);
+        }
+
+        path.delete(providerClass);
+        collected.push(provider);
     }
 
     getContainerProviders(): ServiceProviderContract[] {
@@ -70,7 +94,7 @@ export class Valkyrja implements ApplicationContract {
             providers.push(provider.getContainerProviders(this));
         }
 
-        this.serviceProviders = [...new Set(providers.flat())];
+        this.serviceProviders = providers.flat();
 
         return this.serviceProviders;
     }
@@ -86,7 +110,7 @@ export class Valkyrja implements ApplicationContract {
             providers.push(provider.getEventProviders(this));
         }
 
-        this.eventProviders = [...new Set(providers.flat())];
+        this.eventProviders = providers.flat();
 
         return this.eventProviders;
     }
@@ -102,7 +126,7 @@ export class Valkyrja implements ApplicationContract {
             providers.push(provider.getCliProviders(this));
         }
 
-        this.cliRouteProviders = [...new Set(providers.flat())];
+        this.cliRouteProviders = providers.flat();
 
         return this.cliRouteProviders;
     }
@@ -118,7 +142,7 @@ export class Valkyrja implements ApplicationContract {
             providers.push(provider.getHttpProviders(this));
         }
 
-        this.httpRouteProviders = [...new Set(providers.flat())];
+        this.httpRouteProviders = providers.flat();
 
         return this.httpRouteProviders;
     }
