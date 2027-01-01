@@ -93,7 +93,7 @@ describe('JsonServerRequest', () => {
 
         expect(jsonRequest(nest(512)).getParsedJson().getAll()).not.toStrictEqual({});
         expect(() => jsonRequest(nest(513))).toThrow(
-            new HttpRequestInvalidJsonBodyException('The body is not valid JSON'),
+            new HttpRequestInvalidJsonBodyException('The JSON body must not nest more than 512 levels'),
         );
         expect(() => jsonRequest(nest(100_000))).toThrow(HttpRequestInvalidJsonBodyException);
     });

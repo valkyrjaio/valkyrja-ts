@@ -83,8 +83,10 @@ export class JsonServerRequest extends ServerRequest implements JsonServerReques
             throw new HttpRequestInvalidJsonBodyException('The JSON body must be an object or an array');
         }
 
-        if (this.isTooDeep(parsed, (this.constructor as typeof JsonServerRequest).MAX_DEPTH)) {
-            throw new HttpRequestInvalidJsonBodyException('The body is not valid JSON');
+        const maxDepth = (this.constructor as typeof JsonServerRequest).MAX_DEPTH;
+
+        if (this.isTooDeep(parsed, maxDepth)) {
+            throw new HttpRequestInvalidJsonBodyException(`The JSON body must not nest more than ${maxDepth} levels`);
         }
 
         return parsed;
