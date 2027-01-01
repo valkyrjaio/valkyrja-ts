@@ -26,8 +26,9 @@ export class OutputThrowableCaughtMiddleware implements ThrowableCaughtMiddlewar
         const commandName = input.getCommandName();
         const err = throwable instanceof Error ? throwable : null;
         const message = err?.message ?? String(throwable);
-        const line = err?.stack?.split('\n')[1]?.trim() ?? '';
         const trace = err?.stack ?? '';
+        // The stack starts with the message, which can have several lines
+        const line = /^ +at .+$/m.exec(trace)?.[0].trim() ?? '';
 
         output = output
             .withExitCode(ExitCode.ERROR)

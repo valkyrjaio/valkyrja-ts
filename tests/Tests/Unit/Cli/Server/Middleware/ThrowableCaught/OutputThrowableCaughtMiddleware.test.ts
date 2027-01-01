@@ -43,4 +43,17 @@ describe('OutputThrowableCaughtMiddleware', () => {
 
         expect(result.getExitCode()).toBe(ExitCode.ERROR);
     });
+
+    it('reports the line of the throw for a message with several lines', () => {
+        const error = new Error('first\nsecond');
+        error.stack = 'Error: first\nsecond\n    at run (app.ts:1:2)\n    at main (app.ts:3:4)';
+
+        const text = new OutputThrowableCaughtMiddleware()
+            .throwableCaught(new Input('cli', 'build'), new Output(), error, handler)
+            .getMessages()
+            .map((message) => message.getText())
+            .join('');
+
+        expect(text).toContain('\n\nLine: at run (app.ts:1:2)\n\nTrace:\n');
+    });
 });
