@@ -99,6 +99,12 @@ describe('RequestFactory', () => {
         );
     });
 
+    it('accepts an IPv6 address with a port as the host header', () => {
+        const request = RequestFactory.fromNodeRequest(nodeRequest({ headers: { host: '[::1]:8080' } }));
+
+        expect(String(request.getUri())).toBe('http://[::1]:8080/path?q=1&q=2&q=3&single=x');
+    });
+
     it('keeps the path when the host header is empty', () => {
         const request = RequestFactory.fromNodeRequest(nodeRequest({ headers: { host: '' } }));
 
