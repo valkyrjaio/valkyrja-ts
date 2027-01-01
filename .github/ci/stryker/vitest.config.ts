@@ -14,6 +14,6 @@ const component = process.env.MUTATION_COMPONENT;
 export default defineConfig({
     test: {
         root: fileURLToPath(new URL('../../../', import.meta.url)),
-        include: [`tests/Tests/{Unit,Functional}/${component}/**/*.test.ts`],
+        include: [`tests/Tests/{Unit,Functional}/${component}{.test.ts,/**/*.test.ts}`],
     },
 });

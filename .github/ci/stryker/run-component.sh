@@ -40,8 +40,13 @@ rm -rf "$build"
 mkdir -p "$build"
 build="$(cd "$build" && pwd)"
 
+has_tests=false
+for path in "$root"/tests/Tests/{Unit,Functional}/"$component"{,.test.ts}; do
+  [[ -e "$path" ]] && has_tests=true
+done
+
 # Stryker fails on an empty test suite
-if [[ ! -d "$root/tests/Tests/Unit/$component" && ! -d "$root/tests/Tests/Functional/$component" ]]; then
+if [[ "$has_tests" == false ]]; then
   echo "$component has no tests, so there is nothing to mutate."
   exit 0
 fi
