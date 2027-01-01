@@ -20,5 +20,6 @@ describe('CliNoInteractionConfigContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(CliNoInteractionConfigContract.instanceOf(null)).toBe(false);
         expect(CliNoInteractionConfigContract.instanceOf({})).toBe(false);
+        expect(CliNoInteractionConfigContract.instanceOf('noInteractionOptionName')).toBe(false);
     });
 });

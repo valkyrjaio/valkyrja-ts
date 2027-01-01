@@ -150,4 +150,115 @@ describe('HelpCommand', () => {
         expect(output.getExitCode()).toBe(ExitCode.ERROR);
         expect(textOf(output)).toContain('was not found');
     });
+
+    // The page after the header, which has its own test
+    function pageOf(target: Route): string {
+        const output = new HelpCommand(
+            new CliConfig(),
+            helpRouteFor(target.getName()),
+            new RouteCollection().add(target),
+            outputFactory(),
+        ).run();
+        const text = output
+            .getMessages()
+            .map((message) => message.getText())
+            .join('');
+
+        return text.slice(text.indexOf('Name: '));
+    }
+
+    const globalOptions = [
+        'Global Options:',
+        '  --quiet, -q',
+        '    Output is suppressed, except for errors.',
+        '',
+        '  --silent, -s',
+        '    All output is suppressed',
+        '',
+        '  --no-interaction, -N',
+        '    No interactive questions are asked.',
+        '',
+        '  --help, -h',
+        '    Help with this command',
+        '',
+        '  --version, -v',
+        '    Application version',
+        '',
+    ].join('\n');
+
+    it('prints every part of a command on its help page', () => {
+        const target = new Route('export', 'Export the users', handler)
+            .withHelpText(() => new Message('Exports every user.'))
+            .withArguments(
+                new ArgumentParameter('source', 'The source directory'),
+                new ArgumentParameter('rest', 'The other directories').withValueMode(ArgumentValueMode.ARRAY),
+            )
+            .withOptions(
+                new OptionParameter('format', 'The export format')
+                    .withShortNames('f', 'F')
+                    .withValueDisplayName('format')
+                    .withMode(OptionMode.REQUIRED)
+                    .withValidValues('json', 'csv')
+                    .withDefaultValue('json'),
+                new OptionParameter('tag', 'The tags to apply')
+                    .withValueDisplayName('tag')
+                    .withValueMode(OptionValueMode.ARRAY),
+                new OptionParameter('dry-run', 'Write nothing').withValueMode(OptionValueMode.NONE),
+            );
+
+        expect(pageOf(target)).toBe(
+            [
+                'Name: export',
+                '',
+                'Description:',
+                '  Export the users',
+                '',
+                'Usage:',
+                '  export [options] [global options] [source] [rest...]',
+                '',
+                'Arguments:',
+                '  source',
+                '    The source directory',
+                '',
+                '  rest',
+                '    The other directories',
+                '',
+                'Options:',
+                '  --format, -f|F =format',
+                '    The export format',
+                '',
+                '    Valid values:',
+                '      - `json` (default)',
+                '      - `csv`',
+                '',
+                '  --tag ...[=tag]',
+                '    The tags to apply',
+                '',
+                '  --dry-run',
+                '    Write nothing',
+                '',
+                globalOptions,
+                'Help:',
+                '  Exports every user.',
+                '',
+                '',
+            ].join('\n'),
+        );
+    });
+
+    it('leaves out the parts that a command does not declare', () => {
+        expect(pageOf(new Route('simple', 'A simple command', handler))).toBe(
+            [
+                'Name: simple',
+                '',
+                'Description:',
+                '  A simple command',
+                '',
+                'Usage:',
+                '  simple [global options]',
+                '',
+                globalOptions,
+            ].join('\n'),
+        );
+    });
 });

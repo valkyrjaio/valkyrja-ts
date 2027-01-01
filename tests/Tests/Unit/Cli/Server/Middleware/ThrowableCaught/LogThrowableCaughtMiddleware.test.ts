@@ -31,4 +31,18 @@ describe('LogThrowableCaughtMiddleware', () => {
 
         expect(logger.throwable).toHaveBeenCalledTimes(2);
     });
+
+    it('logs the throwable with the name of the command', () => {
+        const logger = { throwable: vi.fn() };
+        const throwable = new Error('boom');
+
+        new LogThrowableCaughtMiddleware(logger as unknown as LoggerContract).throwableCaught(
+            new Input('cli', 'build'),
+            new Output(),
+            throwable,
+            handler,
+        );
+
+        expect(logger.throwable).toHaveBeenCalledWith(throwable, expect.stringContaining('build'));
+    });
 });
