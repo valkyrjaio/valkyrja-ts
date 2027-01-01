@@ -44,6 +44,31 @@ new HttpConfig('App', process.cwd(), ApplicationInfo.VERSION, 'production', fals
 Warning: the framework does not check the key. Code that encrypts or signs with an empty key
 can run without an error, so make your application fail when the key is empty.
 
+#### Only `start()` sets the timezone
+
+This change affects code that calls `App.app()`, or that constructs `Valkyrja`, without
+`App.start()`. It also affects a kernel class of your own that overrides
+`bootstrapTimezone()`, and an application with a `timezone` that does not exist. The
+constructor of `Valkyrja` no longer writes `process.env.TZ`.
+
+1. Set the timezone in code that does not call `start()`, as the example below shows.
+2. Move an override of `bootstrapTimezone()` from your kernel class to your entry class. The
+   method is now public and static, and it takes the timezone id.
+3. Correct a `timezone` that does not exist. `start()` now throws
+   `ApplicationInvalidTimezoneIdException` for it. In version 26 the application started
+   without an error. An offset such as `+02:00` is not an id, so use an id such as
+   `Etc/GMT-2`.
+
+```ts
+// Before
+const app = App.app(config);
+
+// After
+App.bootstrapTimezone(config.timezone);
+
+const app = App.app(config);
+```
+
 ### Http
 
 #### The route stages of the middleware move to `Http/Routing/Middleware`

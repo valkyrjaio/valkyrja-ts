@@ -12,6 +12,7 @@ import { ContainerServiceProvider } from '../../../Container/Provider/ContainerS
 import { Container } from '../../../Container/Manager/Container.ts';
 import { ApplicationServiceId } from '../../Constant/ApplicationServiceId.ts';
 import { ContainerServiceId } from '../../../Container/Constant/ContainerServiceId.ts';
+import { ApplicationInvalidTimezoneIdException } from '../../Throwable/Exception/ApplicationInvalidTimezoneIdException.ts';
 import { ThrowableServiceId } from '../../../Throwable/Constant/ThrowableServiceId.ts';
 
 import type { ApplicationContract } from '../../Kernel/Contract/ApplicationContract.ts';
@@ -30,6 +31,7 @@ export abstract class App {
 
         this.appStart();
         this.directory(config.dir);
+        this.bootstrapTimezone(config.timezone);
 
         return this.app(config);
     }
@@ -42,6 +44,33 @@ export abstract class App {
 
     static directory(dir: string): void {
         Directory.basePath = dir;
+    }
+
+    /**
+     * Set the default timezone of the process.
+     *
+     * @throws ApplicationInvalidTimezoneIdException when the timezone id does not exist
+     */
+    static bootstrapTimezone(timezone: string): void {
+        process.env['TZ'] = this.getTimezoneId(timezone);
+    }
+
+    /**
+     * Get the timezone id in the spelling that the runtime uses.
+     *
+     * @throws ApplicationInvalidTimezoneIdException when the timezone id does not exist
+     */
+    static getTimezoneId(timezone: string): string {
+        // Intl accepts an offset such as +02:00, and the TZ variable does not.
+        if (/^[+-]/.test(timezone)) {
+            throw new ApplicationInvalidTimezoneIdException(timezone);
+        }
+
+        try {
+            return new Intl.DateTimeFormat('en-US', { timeZone: timezone }).resolvedOptions().timeZone;
+        } catch (error) {
+            throw new ApplicationInvalidTimezoneIdException(timezone, { cause: error });
+        }
     }
 
     static app(config: ConfigContract): ApplicationContract {

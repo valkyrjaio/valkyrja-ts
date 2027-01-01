@@ -30,9 +30,7 @@ export class Valkyrja implements ApplicationContract {
     constructor(
         protected readonly container: ContainerContract,
         protected readonly config: ConfigContract,
-    ) {
-        this.bootstrapTimezone();
-    }
+    ) {}
 
     getContainer(): ContainerContract {
         return this.container;
@@ -161,9 +159,5 @@ export class Valkyrja implements ApplicationContract {
 
     getVersion(): string {
         return this.config.version;
-    }
-
-    protected bootstrapTimezone(): void {
-        process.env['TZ'] = this.config.timezone;
     }
 }

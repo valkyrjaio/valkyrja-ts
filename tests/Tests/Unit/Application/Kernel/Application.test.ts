@@ -70,6 +70,16 @@ interface KernelInternals {
 const internals = (app: Valkyrja): KernelInternals => app as unknown as KernelInternals;
 
 describe('Application (Valkyrja kernel)', () => {
+    it('does not set the timezone of the process', () => {
+        vi.stubEnv('TZ', 'Asia/Tokyo');
+
+        new Valkyrja(new Container(), new Config());
+
+        expect(process.env['TZ']).toBe('Asia/Tokyo');
+
+        vi.unstubAllEnvs();
+    });
+
     it('exposes the container and config-derived getters with defaults', () => {
         const config = new Config();
         const container = new Container();
@@ -80,7 +90,6 @@ describe('Application (Valkyrja kernel)', () => {
         expect(application.getEnvironment()).toBe(config.environment);
         expect(application.getDebugMode()).toBe(config.debugMode);
         expect(application.getVersion()).toBe(config.version);
-        expect(process.env['TZ']).toBe(config.timezone);
 
         // The application component provider expands to its own sub-providers first, so
         // getProviders yields [Container, Event, Application].
