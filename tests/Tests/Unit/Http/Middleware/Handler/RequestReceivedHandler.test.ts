@@ -11,6 +11,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { Response } from '../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
 import { RequestReceivedHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/RequestReceivedHandler.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
+import { MiddlewareVectorFixture } from '../../../../Fixtures/Http/Middleware/Vector/MiddlewareVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { ServerRequestContract } from '../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
 import type { ResponseContract } from '../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
@@ -81,4 +84,17 @@ describe('RequestReceivedHandler', () => {
         expect(handler.requestReceived(request)).toBe(request);
         expect(ran).toStrictEqual(['first', 'second', 'first']);
     });
+
+    it.for(VectorLoaderFixture.provide('http.middleware.handler.request-received-handler.request-received'))(
+        'request-received: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { ran, result } = MiddlewareVectorFixture.run(input, RequestReceivedHandler, (handler) =>
+                    handler.requestReceived(request),
+                );
+
+                return { ran, shortCircuited: result !== request };
+            });
+        },
+    );
 });

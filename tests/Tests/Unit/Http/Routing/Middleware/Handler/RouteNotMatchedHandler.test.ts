@@ -11,6 +11,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { Response } from '../../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
 import { RouteNotMatchedHandler } from '../../../../../../../src/Valkyrja/Http/Routing/Middleware/Handler/RouteNotMatchedHandler.ts';
 import { Container } from '../../../../../../../src/Valkyrja/Container/Manager/Container.ts';
+import { MiddlewareVectorFixture } from '../../../../../Fixtures/Http/Middleware/Vector/MiddlewareVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { ServerRequestContract } from '../../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
 
@@ -36,4 +39,18 @@ describe('RouteNotMatchedHandler', () => {
 
         expect(new RouteNotMatchedHandler(container, Mw).routeNotMatched(request, new Response())).toBe(other);
     });
+
+    it.for(VectorLoaderFixture.provide('http.routing.middleware.handler.route-not-matched-handler.route-not-matched'))(
+        'route-not-matched: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const response = new Response();
+                const { ran, result } = MiddlewareVectorFixture.run(input, RouteNotMatchedHandler, (handler) =>
+                    handler.routeNotMatched(request, response),
+                );
+
+                return { ran, shortCircuited: result !== response };
+            });
+        },
+    );
 });

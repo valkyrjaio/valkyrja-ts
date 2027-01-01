@@ -11,6 +11,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { Response } from '../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
 import { ThrowableCaughtHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/ThrowableCaughtHandler.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
+import { MiddlewareVectorFixture } from '../../../../Fixtures/Http/Middleware/Vector/MiddlewareVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { ServerRequestContract } from '../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
 
@@ -40,4 +43,18 @@ describe('ThrowableCaughtHandler', () => {
             other,
         );
     });
+
+    it.for(VectorLoaderFixture.provide('http.middleware.handler.throwable-caught-handler.throwable-caught'))(
+        'throwable-caught: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const response = new Response();
+                const { ran, result } = MiddlewareVectorFixture.run(input, ThrowableCaughtHandler, (handler) =>
+                    handler.throwableCaught(request, response, new Error('x')),
+                );
+
+                return { ran, shortCircuited: result !== response };
+            });
+        },
+    );
 });

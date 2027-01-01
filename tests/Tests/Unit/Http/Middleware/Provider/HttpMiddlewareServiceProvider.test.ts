@@ -15,6 +15,8 @@ import { ResponseSentHandler } from '../../../../../../src/Valkyrja/Http/Middlew
 import { SendingResponseHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/SendingResponseHandler.ts';
 import { ThrowableCaughtHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/ThrowableCaughtHandler.ts';
 import { HttpMiddlewareServiceProvider } from '../../../../../../src/Valkyrja/Http/Middleware/Provider/HttpMiddlewareServiceProvider.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 describe('HttpMiddlewareServiceProvider', () => {
     it('publishes all four middleware handler ids', () => {
@@ -51,4 +53,19 @@ describe('HttpMiddlewareServiceProvider', () => {
 
         expect(container.getSingleton(id)).toBeInstanceOf(handlerClass);
     });
+
+    it.for(VectorLoaderFixture.provide('http.middleware.provider.http-middleware-service-provider.publishers'))(
+        'publishers: $id',
+        async (vectorCase, context) => {
+            // The case compares the names as a set
+            const sorted = (vectorCase.expect as string[]).toSorted();
+
+            await VectorAssertFixture.assertVector({ ...vectorCase, expect: sorted }, context, () =>
+                // A binding key ends in the name of its contract
+                Object.keys(new HttpMiddlewareServiceProvider().publishers())
+                    .map((id) => id.split('.').at(-1))
+                    .toSorted(),
+            );
+        },
+    );
 });
