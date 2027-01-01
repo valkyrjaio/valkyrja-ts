@@ -6,6 +6,6 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import type { ParamCollectionContract } from './ParamCollectionContract.ts';
+import type { ListParamCollectionContract } from './ListParamCollectionContract.ts';
 
-export type ParsedBodyParamCollectionContract = ParamCollectionContract<string | string[]>;
+export type ParsedBodyParamCollectionContract = ListParamCollectionContract;

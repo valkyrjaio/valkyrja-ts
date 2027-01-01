@@ -52,19 +52,19 @@ describe('ServerRequest', () => {
         ).toBe('1');
         expect(
             request
-                .withCookieParams(new CookieParamCollection({ c: '1' }))
+                .withCookieParams(new CookieParamCollection({ c: ['1'] }))
                 .getCookieParams()
                 .get('c'),
         ).toBe('1');
         expect(
             request
-                .withQueryParams(new QueryParamCollection({ q: '1' }))
+                .withQueryParams(new QueryParamCollection({ q: ['1'] }))
                 .getQueryParams()
                 .get('q'),
         ).toBe('1');
         expect(
             request
-                .withParsedBody(new ParsedBodyParamCollection({ b: '1' }))
+                .withParsedBody(new ParsedBodyParamCollection({ b: ['1'] }))
                 .getParsedBody()
                 .get('b'),
         ).toBe('1');

@@ -55,10 +55,34 @@ describe('RequestFactory', () => {
         expect(request.getMethod()).toBe(RequestMethod.GET);
         expect(request.getUri().getHost()).toBe('example.com');
         expect(request.getCookieParams().get('session')).toBe('abc');
-        expect(request.getQueryParams().get('q')).toStrictEqual(['1', '2', '3']);
+        expect(request.getQueryParams().getValues('q')).toStrictEqual(['1', '2', '3']);
         expect(request.getQueryParams().get('single')).toBe('x');
         expect(request.getHeaders().has('x-multi')).toBe(true);
         expect(request.getHeaders().has('x-null')).toBe(false);
+    });
+
+    it('decodes the query parameters once', () => {
+        const request = RequestFactory.fromNodeRequest(
+            nodeRequest({ url: '/?a=b+c%20d&e%5B%5D=%2526&caf%C3%A9=100%' }),
+        );
+
+        expect(request.getQueryParams().getAll()).toStrictEqual({
+            a: ['b c d'],
+            'e[]': ['%26'],
+            café: ['100%'],
+        });
+    });
+
+    it.each(['__proto__', 'constructor', 'toString'])('reads %s as a plain name', (name) => {
+        const sent = RequestFactory.fromNodeRequest(
+            nodeRequest({ url: `/?${name}=1&${name}=2`, headers: { cookie: `${name}=1; ${name}=2` } }),
+        );
+        const empty = RequestFactory.fromNodeRequest(nodeRequest({ url: '/', headers: {} }));
+
+        expect(sent.getQueryParams().getValues(name)).toStrictEqual(['1', '2']);
+        expect(sent.getCookieParams().getValues(name)).toStrictEqual(['1', '2']);
+        expect(empty.getQueryParams().has(name)).toBe(false);
+        expect(empty.getQueryParams().get(name)).toBeUndefined();
     });
 
     it('builds a json server request', () => {

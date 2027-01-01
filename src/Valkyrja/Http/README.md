@@ -326,6 +326,24 @@ Warning: the factory throws `HttpRequestInvalidMethodException` for a request
 method that `RequestMethod` does not hold, and for `ANY`, which stands for each
 method in a lookup. A method is case-sensitive, so `get` is not `GET`.
 
+The query, the parsed body, and the cookies map each name to the list of its
+values, because a name can repeat. A name is a literal string, so `filter[tag]`
+is one name:
+
+```ts
+// ?id=42&id=43&filter[tag]=a
+const query = request.getQueryParams();
+
+query.get('id'); // '42'
+query.getValues('id'); // ['42', '43']
+query.get('filter[tag]'); // 'a'
+query.withAdded({ id: ['44'] }).getValues('id'); // ['42', '43', '44']
+```
+
+`get()` returns `undefined` for a missing name, and `getValues()` returns an
+empty list. A struct of the query or of the parsed body reads the first value of
+each field.
+
 `RequestMethod` holds `GET`, `HEAD`, `POST`, `PUT`, `DELETE`, `CONNECT`,
 `OPTIONS`, `TRACE`, `PATCH`, and `ANY`. `allRequestMethods()` returns the nine
 real methods, and it omits `ANY`. `requestMethodFrom()` returns the method that a

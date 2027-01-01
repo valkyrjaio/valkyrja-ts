@@ -16,13 +16,13 @@ describe('CookieFactory', () => {
     it('parses a cookie header into a name/value map', () => {
         const cookies = CookieFactory.parseCookieHeader('session=abc; theme=dark');
 
-        expect(cookies).toStrictEqual({ session: 'abc', theme: 'dark' });
+        expect(cookies).toStrictEqual({ session: ['abc'], theme: ['dark'] });
     });
 
     it('url-decodes cookie values', () => {
         const cookies = CookieFactory.parseCookieHeader('redirect=%2Fhome');
 
-        expect(cookies['redirect']).toBe('/home');
+        expect(cookies['redirect']).toStrictEqual(['/home']);
     });
 
     it.each([
@@ -77,14 +77,8 @@ describe('CookieFactory', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.factory.cookie-factory.parse-cookie-header'))(
         'parse-cookie-header: $id',
         async (vectorCase, context) => {
-            // TS parseCookieHeader returns one value per name, so each value projects to a list of one.
             await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
-                Object.fromEntries(
-                    Object.entries(CookieFactory.parseCookieHeader(String(input))).map(([name, value]) => [
-                        name,
-                        [value],
-                    ]),
-                ),
+                CookieFactory.parseCookieHeader(String(input)),
             );
         },
     );

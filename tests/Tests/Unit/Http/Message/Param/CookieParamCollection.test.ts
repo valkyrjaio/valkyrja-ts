@@ -15,14 +15,14 @@ import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFix
 describe('CookieParamCollection', () => {
     it('defaults to an empty collection and stores parameters', () => {
         expect(new CookieParamCollection().getAll()).toStrictEqual({});
-        expect(new CookieParamCollection({ a: 1 } as never).get('a')).toBe(1);
+        expect(new CookieParamCollection({ a: ['1'] }).get('a')).toBe('1');
     });
 
     it.for(VectorLoaderFixture.provide('http.message.param.cookie-param-collection.get'))(
         'get: $id',
         async (vectorCase, context) => {
             await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
-                const { params, key } = input as { params: Record<string, string>; key: string };
+                const { params, key } = input as { params: Record<string, string[]>; key: string };
 
                 return new CookieParamCollection(params).get(key) ?? null;
             });
@@ -32,9 +32,11 @@ describe('CookieParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.cookie-param-collection.get-values'))(
         'get-values: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, () =>
-                VectorAssertFixture.unsupported('TS has no CookieParamCollection.getValues'),
-            );
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { params, key } = input as { params: Record<string, string[]>; key: string };
+
+                return new CookieParamCollection(params).getValues(key);
+            });
         },
     );
 
@@ -42,7 +44,7 @@ describe('CookieParamCollection', () => {
         'get-only: $id',
         async (vectorCase, context) => {
             await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
-                const { params, keys } = input as { params: Record<string, string>; keys: string[] };
+                const { params, keys } = input as { params: Record<string, string[]>; keys: string[] };
 
                 return new CookieParamCollection(params).getOnly(...keys);
             });
@@ -53,7 +55,7 @@ describe('CookieParamCollection', () => {
         'get-all-except: $id',
         async (vectorCase, context) => {
             await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
-                const { params, keys } = input as { params: Record<string, string>; keys: string[] };
+                const { params, keys } = input as { params: Record<string, string[]>; keys: string[] };
 
                 return new CookieParamCollection(params).getAllExcept(...keys);
             });
@@ -65,8 +67,8 @@ describe('CookieParamCollection', () => {
         async (vectorCase, context) => {
             await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { params, replacement } = input as {
-                    params: Record<string, string>;
-                    replacement: Record<string, string>;
+                    params: Record<string, string[]>;
+                    replacement: Record<string, string[]>;
                 };
                 const collection = new CookieParamCollection(params);
                 const result = collection.with(replacement);
@@ -80,7 +82,10 @@ describe('CookieParamCollection', () => {
         'with-added: $id',
         async (vectorCase, context) => {
             await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
-                const { params, added } = input as { params: Record<string, string>; added: Record<string, string> };
+                const { params, added } = input as {
+                    params: Record<string, string[]>;
+                    added: Record<string, string[]>;
+                };
                 const collection = new CookieParamCollection(params);
                 const result = collection.withAdded(added);
 
