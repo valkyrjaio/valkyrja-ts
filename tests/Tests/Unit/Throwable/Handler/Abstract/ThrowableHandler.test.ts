@@ -49,7 +49,7 @@ describe('ThrowableHandler', () => {
     });
 
     it('leaves the message out of the code of an error without a frame', () => {
-        const codes = ['Order 4821 failed', 'Order 9137 failed'].map((message) => {
+        const codes = ['Failed order 4821', 'Failed order 9137'].map((message) => {
             const error = new Error(message);
             error.stack = `Error: ${message}`;
 
