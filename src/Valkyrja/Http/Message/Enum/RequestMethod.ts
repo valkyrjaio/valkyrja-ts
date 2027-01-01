@@ -6,6 +6,8 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { HttpRequestInvalidMethodException } from '../Request/Throwable/Exception/HttpRequestInvalidMethodException.ts';
+
 export enum RequestMethod {
     GET = 'GET',
     HEAD = 'HEAD',
@@ -31,4 +33,14 @@ export function allRequestMethods(): RequestMethod[] {
         RequestMethod.TRACE,
         RequestMethod.PATCH,
     ];
+}
+
+export function requestMethodFrom(value: string): RequestMethod {
+    const method = Object.values(RequestMethod).find((candidate) => (candidate as string) === value);
+
+    if (method === undefined) {
+        throw new HttpRequestInvalidMethodException(`Unknown request method: ${value}`);
+    }
+
+    return method;
 }

@@ -306,7 +306,11 @@ socket's `encrypted` flag, parses the cookie header, and reads the query from a
 
 `RequestMethod` holds `GET`, `HEAD`, `POST`, `PUT`, `DELETE`, `CONNECT`,
 `OPTIONS`, `TRACE`, `PATCH`, and `ANY`. `allRequestMethods()` returns the nine
-real methods, and it omits `ANY`.
+real methods, and it omits `ANY`. `requestMethodFrom()` returns the method that a
+value names.
+
+Warning: `requestMethodFrom()` throws `HttpRequestInvalidMethodException` for an
+unknown value.
 
 The `Message` sub-component also holds the `Uri`, the `Header` collection, the
 `Stream` classes, the `Param` collections, and the uploaded `File` classes.
@@ -364,6 +368,10 @@ The status class functions follow RFC 9110: `statusCodeIsRedirect` covers
 3xx, `statusCodeIsClientError` covers 4xx, `statusCodeIsServerError` covers
 5xx, and `statusCodeIsError` covers 4xx and 5xx together.
 `ProtocolVersion`, `Scheme`, and `SameSite` hold the other message enums.
+`protocolVersionFrom()` returns the version that a value names.
+
+Warning: `protocolVersionFrom()` throws
+`HttpMessageInvalidProtocolVersionException` for an unknown value.
 
 ## Structs
 
@@ -534,17 +542,17 @@ Each sub-component except `Application` ships an abstract `…RuntimeException`
 and an abstract `…InvalidArgumentException`. `Client`, `Middleware`, `Server`, and the `Http`
 root ship those two and no concrete exception. The rest add their own:
 
-| Sub-component      | Concrete exceptions cover                                  |
-| :----------------- | :--------------------------------------------------------- |
-| `Message`          | The three response exceptions above                        |
-| `Message/Header`   | An invalid name, an invalid value, and an unsupported call |
-| `Message/Request`  | An invalid method and an invalid request target            |
-| `Message/Response` | An invalid JSON callback and an invalid redirect status    |
-| `Message/Stream`   | A read, a seek, a tell, and a write failure                |
-| `Message/Uri`      | An invalid path, port, or query                            |
-| `Message/File`     | Every uploaded file failure                                |
-| `Routing`          | An invalid path, regex, parameter, or route name           |
-| `Struct`           | The JSON request expectation                               |
+| Sub-component      | Concrete exceptions cover                                            |
+| :----------------- | :------------------------------------------------------------------- |
+| `Message`          | The three response exceptions above, and an invalid protocol version |
+| `Message/Header`   | An invalid name, an invalid value, and an unsupported call           |
+| `Message/Request`  | An invalid method and an invalid request target                      |
+| `Message/Response` | An invalid JSON callback and an invalid redirect status              |
+| `Message/Stream`   | A read, a seek, a tell, and a write failure                          |
+| `Message/Uri`      | An invalid path, port, or query                                      |
+| `Message/File`     | Every uploaded file failure                                          |
+| `Routing`          | An invalid path, regex, parameter, or route name                     |
+| `Struct`           | The JSON request expectation                                         |
 
 `HttpResponseException`, `HttpNotFoundResponseException`, and
 `HttpRedirectResponseException` sit at the `Message` root, and not under
