@@ -537,6 +537,24 @@ describe('ChildContainer', () => {
             expect(request.getAliasedId('fourth')).toBe('first');
         });
 
+        it.each([
+            ['a service', 'Echo'],
+            ['an alias', 'echoAlias'],
+        ])('passes the arguments of the caller on to %s of the parent', (_kind, id) => {
+            const received: unknown[] = [];
+            const booted = boot();
+            booted.bind('Echo', (c, args) => {
+                received.push(args);
+
+                return ServiceFixture.make(c);
+            });
+            booted.bindAlias('echoAlias', 'Echo');
+
+            new ChildContainer(booted, booted.getData()).get(id, ['first', 2]);
+
+            expect(received).toStrictEqual([['first', 2]]);
+        });
+
         it('gives the factory of a singleton no arguments', () => {
             const received: unknown[] = [];
             const request = new ChildContainer(boot(), new ContainerData());
@@ -584,7 +602,7 @@ describe('ChildContainer', () => {
 
         it('answers a parent alias from the parent when only the child holds a publisher for the target', () => {
             const booted = boot();
-            // A cached run loads the service from data, so the parent has no publisher for it
+            // The parent holds a service and no publisher for the id
             booted.setFromData(
                 new ContainerData({
                     services: { [PublishingProviderFixture.PROVIDED_ID]: (c) => ServiceFixture.make(c) },
