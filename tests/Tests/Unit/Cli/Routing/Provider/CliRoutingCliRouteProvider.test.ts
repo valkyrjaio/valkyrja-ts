@@ -9,6 +9,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { Output } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Output.ts';
+import { HelpOptionParameter } from '../../../../../../src/Valkyrja/Cli/Routing/Data/Option/HelpOptionParameter.ts';
+import { NoInteractionOptionParameter } from '../../../../../../src/Valkyrja/Cli/Routing/Data/Option/NoInteractionOptionParameter.ts';
+import { QuietOptionParameter } from '../../../../../../src/Valkyrja/Cli/Routing/Data/Option/QuietOptionParameter.ts';
+import { SilentOptionParameter } from '../../../../../../src/Valkyrja/Cli/Routing/Data/Option/SilentOptionParameter.ts';
+import { VersionOptionParameter } from '../../../../../../src/Valkyrja/Cli/Routing/Data/Option/VersionOptionParameter.ts';
 import { CliRoutingCliRouteProvider } from '../../../../../../src/Valkyrja/Cli/Routing/Provider/CliRoutingCliRouteProvider.ts';
 import { CliServerServiceId } from '../../../../../../src/Valkyrja/Cli/Server/Constant/CliServerServiceId.ts';
 import { CliCommandName } from '../../../../../../src/Valkyrja/Cli/Server/Constant/CommandName.ts';
@@ -36,6 +41,22 @@ describe('CliRoutingCliRouteProvider', () => {
         for (const r of new CliRoutingCliRouteProvider().getRoutes()) {
             expect(r.getHelpTextMessage().getText()).not.toBe('');
         }
+    });
+
+    it('gives no option of a command the short name of a global option', () => {
+        const globalShortNames = [
+            new QuietOptionParameter(),
+            new SilentOptionParameter(),
+            new NoInteractionOptionParameter(),
+            new HelpOptionParameter(),
+            new VersionOptionParameter(),
+        ].flatMap((option) => option.getShortNames());
+        const shortNames = new CliRoutingCliRouteProvider()
+            .getRoutes()
+            .flatMap((r) => r.getOptions())
+            .flatMap((option) => option.getShortNames());
+
+        expect(shortNames.filter((shortName) => globalShortNames.includes(shortName))).toStrictEqual([]);
     });
 
     it.each([

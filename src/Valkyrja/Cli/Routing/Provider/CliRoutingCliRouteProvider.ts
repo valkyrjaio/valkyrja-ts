@@ -89,7 +89,7 @@ export class CliRoutingCliRouteProvider implements CliRouteProviderContract {
                 [],
                 [],
                 [
-                    new OptionParameter('short', 'Output the version number only', '', null, '', ['s']),
+                    new OptionParameter('short', 'Output the version number only'),
                     new OptionParameter('plain', 'Output version info without the banner', '', null, '', ['p']),
                 ],
             ),
