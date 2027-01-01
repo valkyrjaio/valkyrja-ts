@@ -11,6 +11,9 @@ import { describe, expect, it } from 'vitest';
 import { EventInvalidArgumentException } from '../../../../../../src/Valkyrja/Event/Throwable/Exception/Abstract/EventInvalidArgumentException.ts';
 import { EventInvalidEventException } from '../../../../../../src/Valkyrja/Event/Throwable/Exception/EventInvalidEventException.ts';
 
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
 describe('EventInvalidEventException', () => {
     it('builds the not-an-event message for the given id', () => {
         const id = 'SomeEventId';
@@ -42,4 +45,13 @@ describe('EventInvalidEventException', () => {
         expect(traceCode).toMatch(/^[0-9a-f]{32}$/);
         expect(exception.getTraceCode()).toBe(traceCode);
     });
+
+    it.for(VectorLoaderFixture.provide('event.throwable.exception.event-invalid-event-exception.construct'))(
+        'construct: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => ({
+                message: new EventInvalidEventException((input as { id: string }).id).message,
+            }));
+        },
+    );
 });

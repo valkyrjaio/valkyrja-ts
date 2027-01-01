@@ -13,11 +13,16 @@ import { EventData } from '../../../../../src/Valkyrja/Event/Data/EventData.ts';
 import { Listener } from '../../../../../src/Valkyrja/Event/Data/Listener.ts';
 
 import { EventFixture } from '../../../Fixtures/Event/EventFixture.ts';
+import { EventVectorFixture } from '../../../Fixtures/Event/Vector/EventVectorFixture.ts';
+import { VectorAssertFixture } from '../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type {
     ListenerContract,
     ListenerHandler,
 } from '../../../../../src/Valkyrja/Event/Data/Contract/ListenerContract.ts';
+import type { EventVectorListenerContract } from '../../../Fixtures/Event/Vector/Contract/EventVectorListenerContract.ts';
+import type { VectorStepContract } from '../../../Fixtures/Vector/Contract/VectorStepContract.ts';
 
 const eventId = EventFixture.EVENT_ID;
 const handler: ListenerHandler = () => null;
@@ -26,6 +31,55 @@ const makeListener = (name: string, forEventId: string = eventId): ListenerContr
     new Listener(forEventId, name, handler);
 
 const namesOf = (listeners: ListenerContract[]): string[] => listeners.map((listener) => listener.getName());
+
+/**
+ * Get the argument that a vector describes: an event, a listener, the data of a collection, or an id as it is.
+ */
+function vectorArgument(argument: unknown): unknown {
+    if (typeof argument === 'string') {
+        return argument;
+    }
+
+    const description = argument as
+        | { event: string }
+        | EventVectorListenerContract
+        | { events: Record<string, string[]>; listeners: Record<string, EventVectorListenerContract> };
+
+    if ('events' in description) {
+        const factories = Object.entries(description.listeners).map(([name, listener]) => [
+            name,
+            (): ListenerContract => EventVectorFixture.createListener(listener),
+        ]);
+
+        return new EventData(description.events, Object.fromEntries(factories) as EventData['listeners']);
+    }
+
+    return 'name' in description
+        ? EventVectorFixture.createListener(description)
+        : EventVectorFixture.createEvent(description.event);
+}
+
+/**
+ * Project the result of one step to neutral data.
+ */
+function projectStep(call: string, result: unknown): unknown {
+    if (result instanceof EventData) {
+        return { events: result.events, listeners: Object.keys(result.listeners) };
+    }
+
+    if (call === 'getEventsWithListeners') {
+        return Object.entries(result as Record<string, ListenerContract[]>).map(([event, listeners]) => ({
+            event,
+            listeners: EventVectorFixture.projectListeners(listeners),
+        }));
+    }
+
+    if (call.startsWith('getListeners')) {
+        return EventVectorFixture.projectListeners(result as ListenerContract[]);
+    }
+
+    return result ?? null;
+}
 
 describe('ListenerCollection', () => {
     it('starts empty', () => {
@@ -327,5 +381,57 @@ describe('ListenerCollection', () => {
         expect(Object.keys(eventsWithListeners)).toStrictEqual([eventId, otherEventId]);
         expect(namesOf(eventsWithListeners[eventId] ?? [])).toStrictEqual(['first', 'second']);
         expect(namesOf(eventsWithListeners[otherEventId] ?? [])).toStrictEqual(['third']);
+    });
+
+    describe.for([
+        ['add-listener', VectorLoaderFixture.provide('event.collection.listener-collection.add-listener')],
+        [
+            'get-events-with-listeners',
+            VectorLoaderFixture.provide('event.collection.listener-collection.get-events-with-listeners'),
+        ],
+        ['has-listener', VectorLoaderFixture.provide('event.collection.listener-collection.has-listener')],
+        ['has-listener-by-id', VectorLoaderFixture.provide('event.collection.listener-collection.has-listener-by-id')],
+        [
+            'has-listeners-for-event',
+            VectorLoaderFixture.provide('event.collection.listener-collection.has-listeners-for-event'),
+        ],
+        [
+            'has-listeners-for-event-by-id',
+            VectorLoaderFixture.provide('event.collection.listener-collection.has-listeners-for-event-by-id'),
+        ],
+        ['remove-listener', VectorLoaderFixture.provide('event.collection.listener-collection.remove-listener')],
+        [
+            'remove-listener-by-id',
+            VectorLoaderFixture.provide('event.collection.listener-collection.remove-listener-by-id'),
+        ],
+        [
+            'remove-listeners-for-event',
+            VectorLoaderFixture.provide('event.collection.listener-collection.remove-listeners-for-event'),
+        ],
+        [
+            'remove-listeners-for-event-by-id',
+            VectorLoaderFixture.provide('event.collection.listener-collection.remove-listeners-for-event-by-id'),
+        ],
+        ['set-from-data', VectorLoaderFixture.provide('event.collection.listener-collection.set-from-data')],
+        [
+            'set-listeners-for-event',
+            VectorLoaderFixture.provide('event.collection.listener-collection.set-listeners-for-event'),
+        ],
+        [
+            'set-listeners-for-event-by-id',
+            VectorLoaderFixture.provide('event.collection.listener-collection.set-listeners-for-event-by-id'),
+        ],
+    ] as const)('%s vectors', ([, cases]) => {
+        it.for(cases)('$id', async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { steps } = input as { steps: VectorStepContract[] };
+
+                return VectorAssertFixture.runVectorSteps(
+                    new ListenerCollection(),
+                    steps.map(({ call, args }) => ({ call, args: (args ?? []).map(vectorArgument) })),
+                    projectStep,
+                );
+            });
+        });
     });
 });
