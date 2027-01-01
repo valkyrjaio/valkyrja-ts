@@ -116,7 +116,9 @@ export class Stream implements StreamContract {
     }
 
     getContents(): string {
-        return Buffer.from(this.getBytes()).toString('utf8');
+        const bytes = this.getBytes();
+
+        return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.length).toString('utf8');
     }
 
     getBytes(): Uint8Array {
