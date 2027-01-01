@@ -1,5 +1,5 @@
 {
     "vectors": "ff857eff58e77e8dcd5d45b16c3247ecef102062",
-    "components": ["container"],
+    "components": ["container", "event"],
     "adapters": {}
 }
