@@ -125,6 +125,23 @@ describe('Validator', () => {
         expect(validator.getErrorMessages()).toStrictEqual({});
     });
 
+    it('starts each call with no failures', () => {
+        const validator = new Validator({
+            name: [new Required('', 'Name is required')],
+        });
+
+        expect(validator.isValid()).toBe(false);
+
+        validator.setRules({
+            name: [new Required('John', 'Name is required')],
+        });
+
+        expect(validator.isValid()).toBe(true);
+        expect(validator.getErrorMessages()).toStrictEqual({});
+        expect(validator.hasFirstErrorMessage()).toBe(false);
+        expect(validator.getFirstErrorMessage()).toBe('');
+    });
+
     it('rethrows an error that is not a rule failure', () => {
         const error = new Error('unexpected');
         const throwingRule = {

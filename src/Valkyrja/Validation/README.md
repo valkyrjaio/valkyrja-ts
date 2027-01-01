@@ -171,6 +171,17 @@ constructor(protected rules: Record<string, RuleContract[]> = {}) {}
 `isValid()` of the validator runs every rule for every key. It stores the message
 under that key. It returns `true` when no key holds a message.
 
+Every call starts with no failures, so you can give a validator new rules and run it
+again:
+
+```ts
+validator.setRules({ name: [new Required('', 'Name is required.')] });
+validator.isValid(); // false
+
+validator.setRules({ name: [new Required('John', 'Name is required.')] });
+validator.isValid(); // true, and getErrorMessages() returns {}
+```
+
 The validator catches a `ValidationRuleFailureException` only. Any other error that
 a rule throws stops the run, and it reaches the caller of `isValid()`. A rule that
 reads a property off a `null` subject throws a `TypeError`, so guard the subject's
@@ -181,11 +192,11 @@ the pattern only when the subject is text that is not empty. Any other subject f
 the rule.
 
 Warning: `getErrorMessages()` returns one message for each key, and not a list.
-A second failing rule for the same key overwrites the message of the first. Read
-the messages after one call to `isValid()` of the validator.
+A second failing rule for the same key overwrites the message of the first.
 
-Warning: the validator does not clear the messages from an earlier call. A
-`Validator` runs once. Build a new `Validator` for a second set of values.
+Warning: `getErrorMessages()`, `hasFirstErrorMessage()` and `getFirstErrorMessage()`
+report the last call to `isValid()` only. Call `isValid()` again after each change of
+the rules.
 
 Each stored message carries the key as a prefix:
 
