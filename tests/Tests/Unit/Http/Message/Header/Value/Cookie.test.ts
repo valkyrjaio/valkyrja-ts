@@ -116,9 +116,7 @@ describe('Cookie', () => {
     it('removes a line break from the path and the domain', () => {
         const cookie = new Cookie('session', 'abc').withPath('/a\r\nX-Path: 1').withDomain('b\r\nX-Domain: 1');
 
-        expect(cookie.toString()).toBe(
-            'session=abc; path=/aX-Path: 1; domain=bX-Domain: 1; httponly; samesite=lax',
-        );
+        expect(cookie.toString()).toBe('session=abc; path=/aX-Path: 1; domain=bX-Domain: 1; httponly; samesite=lax');
     });
 
     it('renders a deletion cookie with a past expiry', () => {
