@@ -13,6 +13,9 @@ import { Output } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Ou
 import { InputReceivedHandler } from '../../../../../../src/Valkyrja/Cli/Middleware/Handler/InputReceivedHandler.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 
+import type { InputContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Input/Contract/InputContract.ts';
+import type { InputReceivedHandlerContract } from '../../../../../../src/Valkyrja/Cli/Middleware/Handler/Contract/InputReceivedHandlerContract.ts';
+
 describe('InputReceivedHandler', () => {
     it('passes the input through when there is no middleware', () => {
         const input = new Input();
@@ -39,5 +42,26 @@ describe('InputReceivedHandler', () => {
         handler.add('mw');
 
         expect(handler.inputReceived(new Input())).toBe(output);
+    });
+
+    it('runs every middleware in the order given, and a repeated one each time', () => {
+        const input = new Input();
+        const calls: string[] = [];
+        const container = new Container();
+        for (const id of ['first', 'second']) {
+            container.setSingleton(id, {
+                inputReceived: (received: InputContract, handler: InputReceivedHandlerContract) => {
+                    calls.push(id);
+
+                    return handler.inputReceived(received);
+                },
+            });
+        }
+
+        const handler = new InputReceivedHandler(container, 'first', 'second');
+        handler.add('first');
+
+        expect(handler.inputReceived(input)).toBe(input);
+        expect(calls).toStrictEqual(['first', 'second', 'first']);
     });
 });

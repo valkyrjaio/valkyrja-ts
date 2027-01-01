@@ -18,5 +18,6 @@ describe('ThrowableCaughtHandlerContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(ThrowableCaughtHandlerContract.instanceOf(null)).toBe(false);
         expect(ThrowableCaughtHandlerContract.instanceOf({})).toBe(false);
+        expect(ThrowableCaughtHandlerContract.instanceOf('throwableCaught')).toBe(false);
     });
 });

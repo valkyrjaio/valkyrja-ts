@@ -18,5 +18,6 @@ describe('InputReceivedMiddlewareContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(InputReceivedMiddlewareContract.instanceOf(null)).toBe(false);
         expect(InputReceivedMiddlewareContract.instanceOf({})).toBe(false);
+        expect(InputReceivedMiddlewareContract.instanceOf('inputReceived')).toBe(false);
     });
 });

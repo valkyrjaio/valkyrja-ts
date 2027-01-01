@@ -18,5 +18,6 @@ describe('ProcessExitingMiddlewareContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(ProcessExitingMiddlewareContract.instanceOf(null)).toBe(false);
         expect(ProcessExitingMiddlewareContract.instanceOf({})).toBe(false);
+        expect(ProcessExitingMiddlewareContract.instanceOf('processExiting')).toBe(false);
     });
 });

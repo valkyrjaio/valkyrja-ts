@@ -18,5 +18,6 @@ describe('ProcessExitingHandlerContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(ProcessExitingHandlerContract.instanceOf(null)).toBe(false);
         expect(ProcessExitingHandlerContract.instanceOf({})).toBe(false);
+        expect(ProcessExitingHandlerContract.instanceOf('processExiting')).toBe(false);
     });
 });

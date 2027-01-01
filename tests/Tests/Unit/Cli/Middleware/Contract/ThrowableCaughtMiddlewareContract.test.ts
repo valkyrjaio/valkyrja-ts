@@ -20,5 +20,6 @@ describe('ThrowableCaughtMiddlewareContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(ThrowableCaughtMiddlewareContract.instanceOf(null)).toBe(false);
         expect(ThrowableCaughtMiddlewareContract.instanceOf({})).toBe(false);
+        expect(ThrowableCaughtMiddlewareContract.instanceOf('throwableCaught')).toBe(false);
     });
 });
