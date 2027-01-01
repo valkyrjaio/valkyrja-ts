@@ -104,11 +104,7 @@ export class RequestHandler implements RequestHandlerContract {
      */
     protected sendHeaders(response: ResponseContract, nodeResponse: ServerResponse): void {
         for (const header of Object.values(response.getHeaders().getAll())) {
-            if (header.getNormalizedName() === 'set-cookie') {
-                this.sendCookies(header, nodeResponse);
-            } else {
-                this.sendHeader(header, nodeResponse);
-            }
+            this.sendHeader(header, nodeResponse);
         }
     }
 
@@ -116,17 +112,20 @@ export class RequestHandler implements RequestHandlerContract {
      * Send one header.
      */
     protected sendHeader(header: HeaderContract, nodeResponse: ServerResponse): void {
-        nodeResponse.setHeader(header.getName(), header.getHeaderLine());
+        // Node writes one line for each value of a list
+        nodeResponse.setHeader(header.getName(), this.getHeaderLines(header));
     }
 
     /**
-     * Send each value of a Set-Cookie header.
+     * Get the value of each line that sends a header.
      */
-    protected sendCookies(header: HeaderContract, nodeResponse: ServerResponse): void {
+    protected getHeaderLines(header: HeaderContract): string[] {
         // A browser does not split a Set-Cookie line, so each cookie needs its own
-        const lines = header.getValues().map((value) => header.withValues(value).getHeaderLine());
+        if (header.getNormalizedName() === 'set-cookie') {
+            return header.getValues().map((value) => header.withValues(value).getHeaderLine());
+        }
 
-        nodeResponse.setHeader(header.getName(), lines);
+        return [header.getHeaderLine()];
     }
 
     /**

@@ -6,7 +6,8 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import { createServer, type ServerResponse } from 'node:http';
+import { once } from 'node:events';
+import { createServer, get, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
 import { describe, expect, it, vi } from 'vitest';
@@ -237,7 +238,7 @@ describe('RequestHandler', () => {
         handler.send(response, nodeResponse as never);
 
         expect(nodeResponse.statusCode).toBe(StatusCode.OK);
-        expect(nodeResponse.setHeader).toHaveBeenCalledWith('X-Test', 'value');
+        expect(nodeResponse.setHeader).toHaveBeenCalledWith('X-Test', ['value']);
         expect(nodeResponse.end).toHaveBeenCalledTimes(1);
     });
 
@@ -246,7 +247,7 @@ describe('RequestHandler', () => {
         const response = new Response(
             undefined,
             StatusCode.OK,
-            new HeaderCollection(new Header('X-Test', 'a', 'b'), new Header('SET-COOKIE', 'c=3')),
+            new HeaderCollection(new Header('Cache-Control', 'no-cache', 'no-store'), new Header('SET-COOKIE', 'c=3')),
         )
             .withCookie(new Cookie('a', '1'))
             .withCookie(new Cookie('b', '2'));
@@ -256,14 +257,16 @@ describe('RequestHandler', () => {
         await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
 
         try {
-            const sent = await fetch(`http://127.0.0.1:${String((server.address() as AddressInfo).port)}/`);
+            const request = get({ host: '127.0.0.1', port: (server.address() as AddressInfo).port, agent: false });
+            const [sent] = (await once(request, 'response')) as [IncomingMessage];
+            sent.resume();
 
-            expect(sent.headers.getSetCookie()).toStrictEqual([
+            expect(sent.headersDistinct['set-cookie']).toStrictEqual([
                 'c=3',
                 'a=1; path=/; httponly; samesite=lax',
                 'b=2; path=/; httponly; samesite=lax',
             ]);
-            expect(sent.headers.get('X-Test')).toBe(response.getHeaders().getHeaderLine('X-Test'));
+            expect(sent.headersDistinct['cache-control']).toStrictEqual(['no-cache, no-store']);
         } finally {
             server.close();
         }
@@ -273,11 +276,11 @@ describe('RequestHandler', () => {
         const sent: string[] = [];
         class StepHandler extends RequestHandler {
             protected override sendHeader(header: HeaderContract): void {
-                sent.push(`header ${header.getName()}`);
+                sent.push(`${header.getName()}: ${this.getHeaderLines(header).join(' | ')}`);
             }
 
-            protected override sendCookies(header: HeaderContract): void {
-                sent.push(`cookies ${header.getName()}`);
+            protected override getHeaderLines(header: HeaderContract): string[] {
+                return [...super.getHeaderLines(header), 'extra'];
             }
         }
         const headers = new HeaderCollection(new Header('X-Test', 'a'), new Header('Set-Cookie', 'a=1', 'b=2'));
@@ -286,7 +289,7 @@ describe('RequestHandler', () => {
             end: vi.fn(),
         } as unknown as ServerResponse);
 
-        expect(sent).toStrictEqual(['header X-Test', 'cookies Set-Cookie']);
+        expect(sent).toStrictEqual(['X-Test: a | extra', 'Set-Cookie: a=1 | b=2 | extra']);
     });
 
     it('runs the full request lifecycle', () => {
