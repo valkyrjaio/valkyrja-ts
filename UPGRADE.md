@@ -364,6 +364,36 @@ nodeResponse.end(body.getContents());
 nodeResponse.end(body.getBytes());
 ```
 
+#### The query, the parsed body and the cookies hold a list for each name
+
+This change affects an application that reads a repeated name, that builds a
+`QueryParamCollection`, a `ParsedBodyParamCollection` or a `CookieParamCollection`, or
+that calls `getAll()`, `getOnly()`, `getAllExcept()`, `with()` or `withAdded()` of one.
+It also affects an application that calls `CookieFactory.parseCookieHeader()`.
+
+`get()` now always gives a string, which is the first value of the name. Version 26 gave
+an array for a repeated name of the query or of the parsed body.
+
+1. Read a repeated name with the new `getValues()`, which gives every value of the name.
+2. Pass a list of strings for each name to the constructor, to `with()` and to
+   `withAdded()`. An empty list throws an exception.
+3. Read a list for each name from `getAll()`, `getOnly()`, `getAllExcept()` and
+   `CookieFactory.parseCookieHeader()`.
+4. Use `getValues()` of the collection in place of a struct for a field that repeats. A
+   struct of the query or of the parsed body reads the first value of each field.
+
+`withAdded()` now appends the values of a name that exists. Version 26 replaced the value.
+
+```ts
+// Before
+const ids = request.getQueryParams().get('id') as string[];
+const query = new QueryParamCollection({ id: '1' });
+
+// After
+const ids = request.getQueryParams().getValues('id');
+const query = new QueryParamCollection({ id: ['1'] });
+```
+
 ### Cli
 
 #### The route stages of the middleware move to `Cli/Routing/Middleware`
