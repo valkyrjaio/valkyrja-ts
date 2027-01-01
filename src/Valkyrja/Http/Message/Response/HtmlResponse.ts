@@ -32,4 +32,12 @@ export class HtmlResponse extends Response implements HtmlResponseContract {
             Message.injectHeader(new Header(HeaderName.CONTENT_TYPE, ContentTypeValue.TEXT_HTML_UTF8), headers, true),
         );
     }
+
+    static override create(
+        content: string | null = null,
+        statusCode: StatusCode | null = null,
+        headers: HeaderCollectionContract | null = null,
+    ): HtmlResponse {
+        return new this(content ?? '', statusCode ?? StatusCode.OK, headers ?? new HeaderCollection());
+    }
 }

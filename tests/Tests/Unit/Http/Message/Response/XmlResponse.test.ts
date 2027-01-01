@@ -90,6 +90,23 @@ describe('XmlResponse', () => {
         },
     );
 
+    it('creates an instance from a content, a status and headers', () => {
+        const headers = new HeaderCollection(new Header('X-Test', 'a'));
+        const response = XmlResponse.create('<a/>', StatusCode.CREATED, headers);
+
+        expect(response).toBeInstanceOf(XmlResponse);
+        expect(response.getBody().toString()).toBe('<a/>');
+        expect(response.getStatusCode()).toBe(StatusCode.CREATED);
+        expect(response.getHeaders().getHeaderLine('X-Test')).toBe('a');
+    });
+
+    it('applies defaults when created with no arguments', () => {
+        const response = XmlResponse.create();
+
+        expect(response.getBody().toString()).toBe('');
+        expect(response.getStatusCode()).toBe(StatusCode.OK);
+    });
+
     it.for(VectorLoaderFixture.provide('http.message.response.xml-response.create'))(
         'create: $id',
         async (vectorCase, context) => {
