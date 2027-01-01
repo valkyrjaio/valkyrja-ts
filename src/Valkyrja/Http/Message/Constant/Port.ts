@@ -13,6 +13,6 @@ export class Port {
     static readonly HTTPS = 443 as const;
 
     static isValid(port: number): boolean {
-        return port >= Port.MIN && port <= Port.MAX;
+        return Number.isInteger(port) && port >= Port.MIN && port <= Port.MAX;
     }
 }

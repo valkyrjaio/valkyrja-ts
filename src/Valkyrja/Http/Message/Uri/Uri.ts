@@ -112,7 +112,7 @@ export class Uri implements UriContract {
         const clone = ObjectFactory.clone(this);
         clone.scheme = scheme;
         clone.uriString = null;
-        if (this.port === 0) {
+        if (this.port === this.getPortFromScheme(this.scheme)) {
             clone.port = this.getPortFromScheme(scheme);
         }
         return clone;

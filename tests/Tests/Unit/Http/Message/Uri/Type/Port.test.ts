@@ -26,6 +26,11 @@ describe('Port', () => {
         expect(() => new Port(70000)).toThrow(HttpUriInvalidPortException);
     });
 
+    it('rejects a fractional port', () => {
+        expect(() => new Port(80.5)).toThrow(HttpUriInvalidPortException);
+        expect(() => Port.fromValue(80.5)).toThrow(HttpUriInvalidPortException);
+    });
+
     it('creates a port from a numeric value', () => {
         expect(Port.fromValue(443).asValue()).toBe(443);
     });
