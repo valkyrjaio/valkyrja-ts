@@ -15,6 +15,7 @@ import { ParsedJsonParamCollection } from '../../../../../../../src/Valkyrja/Htt
 import { JsonServerRequest } from '../../../../../../../src/Valkyrja/Http/Message/Request/JsonServerRequest.ts';
 import { ServerRequest } from '../../../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
 import { RequestFactory } from '../../../../../../../src/Valkyrja/Http/Message/Request/Factory/RequestFactory.ts';
+import { HttpRequestInvalidMethodException } from '../../../../../../../src/Valkyrja/Http/Message/Request/Throwable/Exception/HttpRequestInvalidMethodException.ts';
 import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
 import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
@@ -93,6 +94,12 @@ describe('RequestFactory', () => {
         const request = RequestFactory.fromNodeRequest(nodeRequest({ httpVersion }));
 
         expect(request.getProtocolVersion()).toBe(protocol);
+    });
+
+    it.each(['PROPFIND', 'PURGE', 'get', '', 'ANY'])('rejects the request method `%s`', (method) => {
+        expect(() => RequestFactory.fromNodeRequest(nodeRequest({ method }))).toThrow(
+            HttpRequestInvalidMethodException,
+        );
     });
 
     it.for(VectorLoaderFixture.provide('http.message.request.factory.request-factory.from-globals'))(

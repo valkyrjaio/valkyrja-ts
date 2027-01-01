@@ -9,6 +9,7 @@
 import type { IncomingMessage } from 'node:http';
 import { ServerRequest } from '../ServerRequest.ts';
 import { JsonServerRequest } from '../JsonServerRequest.ts';
+import { HttpRequestInvalidMethodException } from '../Throwable/Exception/HttpRequestInvalidMethodException.ts';
 import { HeaderCollection } from '../../Header/Collection/HeaderCollection.ts';
 import { Header } from '../../Header/Header.ts';
 import { CookieParamCollection } from '../../Param/CookieParamCollection.ts';
@@ -19,7 +20,7 @@ import { ParsedJsonParamCollection } from '../../Param/ParsedJsonParamCollection
 import { UploadedFileCollection } from '../../File/Collection/UploadedFileCollection.ts';
 import { CookieFactory } from '../../Header/Factory/CookieFactory.ts';
 import { ProtocolVersion } from '../../Enum/ProtocolVersion.ts';
-import { RequestMethod } from '../../Enum/RequestMethod.ts';
+import { RequestMethod, requestMethodFrom } from '../../Enum/RequestMethod.ts';
 import { Stream } from '../../Stream/Stream.ts';
 import { UriFactory } from '../../Uri/Factory/UriFactory.ts';
 
@@ -87,7 +88,12 @@ export abstract class RequestFactory {
         };
 
         const protocol = RequestFactory.getProtocolVersion(req.httpVersion);
-        const method = RequestMethod[(req.method ?? 'GET').toUpperCase() as keyof typeof RequestMethod];
+        const method = requestMethodFrom(req.method ?? 'GET');
+
+        // A lookup for ANY finds a route of each method, so no request can name it
+        if (method === RequestMethod.ANY) {
+            throw new HttpRequestInvalidMethodException('Unknown request method: ANY');
+        }
 
         return new ServerRequest(
             uri,
