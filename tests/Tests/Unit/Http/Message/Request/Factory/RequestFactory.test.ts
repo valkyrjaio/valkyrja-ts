@@ -89,8 +89,8 @@ describe('RequestFactory', () => {
         expect(request.getQueryParams().get('q')).toBe('1');
     });
 
-    it.each(['http:///admin/x', 'http://\\admin/x', 'http://\\@admin/x'])(
-        'rejects the address %s, which has no host',
+    it.each(['http:///admin/x', 'http://\\admin/x', 'http://\\@admin/x', 'http://a\\b/x', 'http://user\\@admin/x'])(
+        'rejects the address %s, which has no valid host',
         (url) => {
             expect(() => RequestFactory.fromNodeRequest(nodeRequest({ url }))).toThrow(
                 HttpUriInvalidFromStringException,
