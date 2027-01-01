@@ -82,6 +82,13 @@ afterEach(() => {
     stdoutSpy.mockImplementation(() => true);
 });
 
+function textOf(output: OutputContract): string {
+    return output
+        .getMessages()
+        .map((message) => message.getText())
+        .join('');
+}
+
 describe('InputHandler', () => {
     it('registers the written output on the success path', () => {
         const output = new Output().withIsSilent(true).withAddedMessage(new Message('hi'));
@@ -234,6 +241,8 @@ describe('InputHandler', () => {
         const output = handler.handle(raisingInput);
 
         expect(output.getExitCode()).toBe(ExitCode.ERROR);
+        expect(textOf(output)).toContain('Cli Server Error:');
+        expect(textOf(output)).toContain('Message: route\n\nRecovery message: input\n');
         expect(container.getSingleton<OutputContract>(CliInteractionServiceId.OutputContract)).toBe(output);
 
         output.writeMessages();
@@ -517,8 +526,11 @@ describe('InputHandler', () => {
         }).not.toThrow();
         // The guard names what it swallowed rather than leaving the run no trace, and the
         // input reads, so the report names the command.
-        expect(stdoutSpy).toHaveBeenCalledWith(expect.stringContaining('exit code'));
+        expect(stdoutSpy).toHaveBeenCalledWith(expect.stringContaining(' exit code'));
         expect(stdoutSpy).toHaveBeenCalledWith(expect.stringContaining('Command:'));
+        // The read itself failed, so there is no refused code and no failed attempt to report.
+        expect(stdoutSpy).not.toHaveBeenCalledWith(expect.stringContaining('takes no exit code'));
+        expect(stdoutSpy).not.toHaveBeenCalledWith(expect.stringContaining('Recovery message:'));
         expect(process.exitCode).toBe(ExitCode.ERROR);
 
         exitSpy.mockRestore();
@@ -592,6 +604,25 @@ describe('InputHandler', () => {
         expect(container.getSingleton(CliInteractionServiceId.OutputContract)).toBe(output);
     });
 
+    it('registers the input before the input-received middleware runs', () => {
+        const input = new Input('cli', 'build');
+        const registered: unknown[] = [];
+        const { handler, container } = build({
+            inputReceivedHandler: {
+                inputReceived: (received: InputContract): InputContract => {
+                    registered.push(container.getSingleton(CliInteractionServiceId.InputContract));
+
+                    return received;
+                },
+            } as unknown as InputReceivedHandlerContract,
+        });
+
+        handler.handle(input);
+
+        expect(registered).toHaveLength(1);
+        expect(registered[0]).toBe(input);
+    });
+
     it('short-circuits when input-received middleware returns an output', () => {
         const middlewareOutput = new Output();
         const dispatch = vi.fn();
@@ -624,6 +655,8 @@ describe('InputHandler', () => {
         // The report ends the line it wrote, so the shell prompt does not land on it.
         expect(messages[8]).toBeInstanceOf(NewLine);
         expect(messages).toHaveLength(9);
+        expect(textOf(result)).toContain('Cli Server Error:');
+        expect(textOf(result)).toContain('Command: build\n\nMessage: boom\n');
     });
 
     it('builds an error output when dispatch throws a non-Error', () => {
