@@ -101,7 +101,7 @@ export class CheckCommandForTypoMiddleware implements RouteNotMatchedMiddlewareC
     }
 
     /**
-     * Count the longest shared run of characters, and the shared characters on each side of it.
+     * Count the characters that two texts share in the same order.
      */
     protected countSharedCharacters(a: string, b: string): number {
         let length = 0;
