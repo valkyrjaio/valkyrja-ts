@@ -541,7 +541,8 @@ listener.
 
 #### `dispatchById()` rejects an event with another id
 
-This change affects an application that binds an event id to an event whose `getEventId()` returns another id.
+This change affects an application that binds an event id, or an alias, to an event whose `getEventId()` returns
+another id.
 `dispatchById()` and `dispatchByIdIfHasListeners()` now throw `EventInvalidEventException`. In version 26
 `dispatchById()` runs the listeners of the other event.
 
