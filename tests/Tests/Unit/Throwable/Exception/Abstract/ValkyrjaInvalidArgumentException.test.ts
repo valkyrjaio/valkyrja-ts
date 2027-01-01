@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { ContainerInvalidReferenceException } from '../../../../../src/Valkyrja/Container/Throwable/Exception/ContainerInvalidReferenceException.ts';
+import { ContainerInvalidReferenceException } from '../../../../../../src/Valkyrja/Container/Throwable/Exception/ContainerInvalidReferenceException.ts';
 
 describe('ValkyrjaInvalidArgumentException', () => {
     it('produces a stable hex trace code for a concrete subclass', () => {

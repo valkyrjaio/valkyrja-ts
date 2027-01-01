@@ -18,5 +18,7 @@ describe('ThrowableHandlerContract', () => {
     it('instanceOf is false for non-handlers', () => {
         expect(ThrowableHandlerContract.instanceOf(null)).toBe(false);
         expect(ThrowableHandlerContract.instanceOf({})).toBe(false);
+        expect(ThrowableHandlerContract.instanceOf('enable')).toBe(false);
+        expect(ThrowableHandlerContract.instanceOf(undefined)).toBe(false);
     });
 });
