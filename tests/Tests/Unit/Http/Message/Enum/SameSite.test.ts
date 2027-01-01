@@ -23,7 +23,7 @@ describe('SameSite', () => {
         'value: $id',
         async (vectorCase, context) => {
             await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
-                VectorAssertFixture.getEnumCase(SameSite, input),
+                VectorAssertFixture.getNamedValue(SameSite, input),
             );
         },
     );

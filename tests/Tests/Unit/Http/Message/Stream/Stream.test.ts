@@ -26,7 +26,7 @@ import type { VectorStepContract } from '../../../../Fixtures/Vector/Contract/Ve
  */
 function runStreamVector(input: unknown): unknown[] {
     const { mode, steps } = input as { mode?: string; steps: VectorStepContract[] };
-    const stream = mode === undefined ? new Stream() : new Stream('', VectorAssertFixture.getEnumCase(Mode, mode));
+    const stream = mode === undefined ? new Stream() : new Stream('', VectorAssertFixture.getNamedValue(Mode, mode));
 
     return VectorAssertFixture.runVectorSteps(stream, steps, (call, result): unknown => {
         if (call === 'detach') {

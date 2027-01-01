@@ -43,7 +43,7 @@ describe('UploadedFileUploadErrorException', () => {
             vectorCase,
             context,
             (input) =>
-                new UploadedFileUploadErrorException(VectorAssertFixture.getEnumCase(UploadError, input)).message,
+                new UploadedFileUploadErrorException(VectorAssertFixture.getNamedValue(UploadError, input)).message,
         );
     });
 });
