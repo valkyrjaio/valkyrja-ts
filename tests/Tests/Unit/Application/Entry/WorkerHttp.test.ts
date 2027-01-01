@@ -46,7 +46,7 @@ describe('WorkerHttp', () => {
         app = new Valkyrja(parentContainer, new Config());
         requestHandler = { run: vi.fn() };
         parentContainer.setSingleton(HttpServerServiceId.RequestHandlerContract, requestHandler);
-        parentContainer.setSingleton(ApplicationServiceId.HttpConfigContract, new HttpConfig());
+        parentContainer.setSingleton(ApplicationServiceId.ConfigContract, new HttpConfig());
         parentContainer.setSingleton(HttpRoutingServiceId.RouteCollectionContract, new RouteCollection());
     });
 
@@ -134,7 +134,7 @@ describe('WorkerHttp', () => {
     it('handle gives the request handler the child scope of the request', async () => {
         const parent = new Container();
         const parentApp = new Valkyrja(parent, new Config());
-        parent.setSingleton(ApplicationServiceId.HttpConfigContract, new HttpConfig());
+        parent.setSingleton(ApplicationServiceId.ConfigContract, new HttpConfig());
         parent.setSingleton(ContainerServiceId.Contract, parent);
         parent.setSingleton(ApplicationServiceId.ApplicationContract, parentApp);
 

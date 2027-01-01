@@ -16,8 +16,10 @@ import { HttpConfig } from '../../../../../src/Valkyrja/Application/Data/HttpCon
 import { Http } from '../../../../../src/Valkyrja/Application/Entry/Http.ts';
 import { WorkerHttp } from '../../../../../src/Valkyrja/Application/Entry/WorkerHttp.ts';
 import { HttpApplicationComponentProvider } from '../../../../../src/Valkyrja/Application/Provider/HttpApplicationComponentProvider.ts';
+import { RequestFactory } from '../../../../../src/Valkyrja/Http/Message/Request/Factory/RequestFactory.ts';
 import { HttpServerServiceId } from '../../../../../src/Valkyrja/Http/Server/Constant/HttpServerServiceId.ts';
 
+import type { HttpConfigContract } from '../../../../../src/Valkyrja/Application/Data/Contract/HttpConfigContract.ts';
 import type { ApplicationContract } from '../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
 import type { ServerRequestContract } from '../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
 import type { ServerResponse } from 'node:http';
@@ -70,12 +72,12 @@ describe.each([
 ])('the request body of %s', (_name, entry) => {
     let server: Server | undefined;
 
-    const serve = async (): Promise<number> => {
+    const serve = async (own: HttpConfigContract = config()): Promise<number> => {
         vi.spyOn(entry, 'listen').mockImplementation((created) => {
             server = created.listen(0, '127.0.0.1');
         });
 
-        entry.run(config());
+        entry.run(own);
         await once(server as Server, 'listening');
 
         return ((server as Server).address() as AddressInfo).port;
@@ -139,8 +141,52 @@ describe.each([
         expect(response.status).toBe(413);
     });
 
+    it('reads the whole larger body before it closes the connection', async () => {
+        const port = await serve();
+        const length = 16 * 1024 * 1024;
+        const socket = connect(port, '127.0.0.1');
+        let answer = '';
+
+        socket.setEncoding('latin1').on('data', (text: string) => (answer += text));
+        socket.write(`POST / HTTP/1.1\r\nhost: localhost\r\ncontent-length: ${String(length)}\r\n\r\n`);
+        socket.write(new Uint8Array(LIMIT + 1));
+        // The answer arrives while the client is still sending
+        await vi.waitFor(() => {
+            expect(answer).toMatch(/^HTTP\/1\.1 413 /);
+        });
+        expect(answer.toLowerCase()).toContain('\r\nconnection: close\r\n');
+        expect(answer.toLowerCase()).toContain('\r\ncontent-length: 0\r\n');
+        expect(socket.readableEnded).toBe(false);
+
+        socket.write(new Uint8Array(length - LIMIT - 1));
+        await once(socket, 'end');
+
+        expect(socket.bytesWritten).toBeGreaterThan(length);
+    });
+
+    it('answers 400 to a body that the request cannot be built from', async () => {
+        vi.spyOn(entry, 'getRequest').mockImplementation((nodeRequest, body) =>
+            RequestFactory.jsonFromNodeRequest(nodeRequest, body),
+        );
+        const port = await serve();
+
+        const response = await post(port, '{', { 'content-type': 'application/json' });
+
+        expect(response.status).toBe(400);
+    });
+
+    it('reads the limit of a config that has no id', async () => {
+        const { ...own } = config();
+        const port = await serve(own);
+
+        const response = await post(port, new Uint8Array(LIMIT + 1));
+
+        expect(response.status).toBe(413);
+    });
+
     it('sends no answer and runs no application where the client breaks off', async () => {
         const run = vi.spyOn(echo, 'run');
+        const answers = [vi.spyOn(entry, 'handleInvalidRequest'), vi.spyOn(entry, 'handleTooLargeRequest')];
         const getRequest = vi.spyOn(entry, 'getRequest');
         const receiveRequest = vi.spyOn(entry, 'receiveRequest');
         const port = await serve();
@@ -154,6 +200,11 @@ describe.each([
 
         await expect(receiveRequest.mock.results[0]?.value).resolves.toBeUndefined();
         expect(getRequest).not.toHaveBeenCalled();
+
+        for (const answer of answers) {
+            expect(answer).not.toHaveBeenCalled();
+        }
+
         expect(run).not.toHaveBeenCalled();
     });
 });
