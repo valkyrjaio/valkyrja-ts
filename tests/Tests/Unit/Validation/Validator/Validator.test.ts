@@ -18,7 +18,7 @@ describe('Validator', () => {
             name: [new Required('John', 'Name is required')],
         });
 
-        expect(validator.validateRules()).toBe(true);
+        expect(validator.isValid()).toBe(true);
         expect(validator.getErrorMessages()).toStrictEqual({});
     });
 
@@ -27,7 +27,7 @@ describe('Validator', () => {
             name: [new Required('', 'Name is required')],
         });
 
-        expect(validator.validateRules()).toBe(false);
+        expect(validator.isValid()).toBe(false);
         expect(Object.keys(validator.getErrorMessages())).not.toHaveLength(0);
     });
 
@@ -38,7 +38,7 @@ describe('Validator', () => {
             email: [new Required('test@test.com', 'Email is required')],
         });
 
-        expect(validator.validateRules()).toBe(true);
+        expect(validator.isValid()).toBe(true);
         expect(validator.getErrorMessages()).toStrictEqual({});
     });
 
@@ -49,7 +49,7 @@ describe('Validator', () => {
             email: [new Required(null, 'Email is required')],
         });
 
-        expect(validator.validateRules()).toBe(false);
+        expect(validator.isValid()).toBe(false);
         expect(Object.keys(validator.getErrorMessages())).not.toHaveLength(0);
     });
 
@@ -59,7 +59,7 @@ describe('Validator', () => {
             email: [new Required(null, 'Email is required')],
         });
 
-        validator.validateRules();
+        validator.isValid();
 
         const errors = validator.getErrorMessages();
 
@@ -74,7 +74,7 @@ describe('Validator', () => {
             email: [new Required(null, 'Email is required')],
         });
 
-        validator.validateRules();
+        validator.isValid();
 
         expect(validator.hasFirstErrorMessage()).toBe(true);
         expect(validator.getFirstErrorMessage()).toContain('name:');
@@ -85,7 +85,7 @@ describe('Validator', () => {
             name: [new Required('John', 'Name is required')],
         });
 
-        validator.validateRules();
+        validator.isValid();
 
         expect(validator.hasFirstErrorMessage()).toBe(false);
         expect(validator.getFirstErrorMessage()).toBe('');
@@ -96,7 +96,7 @@ describe('Validator', () => {
             title: [new Required('Hello', 'Title is required'), new NotEmpty('Hello', 'Title cannot be empty')],
         });
 
-        expect(validator.validateRules()).toBe(true);
+        expect(validator.isValid()).toBe(true);
     });
 
     it('records a single error for multiple failing rules on one subject', () => {
@@ -104,7 +104,7 @@ describe('Validator', () => {
             title: [new Required('', 'Title is required'), new NotEmpty('', 'Title cannot be empty')],
         });
 
-        expect(validator.validateRules()).toBe(false);
+        expect(validator.isValid()).toBe(false);
         expect(validator.getErrorMessages()).toHaveProperty('title');
     });
 
@@ -113,7 +113,7 @@ describe('Validator', () => {
             username: [new Required('', 'Username is required')],
         });
 
-        validator.validateRules();
+        validator.isValid();
 
         expect(validator.getErrorMessages().username).toMatch(/^username:/);
     });
@@ -121,7 +121,7 @@ describe('Validator', () => {
     it('returns true for empty rules', () => {
         const validator = new Validator({});
 
-        expect(validator.validateRules()).toBe(true);
+        expect(validator.isValid()).toBe(true);
         expect(validator.getErrorMessages()).toStrictEqual({});
     });
 
@@ -133,7 +133,7 @@ describe('Validator', () => {
         } as unknown as Required;
         const validator = new Validator({ field: [throwingRule] });
 
-        expect(validator.validateRules()).toBe(true);
+        expect(validator.isValid()).toBe(true);
         expect(validator.getErrorMessages()).toStrictEqual({});
     });
 });

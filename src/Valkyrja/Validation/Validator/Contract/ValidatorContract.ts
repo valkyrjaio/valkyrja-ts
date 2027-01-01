@@ -9,8 +9,8 @@
 import type { RuleContract } from '../../Rule/Contract/RuleContract.ts';
 
 export interface ValidatorContract {
-    validateRules(): boolean;
     setRules(rules: Record<string, RuleContract[]>): void;
+    isValid(): boolean;
     getErrorMessages(): Record<string, string>;
     hasFirstErrorMessage(): boolean;
     getFirstErrorMessage(): string;
