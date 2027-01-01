@@ -208,6 +208,21 @@ export interface ParameterOptions {
 TC39 Stage-3 declares no parameter decorator, so the parameters sit in the
 route options. PHP writes each one as its own `#[Parameter]`.
 
+A handler receives a `RouteContract`, and only a dynamic route has parameters. A handler of
+a dynamic route therefore casts the route, and reads a parameter by its name:
+
+```ts
+static showUser(container: ContainerContract, route: RouteContract): ResponseContract {
+    const id = (route as DynamicRouteContract).getParameter('id').getValue();
+
+    return new TextResponse(`User ${String(id)}`);
+}
+```
+
+`hasParameter()` says whether the route has a parameter with a name.
+`getParameter()` throws `HttpRoutingInvalidRouteParameterException` when the route has no
+parameter with the name.
+
 ### Matching
 
 `Matcher.match()` normalizes the path, tries the static routes, and then tries

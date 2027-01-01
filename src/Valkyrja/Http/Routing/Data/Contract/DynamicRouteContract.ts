@@ -15,4 +15,16 @@ export interface DynamicRouteContract extends RouteContract {
     getParameters(): ParameterContract[];
     withParameters(...parameters: ParameterContract[]): this;
     withAddedParameters(...parameters: ParameterContract[]): this;
+
+    /**
+     * Get the parameter that has a name.
+     *
+     * @throws HttpRoutingInvalidRouteParameterException when the route has no parameter with the name
+     */
+    getParameter(name: string): ParameterContract;
+
+    /**
+     * Determine if the route has a parameter with a name.
+     */
+    hasParameter(name: string): boolean;
 }
