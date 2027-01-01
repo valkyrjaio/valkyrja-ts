@@ -6,6 +6,8 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { unescape } from 'node:querystring';
+
 export abstract class CookieFactory {
     static parseCookieHeader(cookieHeader: string): Record<string, string> {
         const cookies: Record<string, string> = {};
@@ -16,7 +18,8 @@ export abstract class CookieFactory {
             // The pattern only matches when both named groups are present, and `name` requires at
             // least one character, so the groups are always defined non-empty strings here.
             const { name, value } = match.groups as Record<'name' | 'value', string>;
-            cookies[name] = decodeURIComponent(value);
+            // decodeURIComponent throws for a malformed escape, and a client can send one
+            cookies[name] = unescape(value);
         }
         return cookies;
     }

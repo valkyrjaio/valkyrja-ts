@@ -25,6 +25,15 @@ describe('CookieFactory', () => {
         expect(cookies['redirect']).toBe('/home');
     });
 
+    it.each([
+        ['a=%; b=2', { a: '%', b: '2' }],
+        ['a=%zz%41', { a: '%zzA' }],
+        ['a=%FF', { a: '\uFFFD' }],
+        ['a=caf%C3%A9', { a: 'café' }],
+    ])('reads the malformed or wide escapes of %j', (header, cookies) => {
+        expect(CookieFactory.parseCookieHeader(header)).toStrictEqual(cookies);
+    });
+
     it('converts a cookie map back into a header string', () => {
         expect(CookieFactory.convertCookieArrayToHeaderString({ session: 'abc', theme: 'dark' })).toBe(
             'session=abc; theme=dark',
