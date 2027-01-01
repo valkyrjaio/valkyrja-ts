@@ -134,9 +134,7 @@ describe('Cookie', () => {
     it('omits the max age of a cookie that expired', () => {
         const string = new Cookie('session', 'abc').withExpire(10).toString();
 
-        expect(string).toBe(
-            'session=abc; expires=Thu, 01 Jan 1970 00:00:10 GMT; path=/; httponly; samesite=lax',
-        );
+        expect(string).toBe('session=abc; expires=Thu, 01 Jan 1970 00:00:10 GMT; path=/; httponly; samesite=lax');
     });
 
     it('omits the max age of a deleted cookie that had time left', () => {
