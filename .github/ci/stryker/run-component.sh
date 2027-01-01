@@ -16,7 +16,8 @@
 #     ./run-component.sh <Component> [stryker options]
 #
 # Environment:
-#     MUTATION_BUILD    The directory for the reports and temporary files (default: ./build).
+#     MUTATION_BUILD    The directory that gets one directory for each component, with its reports
+#                       and temporary files (default: `build` beside this script).
 #     MUTATION_TIMEOUT  The seconds added to the time limit of one mutant (default: 10).
 #     THREADS           The number of parallel mutants (default: 4).
 set -euo pipefail
