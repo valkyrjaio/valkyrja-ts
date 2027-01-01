@@ -614,7 +614,7 @@ root ship those two and no concrete exception. The rest add their own:
 
 | Sub-component      | Concrete exceptions cover                                            |
 | :----------------- | :------------------------------------------------------------------- |
-| `Message`          | The three response exceptions above, and an invalid protocol version |
+| `Message`          | The three response exceptions above, an invalid param, and an invalid protocol version |
 | `Message/Header`   | An invalid name, an invalid value, and an unsupported call           |
 | `Message/Request`  | An invalid method and an invalid request target                      |
 | `Message/Response` | An invalid JSON callback and an invalid redirect status              |
