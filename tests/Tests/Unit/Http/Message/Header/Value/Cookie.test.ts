@@ -113,6 +113,10 @@ describe('Cookie', () => {
         expect(string).toContain('httponly');
     });
 
+    it('writes an empty path with no value', () => {
+        expect(new Cookie('session', 'abc').withPath(' ').toString()).toBe('session=abc; path; httponly; samesite=lax');
+    });
+
     it('removes a line break from the path and the domain', () => {
         const cookie = new Cookie('session', 'abc').withPath('/a\r\nX-Path: 1').withDomain('b\r\nX-Domain: 1');
 
