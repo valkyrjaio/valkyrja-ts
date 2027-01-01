@@ -12,6 +12,7 @@ import { Header } from '../../../../../../src/Valkyrja/Http/Message/Header/Heade
 import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
 import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 import { HttpHeaderInvalidNameException } from '../../../../../../src/Valkyrja/Http/Message/Header/Throwable/Exception/HttpHeaderInvalidNameException.ts';
+import { HttpHeaderInvalidValueException } from '../../../../../../src/Valkyrja/Http/Message/Header/Throwable/Exception/HttpHeaderInvalidValueException.ts';
 import { Component } from '../../../../../../src/Valkyrja/Http/Message/Header/Value/Component/Component.ts';
 import { Value } from '../../../../../../src/Valkyrja/Http/Message/Header/Value/Value.ts';
 
@@ -75,6 +76,12 @@ describe('Header', () => {
     it('rejects invalid names', () => {
         expect(() => new Header('Bad Name')).toThrow(HttpHeaderInvalidNameException);
         expect(() => new Header('Valid').withName('Bad Name')).toThrow(HttpHeaderInvalidNameException);
+    });
+
+    it('rejects a value with a character no header can hold', () => {
+        expect(() => new Header('X-Custom', '\u0100')).toThrow(HttpHeaderInvalidValueException);
+        expect(() => new Header('X-Custom').withValues('\u0100')).toThrow(HttpHeaderInvalidValueException);
+        expect(() => new Header('X-Custom').withAddedValues('\u0100')).toThrow(HttpHeaderInvalidValueException);
     });
 
     it('parses a header from a raw "name: a, b" string', () => {
