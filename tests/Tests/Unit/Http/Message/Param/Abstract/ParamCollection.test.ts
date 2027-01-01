@@ -6,7 +6,7 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import { describe, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { ParamCollection } from '../../../../../../../src/Valkyrja/Http/Message/Param/Abstract/ParamCollection.ts';
 import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
@@ -33,6 +33,33 @@ const projectMap = (map: Record<string, unknown>): Record<string, unknown> =>
     Object.fromEntries(Object.entries(map).map(([key, value]): [string, unknown] => [key, project(value)]));
 
 describe('ParamCollection', () => {
+    it('gives every value of a name', () => {
+        const collection = ConcreteParamCollection.fromArray({
+            list: ['a', { id: 1 }],
+            empty: [],
+            map: { id: 1 },
+            text: 'a',
+            nothing: null,
+        });
+        const list = collection.getValues('list');
+
+        expect(list).toHaveLength(2);
+        expect(list[0]).toBe('a');
+        expect(list[1]).toBeInstanceOf(ConcreteParamCollection);
+        expect(collection.getValues('empty')).toStrictEqual([]);
+        expect(collection.getValues('map')).toStrictEqual([collection.get('map')]);
+        expect(collection.getValues('text')).toStrictEqual(['a']);
+        expect(collection.getValues('nothing')).toStrictEqual([null]);
+        expect(collection.getValues('missing')).toStrictEqual([]);
+    });
+
+    it('holds no name that the data does not hold', () => {
+        const collection = new ConcreteParamCollection();
+
+        expect(collection.has('constructor')).toBe(false);
+        expect(collection.get('constructor')).toBeUndefined();
+    });
+
     it.for(VectorLoaderFixture.provide('http.message.param.param-collection.construct'))(
         'construct: $id',
         async (vectorCase, context) => {
@@ -45,8 +72,8 @@ describe('ParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.param-collection.from-array'))(
         'from-array: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, () =>
-                VectorAssertFixture.unsupported('TS has no ParamCollection.fromArray'),
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                project(ConcreteParamCollection.fromArray(input as Record<string, unknown>)),
             );
         },
     );

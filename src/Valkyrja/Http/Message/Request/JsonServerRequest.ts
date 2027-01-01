@@ -59,7 +59,7 @@ export class JsonServerRequest extends ServerRequest implements JsonServerReques
 
             if (bodyContents !== '') {
                 const parsed = JSON.parse(bodyContents) as Record<string, unknown>;
-                this.parsedJson = new ParsedJsonParamCollection(parsed);
+                this.parsedJson = ParsedJsonParamCollection.fromArray(parsed);
             }
         }
     }

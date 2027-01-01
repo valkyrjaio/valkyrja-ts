@@ -16,12 +16,34 @@ export abstract class ParamCollection<V = unknown> implements ParamCollectionCon
         this.params = params;
     }
 
+    /**
+     * Create a collection from data, with a nested collection for each object and each array.
+     */
+    static fromArray<C extends ParamCollection>(this: new (params: Record<string, unknown>) => C, data: object): C {
+        const nest = (value: unknown): unknown =>
+            typeof value === 'object' && value !== null ? new this(nestAll(value)) : value;
+        const nestAll = (values: object): Record<string, unknown> =>
+            Object.fromEntries(Object.entries(values).map(([name, value]) => [name, nest(value)]));
+
+        return new this(nestAll(data));
+    }
+
     has(key: string): boolean {
-        return key in this.params;
+        return Object.hasOwn(this.params, key);
     }
 
     get(key: string): V | undefined {
-        return this.params[key];
+        return this.has(key) ? this.params[key] : undefined;
+    }
+
+    getValues(key: string): unknown[] {
+        if (!this.has(key)) {
+            return [];
+        }
+
+        const value = this.params[key];
+
+        return value instanceof ParamCollection && value.isList() ? Object.values(value.params) : [value];
     }
 
     getAll(): Record<string, V> {
@@ -58,5 +80,12 @@ export abstract class ParamCollection<V = unknown> implements ParamCollectionCon
         const clone = ObjectFactory.clone(this);
         clone.params = { ...this.params, ...params };
         return clone;
+    }
+
+    /**
+     * Determine whether the names count up from zero, as the names of an array do.
+     */
+    protected isList(): boolean {
+        return Object.keys(this.params).every((name, index) => name === String(index));
     }
 }

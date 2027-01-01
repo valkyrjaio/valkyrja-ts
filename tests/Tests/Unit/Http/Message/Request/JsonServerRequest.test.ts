@@ -75,6 +75,15 @@ describe('JsonServerRequest', () => {
         },
     );
 
+    it('gives a nested collection for an object and for an array', () => {
+        const json = jsonRequest('{"user":{"name":"a"},"ids":[1,2]}').getParsedJson();
+        const user = json.get('user') as ParsedJsonParamCollection;
+
+        expect(user).toBeInstanceOf(ParsedJsonParamCollection);
+        expect(user.get('name')).toBe('a');
+        expect(json.getValues('ids')).toStrictEqual([1, 2]);
+    });
+
     it('leaves the parsed JSON empty for an empty body', () => {
         expect(jsonRequest('').getParsedJson().getAll()).toStrictEqual({});
     });

@@ -327,6 +327,18 @@ query.withAdded({ id: ['44'] }).getValues('id'); // ['42', '43', '44']
 empty list. A struct of the query or of the parsed body reads the first value of
 each field.
 
+The server parameters, the attributes, and the parsed JSON hold one value for
+each name. Parsed JSON keeps its tree: `get()` returns a nested collection for an
+object or an array, and `getValues()` returns the elements of an array:
+
+```ts
+// {"user": {"name": "a"}, "ids": [1, 2]}
+const json = request.getParsedJson();
+
+(json.get('user') as ParsedJsonParamCollection).get('name'); // 'a'
+json.getValues('ids'); // [1, 2]
+```
+
 A client can send the full address in the request line, as in
 `GET http://example.com/users`. The uri of the request then takes its host from
 that address, and not from the `Host` header. It keeps the scheme of the
