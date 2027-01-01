@@ -101,6 +101,40 @@ describe('CheckCommandForTypoMiddleware', () => {
         expect(result).toBe(dispatched);
     });
 
+    it.each([
+        ['list', 'tsil', 25],
+        ['list', 'lsit', 75],
+        ['list', 'ls', 66.67],
+        ['help', 'list', 25],
+        ['version', 'versin', 92.31],
+        ['make:model', 'model:make', 50],
+        ['build', 'zzz', 0],
+    ])('scores %s and %s by the characters that they share in the same order', (command, name, percent) => {
+        const router = { dispatch: vi.fn() } as unknown as RouterContract;
+
+        expect(new TestableTypoMiddleware(router, new RouteCollection()).similar(command, name)).toBeCloseTo(
+            percent,
+            2,
+        );
+    });
+
+    it.each([
+        ['that matches the command by sixty percent', 'abcde', 'abcxy', 1],
+        ['that only has the letters of the command', 'list', 'tsil', 0],
+    ])('asks about a command only for a name that is close enough: a name %s', (_kind, command, name, dispatches) => {
+        feedStdin(`${command}\n`);
+        const collection = new RouteCollection().add(new Route(command, 'desc', handler));
+        const router = { dispatch: vi.fn(() => new Output()) } as unknown as RouterContract;
+
+        new CheckCommandForTypoMiddleware(router, collection).routeNotMatched(
+            new Input('cli', name),
+            new Output(),
+            passthroughHandler,
+        );
+
+        expect(router.dispatch).toHaveBeenCalledTimes(dispatches);
+    });
+
     it('scores identical and empty strings, and resolves a matched route or null', () => {
         const buildRoute = new Route('build', 'desc', handler);
         const collection = new RouteCollection().add(buildRoute);
