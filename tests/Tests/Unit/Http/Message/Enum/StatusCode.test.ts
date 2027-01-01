@@ -24,7 +24,7 @@ import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFix
  * Resolve the integer input of a vector case to the StatusCode case that holds it.
  */
 function vectorStatusCode(input: unknown): StatusCode {
-    return VectorAssertFixture.getNamedValue(StatusCode, StatusCode[Number(input)]);
+    return VectorAssertFixture.getNamedValue(StatusCode, StatusCode[Number(input)] ?? input);
 }
 
 describe('StatusCode', () => {
