@@ -29,6 +29,7 @@ function vectorStatusCode(input: unknown): StatusCode {
 
 const renamedCases: Record<string, string> = {
     I_AM_A_TEAPOT: 'IM_A_TEAPOT',
+    NOT_EXTENDED_OBSOLETED: 'NOT_EXTENDED',
     PAYLOAD_TOO_LARGE: 'CONTENT_TOO_LARGE',
     UNPROCESSABLE_ENTITY: 'UNPROCESSABLE_CONTENT',
 };
