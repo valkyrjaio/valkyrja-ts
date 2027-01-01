@@ -13,15 +13,9 @@ import type { ServiceProviderContract } from '../../../Container/Provider/Contra
 import { CliMiddlewareServiceId } from '../Constant/CliMiddlewareServiceId.ts';
 import type { ProcessExitingHandlerContract } from '../Handler/Contract/ProcessExitingHandlerContract.ts';
 import type { InputReceivedHandlerContract } from '../Handler/Contract/InputReceivedHandlerContract.ts';
-import type { RouteDispatchedHandlerContract } from '../Handler/Contract/RouteDispatchedHandlerContract.ts';
-import type { RouteMatchedHandlerContract } from '../Handler/Contract/RouteMatchedHandlerContract.ts';
-import type { RouteNotMatchedHandlerContract } from '../Handler/Contract/RouteNotMatchedHandlerContract.ts';
 import type { ThrowableCaughtHandlerContract } from '../Handler/Contract/ThrowableCaughtHandlerContract.ts';
 import { ProcessExitingHandler } from '../Handler/ProcessExitingHandler.ts';
 import { InputReceivedHandler } from '../Handler/InputReceivedHandler.ts';
-import { RouteDispatchedHandler } from '../Handler/RouteDispatchedHandler.ts';
-import { RouteMatchedHandler } from '../Handler/RouteMatchedHandler.ts';
-import { RouteNotMatchedHandler } from '../Handler/RouteNotMatchedHandler.ts';
 import { ThrowableCaughtHandler } from '../Handler/ThrowableCaughtHandler.ts';
 
 export class CliMiddlewareServiceProvider implements ServiceProviderContract {
@@ -31,12 +25,6 @@ export class CliMiddlewareServiceProvider implements ServiceProviderContract {
                 CliMiddlewareServiceProvider.publishInputReceivedHandler,
             [CliMiddlewareServiceId.ThrowableCaughtHandlerContract]:
                 CliMiddlewareServiceProvider.publishThrowableCaughtHandler,
-            [CliMiddlewareServiceId.RouteMatchedHandlerContract]:
-                CliMiddlewareServiceProvider.publishRouteMatchedHandler,
-            [CliMiddlewareServiceId.RouteNotMatchedHandlerContract]:
-                CliMiddlewareServiceProvider.publishRouteNotMatchedHandler,
-            [CliMiddlewareServiceId.RouteDispatchedHandlerContract]:
-                CliMiddlewareServiceProvider.publishRouteDispatchedHandler,
             [CliMiddlewareServiceId.ProcessExitingHandlerContract]:
                 CliMiddlewareServiceProvider.publishProcessExitingHandler,
         };
@@ -55,19 +43,6 @@ export class CliMiddlewareServiceProvider implements ServiceProviderContract {
         handler.add(...config.inputReceivedMiddleware);
     }
 
-    static publishRouteDispatchedHandler(this: void, container: ContainerContract): void {
-        const config = container.getSingleton<CliConfigContract>(ApplicationServiceId.CliConfigContract);
-
-        const handler = new RouteDispatchedHandler(container);
-
-        container.setSingleton<RouteDispatchedHandlerContract>(
-            CliMiddlewareServiceId.RouteDispatchedHandlerContract,
-            handler,
-        );
-
-        handler.add(...config.routeDispatchedMiddleware);
-    }
-
     static publishThrowableCaughtHandler(this: void, container: ContainerContract): void {
         const config = container.getSingleton<CliConfigContract>(ApplicationServiceId.CliConfigContract);
 
@@ -79,32 +54,6 @@ export class CliMiddlewareServiceProvider implements ServiceProviderContract {
         );
 
         handler.add(...config.throwableCaughtMiddleware);
-    }
-
-    static publishRouteMatchedHandler(this: void, container: ContainerContract): void {
-        const config = container.getSingleton<CliConfigContract>(ApplicationServiceId.CliConfigContract);
-
-        const handler = new RouteMatchedHandler(container);
-
-        container.setSingleton<RouteMatchedHandlerContract>(
-            CliMiddlewareServiceId.RouteMatchedHandlerContract,
-            handler,
-        );
-
-        handler.add(...config.routeMatchedMiddleware);
-    }
-
-    static publishRouteNotMatchedHandler(this: void, container: ContainerContract): void {
-        const config = container.getSingleton<CliConfigContract>(ApplicationServiceId.CliConfigContract);
-
-        const handler = new RouteNotMatchedHandler(container);
-
-        container.setSingleton<RouteNotMatchedHandlerContract>(
-            CliMiddlewareServiceId.RouteNotMatchedHandlerContract,
-            handler,
-        );
-
-        handler.add(...config.routeNotMatchedMiddleware);
     }
 
     static publishProcessExitingHandler(this: void, container: ContainerContract): void {

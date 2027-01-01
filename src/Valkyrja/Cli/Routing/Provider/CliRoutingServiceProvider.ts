@@ -6,7 +6,11 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { RouteMatchedHandler } from '../Middleware/Handler/RouteMatchedHandler.ts';
+import { RouteNotMatchedHandler } from '../Middleware/Handler/RouteNotMatchedHandler.ts';
+import { RouteDispatchedHandler } from '../Middleware/Handler/RouteDispatchedHandler.ts';
 import { ApplicationServiceId } from '../../../Application/Constant/ApplicationServiceId.ts';
+import type { CliConfigContract } from '../../../Application/Data/Contract/CliConfigContract.ts';
 import type { ApplicationContract } from '../../../Application/Kernel/Contract/ApplicationContract.ts';
 import type { ContainerContract } from '../../../Container/Manager/Contract/ContainerContract.ts';
 import type { ServiceProviderContract } from '../../../Container/Provider/Contract/ServiceProviderContract.ts';
@@ -14,9 +18,9 @@ import { CliInteractionServiceId } from '../../Interaction/Constant/CliInteracti
 import type { OutputFactoryContract } from '../../Interaction/Output/Factory/Contract/OutputFactoryContract.ts';
 import { CliMiddlewareServiceId } from '../../Middleware/Constant/CliMiddlewareServiceId.ts';
 import type { ProcessExitingHandlerContract } from '../../Middleware/Handler/Contract/ProcessExitingHandlerContract.ts';
-import type { RouteDispatchedHandlerContract } from '../../Middleware/Handler/Contract/RouteDispatchedHandlerContract.ts';
-import type { RouteMatchedHandlerContract } from '../../Middleware/Handler/Contract/RouteMatchedHandlerContract.ts';
-import type { RouteNotMatchedHandlerContract } from '../../Middleware/Handler/Contract/RouteNotMatchedHandlerContract.ts';
+import type { RouteDispatchedHandlerContract } from '../Middleware/Handler/Contract/RouteDispatchedHandlerContract.ts';
+import type { RouteMatchedHandlerContract } from '../Middleware/Handler/Contract/RouteMatchedHandlerContract.ts';
+import type { RouteNotMatchedHandlerContract } from '../Middleware/Handler/Contract/RouteNotMatchedHandlerContract.ts';
 import type { ThrowableCaughtHandlerContract } from '../../Middleware/Handler/Contract/ThrowableCaughtHandlerContract.ts';
 import type { RouteCollectionContract } from '../Collection/Contract/RouteCollectionContract.ts';
 import { RouteCollection } from '../Collection/RouteCollection.ts';
@@ -38,6 +42,11 @@ export class CliRoutingServiceProvider implements ServiceProviderContract {
             [CliRoutingServiceId.RouteCollectorContract]: CliRoutingServiceProvider.publishAttributeRouteCollector,
             [CliRoutingServiceId.CasterContract]: CliRoutingServiceProvider.publishCaster,
             [CliRoutingServiceId.CliRoutingData]: CliRoutingServiceProvider.publishData,
+            [CliRoutingServiceId.RouteMatchedHandlerContract]: CliRoutingServiceProvider.publishRouteMatchedHandler,
+            [CliRoutingServiceId.RouteNotMatchedHandlerContract]:
+                CliRoutingServiceProvider.publishRouteNotMatchedHandler,
+            [CliRoutingServiceId.RouteDispatchedHandlerContract]:
+                CliRoutingServiceProvider.publishRouteDispatchedHandler,
         };
     }
 
@@ -51,12 +60,12 @@ export class CliRoutingServiceProvider implements ServiceProviderContract {
                 container.getSingleton<ThrowableCaughtHandlerContract>(
                     CliMiddlewareServiceId.ThrowableCaughtHandlerContract,
                 ),
-                container.getSingleton<RouteMatchedHandlerContract>(CliMiddlewareServiceId.RouteMatchedHandlerContract),
+                container.getSingleton<RouteMatchedHandlerContract>(CliRoutingServiceId.RouteMatchedHandlerContract),
                 container.getSingleton<RouteNotMatchedHandlerContract>(
-                    CliMiddlewareServiceId.RouteNotMatchedHandlerContract,
+                    CliRoutingServiceId.RouteNotMatchedHandlerContract,
                 ),
                 container.getSingleton<RouteDispatchedHandlerContract>(
-                    CliMiddlewareServiceId.RouteDispatchedHandlerContract,
+                    CliRoutingServiceId.RouteDispatchedHandlerContract,
                 ),
                 container.getSingleton<ProcessExitingHandlerContract>(
                     CliMiddlewareServiceId.ProcessExitingHandlerContract,
@@ -117,5 +126,41 @@ export class CliRoutingServiceProvider implements ServiceProviderContract {
         collection.add(...routes);
 
         container.setSingleton(CliRoutingServiceId.CliRoutingData, collection.getData());
+    }
+
+    static publishRouteMatchedHandler(this: void, container: ContainerContract): void {
+        const config = container.getSingleton<CliConfigContract>(ApplicationServiceId.CliConfigContract);
+
+        const handler = new RouteMatchedHandler(container);
+
+        container.setSingleton<RouteMatchedHandlerContract>(CliRoutingServiceId.RouteMatchedHandlerContract, handler);
+
+        handler.add(...config.routeMatchedMiddleware);
+    }
+
+    static publishRouteNotMatchedHandler(this: void, container: ContainerContract): void {
+        const config = container.getSingleton<CliConfigContract>(ApplicationServiceId.CliConfigContract);
+
+        const handler = new RouteNotMatchedHandler(container);
+
+        container.setSingleton<RouteNotMatchedHandlerContract>(
+            CliRoutingServiceId.RouteNotMatchedHandlerContract,
+            handler,
+        );
+
+        handler.add(...config.routeNotMatchedMiddleware);
+    }
+
+    static publishRouteDispatchedHandler(this: void, container: ContainerContract): void {
+        const config = container.getSingleton<CliConfigContract>(ApplicationServiceId.CliConfigContract);
+
+        const handler = new RouteDispatchedHandler(container);
+
+        container.setSingleton<RouteDispatchedHandlerContract>(
+            CliRoutingServiceId.RouteDispatchedHandlerContract,
+            handler,
+        );
+
+        handler.add(...config.routeDispatchedMiddleware);
     }
 }

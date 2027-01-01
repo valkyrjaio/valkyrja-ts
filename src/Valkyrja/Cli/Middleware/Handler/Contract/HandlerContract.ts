@@ -8,9 +8,9 @@
 
 import type { ProcessExitingMiddlewareContract } from '../../Contract/ProcessExitingMiddlewareContract.ts';
 import type { InputReceivedMiddlewareContract } from '../../Contract/InputReceivedMiddlewareContract.ts';
-import type { RouteDispatchedMiddlewareContract } from '../../Contract/RouteDispatchedMiddlewareContract.ts';
-import type { RouteMatchedMiddlewareContract } from '../../Contract/RouteMatchedMiddlewareContract.ts';
-import type { RouteNotMatchedMiddlewareContract } from '../../Contract/RouteNotMatchedMiddlewareContract.ts';
+import type { RouteDispatchedMiddlewareContract } from '../../../Routing/Middleware/Contract/RouteDispatchedMiddlewareContract.ts';
+import type { RouteMatchedMiddlewareContract } from '../../../Routing/Middleware/Contract/RouteMatchedMiddlewareContract.ts';
+import type { RouteNotMatchedMiddlewareContract } from '../../../Routing/Middleware/Contract/RouteNotMatchedMiddlewareContract.ts';
 import type { ThrowableCaughtMiddlewareContract } from '../../Contract/ThrowableCaughtMiddlewareContract.ts';
 
 export type AnyMiddlewareContract =

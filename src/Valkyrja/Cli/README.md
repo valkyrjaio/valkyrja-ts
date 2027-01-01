@@ -11,8 +11,8 @@ The component holds six sub-components:
 | Sub-component | Holds                                                                |
 | :------------ | :------------------------------------------------------------------- |
 | `Interaction` | The input, the output, the messages, and the formatters              |
-| `Routing`     | The commands, their parameters, and the router                       |
-| `Middleware`  | The six middleware stages and their handlers                         |
+| `Routing`     | The commands, their parameters, the router, and the route stages     |
+| `Middleware`  | The other middleware stages and their handlers                       |
 | `Server`      | The input handler and the built-in commands                          |
 | `Application` | The CLI application contract and the CLI component provider contract |
 | `Http`        | The contracts for a command that reads the HTTP routes               |
@@ -561,8 +561,9 @@ See [Container](../Container/README.md).
 
 ## Middleware
 
-Six stages run in one command. Each stage has a middleware contract and a
-handler contract:
+These stages run in one command. Each stage has a middleware contract and a
+handler contract. `Cli/Routing/Middleware` holds `RouteMatched`,
+`RouteNotMatched` and `RouteDispatched`, and `Cli/Middleware` holds the others:
 
 | Stage             | Middleware method   | Returns                                  |
 | :---------------- | :------------------ | :--------------------------------------- |
@@ -633,22 +634,23 @@ list, because the input handler runs that stage before it matches a route.
 
 ## Container bindings
 
-| Id                                                     | Holds                                  |
-| :----------------------------------------------------- | :------------------------------------- |
-| `CliServerServiceId.InputHandlerContract`              | An `InputHandler`                      |
-| `CliRoutingServiceId.RouterContract`                   | A `Router`                             |
-| `CliRoutingServiceId.RouteCollectionContract`          | A `RouteCollection`                    |
-| `CliRoutingServiceId.RouteCollectorContract`           | An `AttributeRouteCollector`           |
-| `CliRoutingServiceId.CasterContract`                   | A `Caster`, which applies a cast       |
-| `CliRoutingServiceId.CliRoutingData`                   | The collection's `CliRoutingData`      |
-| `CliRoutingServiceId.RouteContract`                    | The matched route, set at dispatch     |
-| `CliInteractionServiceId.CliInteractionConfigContract` | The interaction config                 |
-| `CliInteractionServiceId.OutputFactoryContract`        | An `OutputFactory`                     |
-| `CliInteractionServiceId.InputContract`                | The current input                      |
-| `CliInteractionServiceId.OutputContract`               | The output, set after `handle()`       |
-| `CliMiddlewareServiceId.*HandlerContract`              | One handler for each of the six stages |
-| `CliServerServiceId.*Middleware`                       | Each built-in middleware               |
-| `CliServerServiceId.*Command`                          | Each built-in command                  |
+| Id                                                     | Holds                                    |
+| :----------------------------------------------------- | :--------------------------------------- |
+| `CliServerServiceId.InputHandlerContract`              | An `InputHandler`                        |
+| `CliRoutingServiceId.RouterContract`                   | A `Router`                               |
+| `CliRoutingServiceId.RouteCollectionContract`          | A `RouteCollection`                      |
+| `CliRoutingServiceId.RouteCollectorContract`           | An `AttributeRouteCollector`             |
+| `CliRoutingServiceId.CasterContract`                   | A `Caster`, which applies a cast         |
+| `CliRoutingServiceId.CliRoutingData`                   | The collection's `CliRoutingData`        |
+| `CliRoutingServiceId.RouteContract`                    | The matched route, set at dispatch       |
+| `CliInteractionServiceId.CliInteractionConfigContract` | The interaction config                   |
+| `CliInteractionServiceId.OutputFactoryContract`        | An `OutputFactory`                       |
+| `CliInteractionServiceId.InputContract`                | The current input                        |
+| `CliInteractionServiceId.OutputContract`               | The output, set after `handle()`         |
+| `CliMiddlewareServiceId.*HandlerContract`              | One handler for each of the other stages |
+| `CliRoutingServiceId.Route*HandlerContract`            | One handler for each of the route stages |
+| `CliServerServiceId.*Middleware`                       | Each built-in middleware                 |
+| `CliServerServiceId.*Command`                          | Each built-in command                    |
 
 Note that `CliRoutingServiceId.CliRoutingConfigContract` is declared, and no
 provider publishes it. The port also declares no `CliRoutingConfig` class.

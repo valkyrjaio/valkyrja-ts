@@ -17,7 +17,7 @@ import { Route } from '../../../../../../../src/Valkyrja/Cli/Routing/Data/Route.
 import { CheckCommandForTypoMiddleware } from '../../../../../../../src/Valkyrja/Cli/Server/Middleware/RouteNotMatched/CheckCommandForTypoMiddleware.ts';
 
 import type { OutputContract } from '../../../../../../../src/Valkyrja/Cli/Interaction/Output/Contract/OutputContract.ts';
-import type { RouteNotMatchedHandlerContract } from '../../../../../../../src/Valkyrja/Cli/Middleware/Handler/Contract/RouteNotMatchedHandlerContract.ts';
+import type { RouteNotMatchedHandlerContract } from '../../../../../../../src/Valkyrja/Cli/Routing/Middleware/Handler/Contract/RouteNotMatchedHandlerContract.ts';
 import type { RouterContract } from '../../../../../../../src/Valkyrja/Cli/Routing/Dispatcher/Contract/RouterContract.ts';
 
 vi.mock('node:fs', () => ({ readSync: vi.fn() }));

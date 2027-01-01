@@ -6,10 +6,10 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import type { InputContract } from '../../Interaction/Input/Contract/InputContract.ts';
-import type { OutputContract } from '../../Interaction/Output/Contract/OutputContract.ts';
+import type { InputContract } from '../../../Interaction/Input/Contract/InputContract.ts';
+import type { OutputContract } from '../../../Interaction/Output/Contract/OutputContract.ts';
 import type { RouteNotMatchedMiddlewareContract } from '../Contract/RouteNotMatchedMiddlewareContract.ts';
-import { Handler } from './Abstract/Handler.ts';
+import { Handler } from '../../../Middleware/Handler/Abstract/Handler.ts';
 import type { RouteNotMatchedHandlerContract } from './Contract/RouteNotMatchedHandlerContract.ts';
 
 export class RouteNotMatchedHandler extends Handler implements RouteNotMatchedHandlerContract {
