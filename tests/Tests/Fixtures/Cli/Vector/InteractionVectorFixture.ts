@@ -21,9 +21,11 @@ import { Input } from '../../../../../src/Valkyrja/Cli/Interaction/Input/Input.t
 import { Answer } from '../../../../../src/Valkyrja/Cli/Interaction/Message/Answer.ts';
 import { Message } from '../../../../../src/Valkyrja/Cli/Interaction/Message/Message.ts';
 import { Option } from '../../../../../src/Valkyrja/Cli/Interaction/Option/Option.ts';
+import { OutputContract } from '../../../../../src/Valkyrja/Cli/Interaction/Output/Contract/OutputContract.ts';
 
 import { VectorAssertFixture } from '../../Vector/VectorAssertFixture.ts';
 import { VectorConsumerExceptionFixture } from '../../Vector/VectorConsumerExceptionFixture.ts';
+import { VectorOperationExceptionFixture } from '../../Vector/VectorOperationExceptionFixture.ts';
 
 import type { ArgumentContract } from '../../../../../src/Valkyrja/Cli/Interaction/Argument/Contract/ArgumentContract.ts';
 import type { FormatContract } from '../../../../../src/Valkyrja/Cli/Interaction/Format/Contract/FormatContract.ts';
@@ -31,7 +33,6 @@ import type { InputContract } from '../../../../../src/Valkyrja/Cli/Interaction/
 import type { AnswerContract } from '../../../../../src/Valkyrja/Cli/Interaction/Message/Contract/AnswerContract.ts';
 import type { MessageContract } from '../../../../../src/Valkyrja/Cli/Interaction/Message/Contract/MessageContract.ts';
 import type { OptionContract } from '../../../../../src/Valkyrja/Cli/Interaction/Option/Contract/OptionContract.ts';
-import type { OutputContract } from '../../../../../src/Valkyrja/Cli/Interaction/Output/Contract/OutputContract.ts';
 import type { AnswerVectorContract } from './Contract/AnswerVectorContract.ts';
 import type { FormatVectorContract } from './Contract/FormatVectorContract.ts';
 import type { InputVectorContract } from './Contract/InputVectorContract.ts';
@@ -163,6 +164,17 @@ export class InteractionVectorFixture {
         }
 
         return written;
+    }
+
+    /**
+     * Get an output that an operation returned, and fail the operation when the value is no output.
+     */
+    static requireOutput(output: unknown): OutputContract {
+        if (!OutputContract.instanceOf(output)) {
+            throw new VectorOperationExceptionFixture('The operation returned a value that is not an output');
+        }
+
+        return output;
     }
 
     /**

@@ -16,6 +16,12 @@ import { CliRoutingArgumentValuesValidationException } from '../../../../../../s
 import { CliRoutingNoCastException } from '../../../../../../src/Valkyrja/Cli/Routing/Throwable/Exception/CliRoutingNoCastException.ts';
 import { Cast } from '../../../../../../src/Valkyrja/Type/Data/Cast.ts';
 
+import { RouteVectorFixture } from '../../../../Fixtures/Cli/Vector/RouteVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+import type { ArgumentParameterVectorContract } from '../../../../Fixtures/Cli/Vector/Contract/ArgumentParameterVectorContract.ts';
+
 describe('ArgumentParameter', () => {
     it('defaults to an optional, single-value parameter with no cast or arguments', () => {
         const parameter = new ArgumentParameter('name', 'description');
@@ -110,4 +116,60 @@ describe('ArgumentParameter', () => {
 
         expect(() => parameter.withMode(ArgumentMode.REQUIRED).validateValues()).toThrow('source');
     });
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.argument-parameter.construct'))(
+        'construct: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const parameter = RouteVectorFixture.createArgumentParameter(input as ArgumentParameterVectorContract);
+                return {
+                    name: parameter.getName(),
+                    description: parameter.getDescription(),
+                    mode: parameter.getMode(),
+                    valueMode: parameter.getValueMode(),
+                    hasCast: parameter.hasCast(),
+                };
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.argument-parameter.get-cast'))(
+        'get-cast: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                RouteVectorFixture.createArgumentParameter(input as ArgumentParameterVectorContract).getCast(),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.argument-parameter.get-first-value'))(
+        'get-first-value: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                RouteVectorFixture.projectValues(
+                    RouteVectorFixture.createArgumentParameter(input as ArgumentParameterVectorContract),
+                ),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.argument-parameter.are-values-valid'))(
+        'are-values-valid: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                RouteVectorFixture.createArgumentParameter(input as ArgumentParameterVectorContract).areValuesValid(),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.argument-parameter.validate-values'))(
+        'validate-values: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                RouteVectorFixture.createArgumentParameter(input as ArgumentParameterVectorContract)
+                    .validateValues()
+                    .getValues(),
+            );
+        },
+    );
 });

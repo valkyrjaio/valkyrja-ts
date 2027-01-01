@@ -28,8 +28,15 @@ import { CliRoutingInvalidOptionWithValueException } from '../../../../../../src
 import { CliRoutingOptionValuesValidationException } from '../../../../../../src/Valkyrja/Cli/Routing/Throwable/Exception/CliRoutingOptionValuesValidationException.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 
+import { InteractionVectorFixture } from '../../../../Fixtures/Cli/Vector/InteractionVectorFixture.ts';
+import { RouteVectorFixture } from '../../../../Fixtures/Cli/Vector/RouteVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
 import type { InputContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Input/Contract/InputContract.ts';
 import type { RouteContract } from '../../../../../../src/Valkyrja/Cli/Routing/Data/Contract/RouteContract.ts';
+import type { InputVectorContract } from '../../../../Fixtures/Cli/Vector/Contract/InputVectorContract.ts';
+import type { RouteVectorContract } from '../../../../Fixtures/Cli/Vector/Contract/RouteVectorContract.ts';
 
 describe('Router', () => {
     it('dispatches a matching route through its handler', () => {
@@ -350,4 +357,30 @@ describe('Router', () => {
 
         expect(() => router.dispatch(new Input('cli', 'build'))).toThrow(CliRoutingArgumentValuesValidationException);
     });
+
+    it.for(VectorLoaderFixture.provide('cli.routing.dispatcher.router.dispatch'))(
+        'dispatch: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as { routes: RouteVectorContract[]; input: InputVectorContract };
+                const handled: RouteContract[] = [];
+                const collection = RouteVectorFixture.createCollection(vector.routes, (_container, route) => {
+                    handled.push(route);
+                    return new Output();
+                });
+                const output = InteractionVectorFixture.requireOutput(
+                    new Router(new Container(), collection).dispatch(
+                        InteractionVectorFixture.createInput(vector.input),
+                    ),
+                );
+                return {
+                    exitCode: InteractionVectorFixture.projectExitCode(output.getExitCode()),
+                    matched: handled.length === 1,
+                    arguments: RouteVectorFixture.projectParameters(handled[0]?.getArguments() ?? []),
+                    options: RouteVectorFixture.projectParameters(handled[0]?.getOptions() ?? []),
+                    text: InteractionVectorFixture.projectMessages(output.getMessages()).join(''),
+                };
+            });
+        },
+    );
 });

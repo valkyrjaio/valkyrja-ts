@@ -13,6 +13,10 @@ import { Output } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Ou
 import { ThrowableCaughtHandler } from '../../../../../../src/Valkyrja/Cli/Middleware/Handler/ThrowableCaughtHandler.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 
+import { LabelMiddlewareFixture } from '../../../../Fixtures/Cli/Vector/LabelMiddlewareFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
 describe('ThrowableCaughtHandler', () => {
     it('passes the output through when there is no middleware', () => {
         const output = new Output();
@@ -31,4 +35,15 @@ describe('ThrowableCaughtHandler', () => {
             new ThrowableCaughtHandler(container, 'mw').throwableCaught(new Input(), new Output(), new Error('x')),
         ).toBe(other);
     });
+
+    it.for(VectorLoaderFixture.provide('cli.middleware.handler.throwable-caught-handler.throwable-caught'))(
+        'throwable-caught: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                LabelMiddlewareFixture.run(input, ThrowableCaughtHandler, (handler) => {
+                    handler.throwableCaught(new Input(), new Output(), new Error('The throwable'));
+                }),
+            );
+        },
+    );
 });
