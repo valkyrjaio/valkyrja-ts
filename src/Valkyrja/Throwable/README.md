@@ -172,7 +172,7 @@ export class ThrowableServiceId {
 }
 ```
 
-The `Cli` entry point and the HTTP entry points call
+The CLI entry point and the HTTP entry points call
 `bootstrapThrowableHandler()`. The method registers the handler as a singleton
 and enables it. It does neither when the application is not in debug mode:
 

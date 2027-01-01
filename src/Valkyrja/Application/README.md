@@ -7,9 +7,10 @@ boot sequence, the base config, and the provider tree. An entry class takes a co
 object, builds the container, registers every provider, and hands control to a
 protocol handler.
 
-Http has an application of its own, which builds on this component. See
-[The Http Application](../Http/Application/README.md) for its config, its component
-provider and its entry classes.
+Http and Cli each have an application of their own, which builds on this component. See
+[The Http Application](../Http/Application/README.md) and
+[The Cli Application](../Cli/Application/README.md) for the config, the component provider
+and the entry classes of each one.
 
 The application holds no service itself. It holds the config, the container, and
 the provider tree. See [Container](../Container/README.md) for the container.
@@ -19,23 +20,13 @@ the provider tree. See [Container](../Container/README.md) for the container.
 | Class                                 | Runtime                                         |
 | :------------------------------------ | :---------------------------------------------- |
 | `Application/Entry/Abstract/App`      | The abstract base that every entry class shares |
-| `Application/Entry/Cli`               | A command-line process                          |
+| `Cli/Application/Entry/App`           | A command-line process                          |
 | `Http/Application/Entry/App`          | Node `http`, one boot per request               |
 | `Http/Application/Entry/Node/NodeApp` | Node `http`, one boot at startup                |
 
-### CLI
-
-`Cli.run()` boots once and runs the input handler:
-
-```ts
-import { Cli } from '@valkyrjaio/valkyrja/Application/Entry/Cli.ts';
-
-Cli.run(new CliConfig());
-```
-
-`Cli.getInput()` drops the first element of `process.argv`, because that element
-is the interpreter path. The factory expects the vector to start with the
-caller. See [Cli](../Cli/README.md) for the command-line syntax.
+`start()` and `app()` need an entry class that declares `getApplication()`, which builds the
+application of its protocol. The abstract base does not declare it, so the compiler rejects
+`start()` on a class without one.
 
 ### Customizing an entry class
 
@@ -94,27 +85,16 @@ application uses it.
 
 ### The config classes
 
-| Class                              | Implements           | Default root provider                     |
-| :--------------------------------- | :------------------- | :---------------------------------------- |
-| `Application/Data/Config`          | `ConfigContract`     | `ApplicationComponentProvider`            |
-| `Application/Data/CliConfig`       | `CliConfigContract`  | `CliWithHttpApplicationComponentProvider` |
-| `Http/Application/Data/HttpConfig` | `HttpConfigContract` | `HttpApplicationComponentProvider`        |
+| Class                              | Implements           | Default root provider              |
+| :--------------------------------- | :------------------- | :--------------------------------- |
+| `Application/Data/Config`          | `ConfigContract`     | `ApplicationComponentProvider`     |
+| `Cli/Application/Data/CliConfig`   | `CliConfigContract`  | `CliApplicationComponentProvider`  |
+| `Http/Application/Data/HttpConfig` | `HttpConfigContract` | `HttpApplicationComponentProvider` |
 
 `HttpConfig` and `CliConfig` each add the middleware lists for their protocol.
 Each list holds binding keys, and not classes. See
-[The Http Application](../Http/Application/README.md#configuration) for the lists of
-`HttpConfig`.
-
-`CliConfigContract` adds `applicationName`, `defaultCommandName`, and its own
-lists. `CliConfig` ships a default for these:
-
-| List                        | Default                                                                |
-| :-------------------------- | :--------------------------------------------------------------------- |
-| `inputReceivedMiddleware`   | The help, version, and global interaction option middleware            |
-| `routeNotMatchedMiddleware` | `CheckCommandForTypoMiddleware`                                        |
-| `throwableCaughtMiddleware` | `LogThrowableCaughtMiddleware`, then `OutputThrowableCaughtMiddleware` |
-
-See [Cli](../Cli/README.md) for what each stage does.
+[The Http Application](../Http/Application/README.md#configuration) and
+[The Cli Application](../Cli/Application/README.md#configuration) for the lists.
 
 ### Your own config class
 
@@ -137,8 +117,8 @@ export class AppConfig extends HttpConfig {
 }
 ```
 
-`CliConfig` carries one. `HttpConfig` carries none, because the HTTP entry classes
-register each config that implements `HttpConfigContract`.
+`HttpConfig` and `CliConfig` carry none, because the entry classes of each protocol
+register each config that implements the contract of that protocol.
 
 **This port reads no environment file.** There is no `env()` helper and no
 `.env` loader. The one environment write is the timezone, which `App.start()`
@@ -245,8 +225,8 @@ export interface ApplicationContract {
 }
 ```
 
-`Kernel/Abstract/Valkyrja` is the implementation that each protocol extends. It caches each provider list, so a second call
-for a list that holds one entry or more does no work.
+`Kernel/Abstract/Valkyrja` is the implementation that each protocol extends. It caches each
+provider list, so a second call for a list that holds one entry or more does no work.
 
 Warning: each cache guard tests the list for a length. A list that resolves to
 empty therefore has no cached state, and every later call builds it again. An
@@ -304,15 +284,16 @@ class BillingComponentProvider extends ApplicationComponentProvider {
 
 ### The built-in component providers
 
-| Class                                     | Names                                                                         |
-| :---------------------------------------- | :---------------------------------------------------------------------------- |
-| `ApplicationComponentProvider`            | Container and Event                                                           |
-| `HttpApplicationComponentProvider`        | `ApplicationComponentProvider`, and the HTTP components                       |
-| `CliApplicationComponentProvider`         | Container, and the CLI interaction, middleware, routing, and server providers |
-| `CliWithHttpApplicationComponentProvider` | The CLI set, and the HTTP routing CLI provider                                |
+| Class                                     | Names                                                                               |
+| :---------------------------------------- | :---------------------------------------------------------------------------------- |
+| `ApplicationComponentProvider`            | Container and Event                                                                 |
+| `HttpApplicationComponentProvider`        | `ApplicationComponentProvider`, and the HTTP components                             |
+| `CliApplicationComponentProvider`         | `ApplicationComponentProvider`, and the CLI components                              |
+| `CliWithHttpApplicationComponentProvider` | `CliApplicationComponentProvider`, the HTTP components, and the `http:list` command |
 
-`HttpApplicationComponentProvider` is in `Http/Application/Provider`, and the others are
-in `Application/Provider`.
+`HttpApplicationComponentProvider` is in `Http/Application/Provider`,
+`CliApplicationComponentProvider` is in `Cli/Application/Provider`, and the others are in
+`Application/Provider`.
 
 Note that `PublishableComponentProviderContract` is declared, and nothing in
 this port implements or reads it.
@@ -418,16 +399,15 @@ on each start.
 
 ## Container bindings
 
-| Id                                         | Holds                    |
-| :----------------------------------------- | :----------------------- |
-| `ApplicationServiceId.ApplicationContract` | The application          |
-| `ApplicationServiceId.ConfigContract`      | The config               |
-| `ApplicationServiceId.Config`              | The config               |
-| `ApplicationServiceId.CliConfigContract`   | A `CliConfig`, when used |
+| Id                                         | Holds           |
+| :----------------------------------------- | :-------------- |
+| `ApplicationServiceId.ApplicationContract` | The application |
+| `ApplicationServiceId.ConfigContract`      | The config      |
+| `ApplicationServiceId.Config`              | The config      |
 
 The entry point registers each of these directly. No service provider publishes
-them. The HTTP entry classes also register the ids of `HttpApplicationServiceId`. See
-[The Http Application](../Http/Application/README.md#the-application).
+them. The entry classes of a protocol also register the ids of `HttpApplicationServiceId` or
+of `CliApplicationServiceId`.
 
 ## Exceptions
 

@@ -46,8 +46,8 @@ can run without an error, so make your application fail when the key is empty.
 
 #### Only `start()` sets the timezone
 
-This change affects code that calls `App.app()`, or that constructs `Valkyrja`, without
-`App.start()`. It also affects a kernel class of your own that overrides
+This change affects code that calls `app()` of an entry class, or that constructs `Valkyrja`,
+without `start()`. It also affects a kernel class of your own that overrides
 `bootstrapTimezone()`, and an application with a `timezone` that does not exist. The
 constructor of `Valkyrja` no longer writes `process.env.TZ`.
 
@@ -61,9 +61,9 @@ constructor of `Valkyrja` no longer writes `process.env.TZ`.
 
 ```ts
 // Before
-const app = App.app(config);
+const app = Cli.app(config);
 
-// After
+// After: App is the class of Cli/Application/Entry/App.ts
 App.bootstrapTimezone(config.timezone);
 
 const app = App.app(config);
@@ -100,8 +100,8 @@ export class AppThrowableHandler extends ThrowableHandler {
 #### `bootstrapServices()` registers the config and the application in steps of their own
 
 This change affects an entry class that overrides `bootstrapServices()` and does not call
-its parent. `bootstrapServices()` now calls `bindConfig()` and `bindApplication()`, and the
-HTTP entry classes override both to register the ids of Http.
+its parent. `bootstrapServices()` now calls `bindConfig()` and `bindApplication()`. The
+entry classes of HTTP and of CLI override both to register the ids of their own protocol.
 
 Delete the override. Move the registration of your own config id into `bindConfig()`, and
 the registration of your own application id into `bindApplication()`. Call the parent in
@@ -244,7 +244,8 @@ application registers the config in its entry class:
 ```ts
 import { HttpApplicationServiceId } from '@valkyrjaio/valkyrja/Http/Application/Constant/HttpApplicationServiceId.ts';
 
-export class AppCli extends Cli {
+// App is the class of Cli/Application/Entry/App.ts
+export class AppCli extends App {
     static override bindConfig(config: ConfigContract, container: ContainerContract): void {
         super.bindConfig(config, container);
 
@@ -259,8 +260,8 @@ This change affects two applications:
 
 - A CLI application that lists `HttpApplicationComponentProvider` to get the `http:list`
   command. The provider no longer names `HttpRoutingCliComponentProvider`, so add that
-  provider to the list. An application that lists `CliWithHttpApplicationComponentProvider`,
-  the default of `CliConfig`, changes nothing.
+  provider to the list. An application that lists `CliWithHttpApplicationComponentProvider`
+  changes nothing.
 - An application that lists both `HttpApplicationComponentProvider` and
   `EventComponentProvider`. The first one now names the Event component, so remove the
   second one.
@@ -643,6 +644,103 @@ const tags = request.getParsedJson().getValues('tags');
 ```
 
 ### Cli
+
+#### The CLI application classes move to `Cli/Application`
+
+This change affects every application that runs commands. Replace each name. A path in the
+table starts at `@valkyrjaio/valkyrja/`:
+
+| Version 26                                                | Version 27                                                    |
+| :-------------------------------------------------------- | :------------------------------------------------------------ |
+| `Application/Data/Contract/CliConfigContract.ts`          | `Cli/Application/Data/Contract/CliConfigContract.ts`          |
+| `Application/Data/CliConfig.ts`                           | `Cli/Application/Data/CliConfig.ts`                           |
+| `Application/Entry/Cli.ts`, class `Cli`                   | `Cli/Application/Entry/App.ts`, class `App`                   |
+| `Application/Provider/CliApplicationComponentProvider.ts` | `Cli/Application/Provider/CliApplicationComponentProvider.ts` |
+| `ApplicationServiceId.CliConfigContract`                  | `CliApplicationServiceId.CliConfigContract`                   |
+
+```ts
+// Before
+import { CliConfig } from '@valkyrjaio/valkyrja/Application/Data/CliConfig.ts';
+import { Cli } from '@valkyrjaio/valkyrja/Application/Entry/Cli.ts';
+
+Cli.run(new CliConfig());
+
+// After
+import { CliConfig } from '@valkyrjaio/valkyrja/Cli/Application/Data/CliConfig.ts';
+import { App } from '@valkyrjaio/valkyrja/Cli/Application/Entry/App.ts';
+
+App.run(new CliConfig());
+```
+
+Replace a service id that your code writes as a string.
+`Valkyrja.Application.Data.CliConfigContract` is now
+`Valkyrja.Cli.Application.Data.CliConfigContract`. Generate the cache again, because the
+generated config can name the old id.
+
+`CliApplicationComponentProvider` now names the Event component. An application that lists
+it together with `EventComponentProvider` removes the second one.
+
+#### The CLI entry class builds Cli's own application
+
+This change affects an application that overrides `getApplication()` of the CLI entry class,
+or whose CLI entry class extends `Application/Entry/Abstract/App.ts` directly. It also
+affects code that constructs `Application/Kernel/Valkyrja.ts`, which no longer exists.
+
+1. Extend `Cli/Application/Entry/App.ts` in place of `Application/Entry/Abstract/App.ts`.
+   Only the CLI entry class registers `CliConfigContract` and Cli's `ApplicationContract`,
+   and the CLI services resolve both.
+2. Extend or construct `Cli/Application/Kernel/Valkyrja.ts` in place of
+   `Application/Kernel/Valkyrja.ts`.
+3. Call the parent in an override of `bindApplication()` or `bindConfig()`.
+
+```ts
+// Before
+static override getApplication(container: ContainerContract, config: ConfigContract): ApplicationContract {
+    return new AppValkyrja(container, config);
+}
+
+// After: AppValkyrja extends the class of Cli/Application/Kernel/Valkyrja.ts
+static override getApplication(container: ContainerContract, config: ConfigContract): CliApplicationContract {
+    return new AppValkyrja(container, config);
+}
+```
+
+#### Only the CLI entry class registers `CliConfigContract`
+
+This change affects an application whose entry class is not the CLI one, and that resolves
+the CLI config by its id. `CliConfig` no longer has a static `id`, and the CLI entry class
+registers the config. Register the config in `bindConfig()` of your entry class:
+
+```ts
+import { CliApplicationServiceId } from '@valkyrjaio/valkyrja/Cli/Application/Constant/CliApplicationServiceId.ts';
+
+static override bindConfig(config: ConfigContract, container: ContainerContract): void {
+    super.bindConfig(config, container);
+
+    container.setSingleton(CliApplicationServiceId.CliConfigContract, config);
+}
+```
+
+#### `http:list` needs its component provider in the config
+
+This change affects a CLI application that uses the `http:list` command and keeps the
+default `providers` of `CliConfig`. The default is now `CliApplicationComponentProvider`,
+which registers no HTTP component.
+
+Warning: the application gets no error at boot. The command is absent.
+
+List `CliWithHttpApplicationComponentProvider`. It now also names the HTTP message,
+middleware, routing and server components, so remove each one that you list beside it:
+
+```ts
+// Before
+export class AppConfig extends CliConfig {}
+
+// After
+export class AppConfig extends CliConfig {
+    override readonly providers: ComponentProviderContract[] = [new CliWithHttpApplicationComponentProvider()];
+}
+```
 
 #### The route stages of the middleware move to `Cli/Routing/Middleware`
 

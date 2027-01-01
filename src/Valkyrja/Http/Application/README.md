@@ -71,8 +71,7 @@ itself.
 
 `HttpApplicationComponentProvider` names `ApplicationComponentProvider` first, and then
 the HTTP message, middleware, routing, and server components. It registers no command. A
-CLI application that lists the HTTP routes names `HttpRoutingCliComponentProvider` beside
-this provider.
+CLI application that lists the HTTP routes uses `CliWithHttpApplicationComponentProvider`.
 
 A component provider that declares HTTP routes implements Http's
 `ComponentProviderContract`, which extends the shared contract:
