@@ -187,6 +187,21 @@ describe('CliServerServiceProvider', () => {
         expect((input as InputContract).getCommandName()).toBe(commandName);
     });
 
+    function levelsAfter(config: object, option: string): object {
+        const container = fullContainer(config);
+        CliServerServiceProvider.publishCheckGlobalInteractionOptionsMiddleware(container);
+        container
+            .getSingleton<CheckGlobalInteractionOptionsMiddleware>(
+                CliServerServiceId.CheckGlobalInteractionOptionsMiddleware,
+            )
+            .inputReceived(new Input('cli', 'build').withOptions(new Option(option)), passthrough);
+        const { isInteractive, isQuiet, isSilent } = container.getSingleton<CliInteractionConfig>(
+            CliInteractionServiceId.CliInteractionConfigContract,
+        );
+
+        return { isInteractive, isQuiet, isSilent };
+    }
+
     it.each([
         ['no config', {}, ['no-interaction', 'quiet', 'silent']],
         ['no config', {}, ['N', 'q', 's']],
@@ -197,25 +212,23 @@ describe('CliServerServiceProvider', () => {
         ['a renamed silent option', renamedSilent, ['no-interaction', 'quiet', 'mute']],
         ['a renamed silent option', renamedSilent, ['N', 'q', 'M']],
     ])('sets each level of the run by its own option, with %s: %j', (_kind, config, options) => {
-        const levels = options.map((option) => {
-            const container = fullContainer(config);
-            CliServerServiceProvider.publishCheckGlobalInteractionOptionsMiddleware(container);
-            container
-                .getSingleton<CheckGlobalInteractionOptionsMiddleware>(
-                    CliServerServiceId.CheckGlobalInteractionOptionsMiddleware,
-                )
-                .inputReceived(new Input('cli', 'build').withOptions(new Option(option)), passthrough);
-            const { isInteractive, isQuiet, isSilent } = container.getSingleton<CliInteractionConfig>(
-                CliInteractionServiceId.CliInteractionConfigContract,
-            );
-
-            return { isInteractive, isQuiet, isSilent };
-        });
+        const levels = options.map((option) => levelsAfter(config, option));
 
         expect(levels).toStrictEqual([
             { isInteractive: false, isQuiet: false, isSilent: false },
             { isInteractive: true, isQuiet: true, isSilent: false },
             { isInteractive: true, isQuiet: false, isSilent: true },
         ]);
+    });
+
+    it.each([
+        [renamedNoInteraction, 'no-interaction'],
+        [renamedNoInteraction, 'N'],
+        [renamedQuiet, 'quiet'],
+        [renamedQuiet, 'q'],
+        [renamedSilent, 'silent'],
+        [renamedSilent, 's'],
+    ])('ignores a name that the config %j replaced: %s', (config, option) => {
+        expect(levelsAfter(config, option)).toStrictEqual({ isInteractive: true, isQuiet: false, isSilent: false });
     });
 });

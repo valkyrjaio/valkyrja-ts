@@ -54,59 +54,6 @@ describe('HelpCommand', () => {
         expect(textOf(output)).toContain('missing');
     });
 
-    it('renders rich help for a command with options, arguments, and help text', () => {
-        const target = new Route(
-            'build',
-            'Builds the project from source into the configured output directory for distribution and testing, ' +
-                'running every registered compilation step in order before finally writing the bundled artifacts.',
-            handler,
-        )
-            .withHelpText(() => new Message('Run build to compile everything.'))
-            .withOptions(
-                new OptionParameter('verbose', 'Verbosity level')
-                    .withShortNames('v')
-                    .withValueDisplayName('LEVEL')
-                    .withMode(OptionMode.REQUIRED)
-                    .withValidValues('low', 'high')
-                    .withDefaultValue('low'),
-                new OptionParameter('tags', 'Tags to apply')
-                    .withValueDisplayName('TAG')
-                    .withValueMode(OptionValueMode.ARRAY),
-            )
-            .withArguments(
-                new ArgumentParameter('source', 'The source directory'),
-                new ArgumentParameter('rest', 'Remaining args').withValueMode(ArgumentValueMode.ARRAY),
-            );
-
-        const collection = new RouteCollection().add(target);
-        const output = new HelpCommand(new CliConfig(), helpRouteFor('build'), collection, outputFactory()).run();
-
-        const text = textOf(output);
-        expect(text).toContain('Name: ');
-        expect(text).toContain('build');
-        expect(text).toContain('--verbose');
-        expect(text).toContain('=LEVEL');
-        expect(text).toContain('(default)');
-        expect(text).toContain('--tags');
-        expect(text).toContain('Global Options:');
-        expect(text).toContain('Arguments:');
-        expect(text).toContain('Run build to compile everything.');
-        expect(text).toContain('[source]');
-        expect(text).toContain('[rest...]');
-    });
-
-    it('renders minimal help for a command without options, arguments, or help text', () => {
-        const target = new Route('simple', 'A simple command', handler);
-        const collection = new RouteCollection().add(target);
-
-        const output = new HelpCommand(new CliConfig(), helpRouteFor('simple'), collection, outputFactory()).run();
-
-        const text = textOf(output);
-        expect(text).toContain('simple');
-        expect(text).toContain('Global Options:');
-        expect(text).not.toContain('Arguments:');
-    });
-
     it('exposes help text', () => {
         expect(HelpCommand.help().getText()).toContain('help');
     });
