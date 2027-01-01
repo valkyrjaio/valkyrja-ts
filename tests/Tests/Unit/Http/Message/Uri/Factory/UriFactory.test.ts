@@ -49,6 +49,7 @@ describe('UriFactory', () => {
         ['/', ['', '', '', '', 0, '/', '', '']],
         ['/a:b?next=//c#d?e#f', ['', '', '', '', 0, '/a:b', 'next=//c', 'd?e%23f']],
         ['//example.com', ['', '', '', 'example.com', 0, '', '', '']],
+        ['//example.com:80', ['', '', '', 'example.com', 80, '', '', '']],
         ['//example.com/a//b', ['', '', '', 'example.com', 0, '/a//b', '', '']],
         ['http://example.com', ['http', '', '', 'example.com', 0, '', '', '']],
         ['http://example.com?q=1', ['http', '', '', 'example.com', 0, '', 'q=1', '']],
