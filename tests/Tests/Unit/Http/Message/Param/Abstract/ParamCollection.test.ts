@@ -57,7 +57,7 @@ describe('ParamCollection', () => {
 
     it('takes a replaced array for a map', () => {
         const collection = ConcreteParamCollection.fromArray({ list: ['a'] });
-        const replaced = (collection.get('list') as ConcreteParamCollection).with({ name: 'a' });
+        const replaced = (collection.get('list') as ParamCollection).with({ name: 'a' });
 
         expect(collection.with({ list: replaced }).getValues('list')).toStrictEqual([replaced]);
     });
