@@ -2,41 +2,26 @@
 
 ## Introduction
 
-The Application component boots the framework. An entry class takes a config
+The Application component holds what the application of every protocol shares: the
+boot sequence, the base config, and the provider tree. An entry class takes a config
 object, builds the container, registers every provider, and hands control to a
 protocol handler.
+
+Http has an application of its own, which builds on this component. See
+[The Http Application](../Http/Application/README.md) for its config, its component
+provider and its entry classes.
 
 The application holds no service itself. It holds the config, the container, and
 the provider tree. See [Container](../Container/README.md) for the container.
 
 ## Entry points
 
-The component ships three entry classes over two abstract bases:
-
-| Class        | Runtime                           | Boots             |
-| :----------- | :-------------------------------- | :---------------- |
-| `Http`       | Node `http`, one boot per request | On each request   |
-| `WorkerHttp` | Node `http`, persistent           | Once, at startup  |
-| `Cli`        | A command-line process            | Once, per process |
-| `HttpApp`    | The abstract base of the HTTP two | —                 |
-| `App`        | The abstract base                 | —                 |
-
-**This port ships no OpenSwoole, RoadRunner, or FrankenPHP entry.** The PHP
-reference ships all three.
-
-### HTTP
-
-`Http.run()` opens a server and boots the application for each request:
-
-```ts
-import { Http } from '@valkyrjaio/valkyrja/Application/Entry/Http.ts';
-
-Http.run(new HttpConfig(), 3000);
-```
-
-Warning: `Http.handle()` calls `start()` on every request, so every request pays
-the full boot cost. Use `WorkerHttp` for a process that serves more than one
-request.
+| Class                                 | Runtime                                         |
+| :------------------------------------ | :---------------------------------------------- |
+| `Application/Entry/Abstract/App`      | The abstract base that every entry class shares |
+| `Application/Entry/Cli`               | A command-line process                          |
+| `Http/Application/Entry/App`          | Node `http`, one boot per request               |
+| `Http/Application/Entry/Node/NodeApp` | Node `http`, one boot at startup                |
 
 ### CLI
 
@@ -52,80 +37,19 @@ Cli.run(new CliConfig());
 is the interpreter path. The factory expects the vector to start with the
 caller. See [Cli](../Cli/README.md) for the command-line syntax.
 
-### The persistent worker
-
-`WorkerHttp.run()` boots once, captures the container data, and builds a child
-container for each request:
-
-```ts
-static async handle(
-    app: ApplicationContract,
-    data: ContainerData,
-    nodeRequest: IncomingMessage,
-    nodeResponse: ServerResponse,
-): Promise<void> {
-    const config = app.getContainer().getSingleton<HttpConfigContract>(ApplicationServiceId.ConfigContract);
-    const request = await this.receiveRequest(config, nodeRequest, nodeResponse);
-
-    if (request === undefined) {
-        return;
-    }
-
-    const childContainer = this.getChildContainer(app, data);
-    const childApp = this.getChildApplication(app, childContainer);
-
-    this.bootstrapChildContainer(childApp, childContainer);
-    this.handleRequest(childContainer, request, nodeResponse);
-}
-```
-
-`receiveRequest()` reads the body and builds the request, before a container of the
-request exists. It gives no request where it cannot build one, and no middleware runs
-then. `Http` does the same:
-
-| The node request                                        | The answer                        |
-| :------------------------------------------------------ | :-------------------------------- |
-| Is not valid, such as a request with the host `a:99999` | 400, by `handleInvalidRequest()`  |
-| Has a body above the limit                              | 413, by `handleTooLargeRequest()` |
-| Ends because the client breaks off                      | None                              |
-
-The child container keeps request state out of the parent. See
-[Container](../Container/README.md) for the resolution order and for what the
-child copies.
-
-`bootstrapParentServices()` resolves the route collection once in the parent, so
-every child reads one collection.
-
-### The limit of a request body
-
-The entry reads a request body into memory, and it keeps no more than
-`requestBodyLimit` of `HttpConfig`, which is 8 MiB by default. Set the limit in your
-config:
-
-```ts
-class AppConfig extends HttpConfig {
-    override readonly requestBodyLimit: number = 32 * 1024 * 1024;
-}
-```
-
-Warning: each request in progress can hold a body as large as the limit, and its form and
-its files take more memory. Send a very large file to a file store rather than raise the
-limit for every route.
-
 ### Customizing an entry class
 
-Every method on `App` is `static`, and a subclass overrides the one it needs:
+Every method on an entry class is `static`, and a subclass overrides the one it needs:
 
 ```ts
-export class AppHttp extends Http {
+import { App } from '@valkyrjaio/valkyrja/Http/Application/Entry/App.ts';
+
+export class AppHttp extends App {
     static override getThrowableHandler(): ThrowableHandlerContract {
         return new AppThrowableHandler();
     }
 }
 ```
-
-`createServer()` and `listen()` are runtime seams. A test can substitute a double
-for each one, so it opens no socket.
 
 ## Configuration
 
@@ -168,33 +92,21 @@ Warning: `key` has no default. A default key is a published key, because every i
 of the framework carries the same one. Set `key` to a secret of your own where the
 application uses it.
 
-### The three config classes
+### The config classes
 
-| Class        | Implements           | Default root provider                     |
-| :----------- | :------------------- | :---------------------------------------- |
-| `Config`     | `ConfigContract`     | `ApplicationComponentProvider`            |
-| `HttpConfig` | `HttpConfigContract` | `HttpApplicationComponentProvider`        |
-| `CliConfig`  | `CliConfigContract`  | `CliWithHttpApplicationComponentProvider` |
+| Class                              | Implements           | Default root provider                     |
+| :--------------------------------- | :------------------- | :---------------------------------------- |
+| `Application/Data/Config`          | `ConfigContract`     | `ApplicationComponentProvider`            |
+| `Application/Data/CliConfig`       | `CliConfigContract`  | `CliWithHttpApplicationComponentProvider` |
+| `Http/Application/Data/HttpConfig` | `HttpConfigContract` | `HttpApplicationComponentProvider`        |
 
 `HttpConfig` and `CliConfig` each add the middleware lists for their protocol.
-Each list holds binding keys, and not classes. `HttpConfig` also adds
-[the limit of a request body](#the-limit-of-a-request-body):
-
-```ts
-export interface HttpConfigContract extends ConfigContract {
-    readonly requestReceivedMiddleware: string[];
-    readonly routeMatchedMiddleware: string[];
-    readonly routeNotMatchedMiddleware: string[];
-    readonly routeDispatchedMiddleware: string[];
-    readonly throwableCaughtMiddleware: string[];
-    readonly sendingResponseMiddleware: string[];
-    readonly responseSentMiddleware: string[];
-    readonly requestBodyLimit: number;
-}
-```
+Each list holds binding keys, and not classes. See
+[The Http Application](../Http/Application/README.md#configuration) for the lists of
+`HttpConfig`.
 
 `CliConfigContract` adds `applicationName`, `defaultCommandName`, and its own
-six lists. `CliConfig` ships a default for three of them:
+lists. `CliConfig` ships a default for these:
 
 | List                        | Default                                                                |
 | :-------------------------- | :--------------------------------------------------------------------- |
@@ -202,8 +114,7 @@ six lists. `CliConfig` ships a default for three of them:
 | `routeNotMatchedMiddleware` | `CheckCommandForTypoMiddleware`                                        |
 | `throwableCaughtMiddleware` | `LogThrowableCaughtMiddleware`, then `OutputThrowableCaughtMiddleware` |
 
-`HttpConfig` ships an empty list for each of its seven. See
-[Http](../Http/README.md) and [Cli](../Cli/README.md) for what each stage does.
+See [Cli](../Cli/README.md) for what each stage does.
 
 ### Your own config class
 
@@ -217,19 +128,17 @@ export class AppConfig extends HttpConfig {
 }
 ```
 
-Note that `HttpConfig` and `CliConfig` each carry a `static readonly id`. The
-bootstrap reads that property and registers the config under it as well:
+A config class can carry a `static readonly id`. `bindConfig()` of the entry class reads
+that property and registers the config under it as well:
 
 ```ts
-const concreteConfigId = (config.constructor as { id?: string }).id;
-
-if (concreteConfigId !== undefined && concreteConfigId !== ApplicationServiceId.Config) {
-    container.setSingleton(concreteConfigId, config);
+export class AppConfig extends HttpConfig {
+    static readonly id = AppServiceId.Config;
 }
 ```
 
-`Config` declares no `id`, so a plain `Config` registers under the two base keys
-only.
+`CliConfig` carries one. `HttpConfig` carries none, because the HTTP entry classes
+register each config that implements `HttpConfigContract`.
 
 **This port reads no environment file.** There is no `env()` helper and no
 `.env` loader. The one environment write is the timezone, which `App.start()`
@@ -283,12 +192,24 @@ static start(config: ConfigContract): ApplicationContract {
 
 `bootstrapServices()` then does the rest:
 
-1. Register the config under `ConfigContract`, under `Config`, and under the
-   concrete id.
+1. Register the config in `bindConfig()`: under `ConfigContract`, under `Config`, and
+   under the `id` of its class.
 2. Register the container under `ContainerServiceId.Contract`.
-3. Register the application under `ApplicationServiceId.ApplicationContract`.
+3. Register the application under `ApplicationServiceId.ApplicationContract` in
+   `bindApplication()`.
 4. Run the config callbacks.
 5. Load the container data.
+
+The entry classes of a protocol override `bindConfig()` and `bindApplication()` to
+register the contracts of that protocol. An override calls its parent:
+
+```ts
+static override bindConfig(config: ConfigContract, container: ContainerContract): void {
+    super.bindConfig(config, container);
+
+    container.setSingleton(AppServiceId.ConfigContract, config);
+}
+```
 
 `loadContainerData()` publishes the data when the container does not hold it
 already, then merges it:
@@ -324,7 +245,7 @@ export interface ApplicationContract {
 }
 ```
 
-`Valkyrja` is the implementation. It caches each provider list, so a second call
+`Kernel/Abstract/Valkyrja` is the implementation that each protocol extends. It caches each provider list, so a second call
 for a list that holds one entry or more does no work.
 
 Warning: each cache guard tests the list for a length. A list that resolves to
@@ -332,8 +253,9 @@ empty therefore has no cached state, and every later call builds it again. An
 application that registers no listener provider rebuilds the event provider list
 on each `getEventProviders()` call.
 
-`ChildApplication` wraps a parent and one container. Every method delegates to
-the parent, and `getContainer()` returns the child container.
+`Kernel/Abstract/ChildApplication` wraps a parent and one container. Every method
+delegates to the parent, and `getContainer()` returns the child container. A protocol
+that serves many requests from one process extends it.
 
 ## The provider hierarchy
 
@@ -382,15 +304,15 @@ class BillingComponentProvider extends ApplicationComponentProvider {
 
 ### The built-in component providers
 
-| Class                                     | Returns                                                                                 |
-| :---------------------------------------- | :-------------------------------------------------------------------------------------- |
-| `ApplicationComponentProvider`            | Container and Event                                                                     |
-| `HttpApplicationComponentProvider`        | Container, and the HTTP message, middleware, routing, routing CLI, and server providers |
-| `CliApplicationComponentProvider`         | Container, and the CLI interaction, middleware, routing, and server providers           |
-| `CliWithHttpApplicationComponentProvider` | The CLI set, and the HTTP routing CLI provider                                          |
+| Class                                     | Names                                                                         |
+| :---------------------------------------- | :---------------------------------------------------------------------------- |
+| `ApplicationComponentProvider`            | Container and Event                                                           |
+| `HttpApplicationComponentProvider`        | `ApplicationComponentProvider`, and the HTTP components                       |
+| `CliApplicationComponentProvider`         | Container, and the CLI interaction, middleware, routing, and server providers |
+| `CliWithHttpApplicationComponentProvider` | The CLI set, and the HTTP routing CLI provider                                |
 
-Each of the last three extends `ApplicationComponentProvider` and overrides
-`getComponentProviders()`.
+`HttpApplicationComponentProvider` is in `Http/Application/Provider`, and the others are
+in `Application/Provider`.
 
 Note that `PublishableComponentProviderContract` is declared, and nothing in
 this port implements or reads it.
@@ -496,16 +418,16 @@ on each start.
 
 ## Container bindings
 
-| Id                                         | Holds                      |
-| :----------------------------------------- | :------------------------- |
-| `ApplicationServiceId.ApplicationContract` | The application            |
-| `ApplicationServiceId.ConfigContract`      | The config                 |
-| `ApplicationServiceId.Config`              | The config                 |
-| `ApplicationServiceId.HttpConfigContract`  | An `HttpConfig`, when used |
-| `ApplicationServiceId.CliConfigContract`   | A `CliConfig`, when used   |
+| Id                                         | Holds                    |
+| :----------------------------------------- | :----------------------- |
+| `ApplicationServiceId.ApplicationContract` | The application          |
+| `ApplicationServiceId.ConfigContract`      | The config               |
+| `ApplicationServiceId.Config`              | The config               |
+| `ApplicationServiceId.CliConfigContract`   | A `CliConfig`, when used |
 
 The entry point registers each of these directly. No service provider publishes
-them.
+them. The HTTP entry classes also register the ids of `HttpApplicationServiceId`. See
+[The Http Application](../Http/Application/README.md#the-application).
 
 ## Exceptions
 

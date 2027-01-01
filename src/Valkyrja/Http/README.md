@@ -8,46 +8,30 @@ response to the Node response.
 
 The component holds seven sub-components:
 
-| Sub-component | Holds                                                                        |
-| :------------ | :--------------------------------------------------------------------------- |
-| `Message`     | The request, the response, the URI, the headers, and the streams             |
-| `Routing`     | The routes, the matcher, the router, the URL generator, and the route stages |
-| `Middleware`  | The other middleware stages and their handlers                               |
-| `Server`      | The request handler and the built-in middleware                              |
-| `Struct`      | The typed request and response shapes                                        |
-| `Client`      | The outgoing client contract                                                 |
-| `Application` | The HTTP application contract and the HTTP component provider contract       |
+| Sub-component | Holds                                                                         |
+| :------------ | :---------------------------------------------------------------------------- |
+| `Message`     | The request, the response, the URI, the headers, and the streams              |
+| `Routing`     | The routes, the matcher, the router, the URL generator, and the route stages  |
+| `Middleware`  | The other middleware stages and their handlers                                |
+| `Server`      | The request handler and the built-in middleware                               |
+| `Struct`      | The typed request and response shapes                                         |
+| `Client`      | The outgoing client contract                                                  |
+| `Application` | The HTTP application, its config, its component provider and its entry points |
 
 ## Configuration and entry point
 
-`Http.run()` boots the application for each request. `WorkerHttp.run()` boots
-once, and it builds a child container for each request. Both open a server and
-listen on the port, so both serve every request that arrives. See
-[Application](../Application/README.md) for the bootstrap and for the child
-container:
+`App.run()` boots the application for each request, and `NodeApp.run()` boots once:
 
 ```ts
-import { Http } from '@valkyrjaio/valkyrja/Application/Entry/Http.ts';
+import { HttpConfig } from '@valkyrjaio/valkyrja/Http/Application/Data/HttpConfig.ts';
+import { App } from '@valkyrjaio/valkyrja/Http/Application/Entry/App.ts';
 
-Http.run(new HttpConfig(), 3000);
+App.run(new HttpConfig(), 3000);
 ```
 
-`HttpConfig` carries seven middleware lists, and each list holds binding keys:
-
-| List                        | Stage             |
-| :-------------------------- | :---------------- |
-| `requestReceivedMiddleware` | `RequestReceived` |
-| `routeMatchedMiddleware`    | `RouteMatched`    |
-| `routeNotMatchedMiddleware` | `RouteNotMatched` |
-| `routeDispatchedMiddleware` | `RouteDispatched` |
-| `throwableCaughtMiddleware` | `ThrowableCaught` |
-| `sendingResponseMiddleware` | `SendingResponse` |
-| `responseSentMiddleware`    | `ResponseSent`    |
-
-Each list is empty by default.
-
-`requestBodyLimit` of `HttpConfig` holds the largest request body in bytes. See
-[Application](../Application/README.md#the-limit-of-a-request-body).
+`HttpConfig` carries one middleware list for each stage, and the largest request body in
+bytes. See [The Http Application](./Application/README.md) for the config, the entry
+classes, and the child application of each request.
 
 ## The request handler
 
