@@ -16,6 +16,8 @@ export default {
     vitest: {
         configFile: '.github/ci/stryker/vitest.config.ts',
         related: false,
+        // A change of process.env.TZ in a worker thread does not reach the clock
+        pool: 'forks',
     },
     concurrency: Number(process.env.THREADS ?? 4),
     timeoutMS: 1000 * Number(process.env.MUTATION_TIMEOUT ?? 10),
