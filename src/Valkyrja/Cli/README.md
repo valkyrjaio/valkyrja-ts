@@ -586,6 +586,9 @@ export interface InputReceivedMiddlewareContract {
 `InputReceived` and `RouteMatched` short-circuit. A middleware that returns an
 output ends the run, and the router never dispatches the command.
 
+An `InputReceived` middleware can return another input. Every later stage receives
+that input.
+
 **Middleware is appended, never deduplicated.** A middleware that is registered
 twice runs twice. A duplicate is the application's own error, and the framework
 does not correct it.

@@ -21,6 +21,8 @@ import { CliInteractionServiceId } from '../../../../../../src/Valkyrja/Cli/Inte
 import { Exiter } from '../../../../../../src/Valkyrja/Cli/Server/Support/Exiter.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 
+import type { Mock } from 'vitest';
+
 import type { InputContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Input/Contract/InputContract.ts';
 import type { OutputContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Contract/OutputContract.ts';
 import type { ProcessExitingHandlerContract } from '../../../../../../src/Valkyrja/Cli/Middleware/Handler/Contract/ProcessExitingHandlerContract.ts';
@@ -681,5 +683,90 @@ describe('InputHandler', () => {
         expect(processExiting).toHaveBeenCalledTimes(1);
         expect(stdoutSpy).toHaveBeenCalledWith(expect.stringContaining('Cli Server Error:'));
         expect(stdoutSpy).toHaveBeenCalledWith(String(ExitCode.ERROR));
+    });
+
+    describe('the input that the later stages get', () => {
+        const arrived = new Input('cli', 'arrived');
+        const replaced = new Input('cli', 'replaced');
+
+        function stages(
+            inputReceived: () => InputContract | OutputContract,
+            dispatch: () => OutputContract,
+        ): { handler: InputHandler; throwableCaught: Mock; processExiting: Mock } {
+            const throwableCaught = vi.fn(() => new Output());
+            const processExiting = vi.fn();
+            const { handler } = build({
+                router: { dispatch } as unknown as RouterContract,
+                inputReceivedHandler: { inputReceived } as unknown as InputReceivedHandlerContract,
+                throwableCaughtHandler: { throwableCaught } as unknown as ThrowableCaughtHandlerContract,
+                processExitingHandler: { processExiting } as unknown as ProcessExitingHandlerContract,
+            });
+
+            return { handler, throwableCaught, processExiting };
+        }
+
+        it('is the one that was dispatched', () => {
+            const { handler, processExiting } = stages(
+                () => replaced,
+                () => new Output(),
+            );
+
+            handler.run(arrived);
+
+            expect(processExiting.mock.calls[0]?.[0]).toBe(replaced);
+        });
+
+        it('is the one that was dispatched after a throwable', () => {
+            const { handler, throwableCaught, processExiting } = stages(
+                () => replaced,
+                () => {
+                    throw new Error('boom');
+                },
+            );
+
+            handler.run(arrived);
+
+            expect(throwableCaught).toHaveBeenCalledWith(replaced, expect.anything(), expect.anything());
+            expect(processExiting.mock.calls[0]?.[0]).toBe(replaced);
+        });
+
+        it('is the one that was dispatched after a failed write', () => {
+            const unwritable = {
+                writeMessages: (): OutputContract => {
+                    throw new Error('write');
+                },
+            } as unknown as OutputContract;
+            const { handler, throwableCaught, processExiting } = stages(
+                () => replaced,
+                () => unwritable,
+            );
+
+            handler.run(arrived);
+
+            expect(throwableCaught).toHaveBeenCalledWith(replaced, expect.anything(), expect.anything());
+            expect(processExiting.mock.calls[0]?.[0]).toBe(replaced);
+        });
+
+        it('is the one that arrived when nothing was dispatched', () => {
+            const { handler, processExiting } = stages(
+                () => new Output(),
+                () => new Output(),
+            );
+
+            handler.run(arrived);
+
+            expect(processExiting.mock.calls[0]?.[0]).toBe(arrived);
+        });
+
+        it('is the given one when exit runs without handle', () => {
+            const { handler, processExiting } = stages(
+                () => replaced,
+                () => new Output(),
+            );
+
+            handler.exit(arrived, new Output());
+
+            expect(processExiting.mock.calls[0]?.[0]).toBe(arrived);
+        });
     });
 });
