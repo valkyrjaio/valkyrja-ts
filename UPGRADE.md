@@ -31,15 +31,13 @@ published key too. Replace it.
     new HttpConfig();
 
     // After
-    new HttpConfig(
-        'App',
-        process.cwd(),
-        ApplicationInfo.VERSION,
-        'production',
-        false,
-        'UTC',
-        process.env['APP_KEY'] ?? '',
-    );
+    const key = process.env['APP_KEY'];
+
+    if (key === undefined || key === '') {
+        throw new Error('APP_KEY is not set.');
+    }
+
+    new HttpConfig('App', process.cwd(), ApplicationInfo.VERSION, 'production', false, 'UTC', key);
     ```
 
 2. Encrypt or sign again each value that you protected with the published key.
