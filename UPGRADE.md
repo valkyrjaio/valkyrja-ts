@@ -243,8 +243,8 @@ middleware that protects `/admin`, and a route whose parameter can hold `..`.
 1. Resolve the path in a `RequestReceived` middleware, as the example below shows. Put it
    before every other middleware of that stage. The router and each later middleware then
    read the resolved path.
-2. Check the final path of a file in a route that opens one. An encoded slash, as in
-   `..%2Fsecret`, stays in the parameter of the route in both versions.
+2. Check the final path of a file in a route that opens one. An encoded slash is not
+   resolved, so `..%2Fsecret` reaches the handler as `../secret`, in both versions.
 
 ```ts
 export class ResolvePathMiddleware implements RequestReceivedMiddlewareContract {
