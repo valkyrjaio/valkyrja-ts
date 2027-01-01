@@ -69,11 +69,17 @@ export class RedirectResponse extends Response implements RedirectResponseContra
 
     back(request: ServerRequestContract): this {
         const refererLine = request.getHeaders().getHeaderLine('Referer') || '/';
-        const refererUri = UriFactory.fromString(refererLine);
-        const resolved = this.isInternalUri(request, refererUri)
-            ? refererUri
-            : new Uri(Scheme.EMPTY, '', '', '', 0, '/');
-        return this.withUri(resolved);
+        const root = new Uri(Scheme.EMPTY, '', '', '', 0, '/');
+        let refererUri: UriContract;
+
+        try {
+            refererUri = UriFactory.fromString(refererLine);
+        } catch {
+            // A client writes the header, so an invalid one is no error of the application
+            return this.withUri(root);
+        }
+
+        return this.withUri(this.isInternalUri(request, refererUri) ? refererUri : root);
     }
 
     createFromUri(
