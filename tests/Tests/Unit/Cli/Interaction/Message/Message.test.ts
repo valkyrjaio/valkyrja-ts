@@ -15,6 +15,12 @@ import { MessageContract } from '../../../../../../src/Valkyrja/Cli/Interaction/
 import { Message } from '../../../../../../src/Valkyrja/Cli/Interaction/Message/Message.ts';
 import { CliInteractionNoFormatterException } from '../../../../../../src/Valkyrja/Cli/Interaction/Throwable/Exception/CliInteractionNoFormatterException.ts';
 
+import { InteractionVectorFixture } from '../../../../Fixtures/Cli/Vector/InteractionVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+import type { MessageVectorContract } from '../../../../Fixtures/Cli/Vector/Contract/MessageVectorContract.ts';
+
 describe('Message', () => {
     it('returns the raw text when there is no formatter', () => {
         const message = new Message('hello');
@@ -63,4 +69,25 @@ describe('Message', () => {
         expect(MessageContract.instanceOf(null)).toBe(false);
         expect(MessageContract.instanceOf({})).toBe(false);
     });
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.message.message.get-formatted-text'))(
+        'get-formatted-text: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                InteractionVectorFixture.createMessage(input as MessageVectorContract).getFormattedText(),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.message.message.get-formatter'))(
+        'get-formatter: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                InteractionVectorFixture.createMessage(input as MessageVectorContract)
+                    .getFormatter()
+                    .getFormats()
+                    .map((format) => InteractionVectorFixture.projectFormat(format)),
+            );
+        },
+    );
 });

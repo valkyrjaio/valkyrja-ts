@@ -11,6 +11,9 @@ import { describe, expect, it } from 'vitest';
 import { Banner } from '../../../../../../src/Valkyrja/Cli/Interaction/Message/Banner.ts';
 import { Message } from '../../../../../../src/Valkyrja/Cli/Interaction/Message/Message.ts';
 
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
 describe('Banner', () => {
     it('surrounds the message text with padded lines', () => {
         const banner = new Banner(new Message('hi'));
@@ -22,4 +25,13 @@ describe('Banner', () => {
         expect(banner.getText()).toBe(expected);
         expect(banner.getFormattedText()).toBe(expected);
     });
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.message.banner.get-text'))(
+        'get-text: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                new Banner(new Message((input as { text: string }).text)).getText(),
+            );
+        },
+    );
 });

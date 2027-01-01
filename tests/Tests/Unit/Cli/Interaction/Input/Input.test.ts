@@ -12,6 +12,12 @@ import { Argument } from '../../../../../../src/Valkyrja/Cli/Interaction/Argumen
 import { Input } from '../../../../../../src/Valkyrja/Cli/Interaction/Input/Input.ts';
 import { Option } from '../../../../../../src/Valkyrja/Cli/Interaction/Option/Option.ts';
 
+import { InteractionVectorFixture } from '../../../../Fixtures/Cli/Vector/InteractionVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+import type { InputVectorContract } from '../../../../Fixtures/Cli/Vector/Contract/InputVectorContract.ts';
+
 describe('Input', () => {
     it('uses the framework defaults', () => {
         const input = new Input();
@@ -60,4 +66,61 @@ describe('Input', () => {
         ).toStrictEqual(['quiet']);
         expect(input.withoutOptions().getOptions()).toHaveLength(0);
     });
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.input.input.construct'))(
+        'construct: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                InteractionVectorFixture.projectInput(
+                    InteractionVectorFixture.createInput(input as InputVectorContract),
+                ),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.input.input.get-option'))(
+        'get-option: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as InputVectorContract & { name: string };
+                return InteractionVectorFixture.projectOptions(
+                    InteractionVectorFixture.createInput(vector).getOption(vector.name),
+                );
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.input.input.has-option'))(
+        'has-option: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as InputVectorContract & { name: string };
+                return InteractionVectorFixture.createInput(vector).hasOption(vector.name);
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.input.input.without-argument'))(
+        'without-argument: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as InputVectorContract & { value: string };
+                return InteractionVectorFixture.projectArguments(
+                    InteractionVectorFixture.createInput(vector).withoutArgument(vector.value).getArguments(),
+                );
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.input.input.without-option'))(
+        'without-option: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as InputVectorContract & { name: string };
+                return InteractionVectorFixture.projectOptions(
+                    InteractionVectorFixture.createInput(vector).withoutOption(vector.name).getOptions(),
+                );
+            });
+        },
+    );
 });

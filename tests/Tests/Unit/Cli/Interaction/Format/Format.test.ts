@@ -11,6 +11,10 @@ import { describe, expect, it } from 'vitest';
 import { FormatContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Format/Contract/FormatContract.ts';
 import { Format } from '../../../../../../src/Valkyrja/Cli/Interaction/Format/Format.ts';
 
+import { InteractionVectorFixture } from '../../../../Fixtures/Cli/Vector/InteractionVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
 describe('Format', () => {
     it('exposes the set and unset codes given to the constructor', () => {
         const format = new Format('1', '22');
@@ -44,4 +48,14 @@ describe('Format', () => {
         expect(FormatContract.instanceOf(null)).toBe(false);
         expect(FormatContract.instanceOf({})).toBe(false);
     });
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.format.format.construct'))(
+        'construct: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { setCode, unsetCode } = input as { setCode: string; unsetCode: string };
+                return InteractionVectorFixture.projectFormat(new Format(setCode, unsetCode));
+            });
+        },
+    );
 });

@@ -14,6 +14,10 @@ import { CliInteractionInvalidEmptyValueException } from '../../../../../../../s
 import { CliInteractionInvalidNonEmptyValueException } from '../../../../../../../src/Valkyrja/Cli/Interaction/Throwable/Exception/CliInteractionInvalidNonEmptyValueException.ts';
 import { CliInteractionInvalidOptionNameException } from '../../../../../../../src/Valkyrja/Cli/Interaction/Throwable/Exception/CliInteractionInvalidOptionNameException.ts';
 
+import { InteractionVectorFixture } from '../../../../../Fixtures/Cli/Vector/InteractionVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
 describe('OptionFactory', () => {
     it('parses a long option with a value', () => {
         const [option] = OptionFactory.fromArg('--name=value');
@@ -73,4 +77,13 @@ describe('OptionFactory', () => {
     it('throws when combining short options with a value', () => {
         expect(() => OptionFactory.fromArg('-abc=value')).toThrow(CliInteractionInvalidEmptyValueException);
     });
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.option.factory.option-factory.from-arg'))(
+        'from-arg: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                InteractionVectorFixture.projectOptions(OptionFactory.fromArg(input as string)),
+            );
+        },
+    );
 });

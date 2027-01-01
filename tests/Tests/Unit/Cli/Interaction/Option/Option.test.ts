@@ -12,6 +12,11 @@ import { OptionType } from '../../../../../../src/Valkyrja/Cli/Interaction/Enum/
 import { OptionContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Option/Contract/OptionContract.ts';
 import { Option } from '../../../../../../src/Valkyrja/Cli/Interaction/Option/Option.ts';
 
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+import type { OptionVectorContract } from '../../../../Fixtures/Cli/Vector/Contract/OptionVectorContract.ts';
+
 describe('Option', () => {
     it('defaults to an empty value and a long type', () => {
         const option = new Option('verbose');
@@ -65,4 +70,24 @@ describe('Option', () => {
         expect(OptionContract.instanceOf(null)).toBe(false);
         expect(OptionContract.instanceOf({})).toBe(false);
     });
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.option.option.construct'))(
+        'construct: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { name, value, type } = input as Partial<OptionVectorContract> & { name: string };
+                const option = new Option(
+                    name,
+                    value,
+                    type === undefined ? undefined : VectorAssertFixture.getNamedValue(OptionType, type),
+                );
+                return {
+                    name: option.getName(),
+                    value: option.getValue(),
+                    hasValue: option.hasValue(),
+                    type: option.getType(),
+                };
+            });
+        },
+    );
 });

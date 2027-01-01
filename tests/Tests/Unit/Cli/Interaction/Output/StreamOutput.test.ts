@@ -14,6 +14,12 @@ import { Message } from '../../../../../../src/Valkyrja/Cli/Interaction/Message/
 import { SuccessMessage } from '../../../../../../src/Valkyrja/Cli/Interaction/Message/SuccessMessage.ts';
 import { StreamOutput } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/StreamOutput.ts';
 
+import { InteractionVectorFixture } from '../../../../Fixtures/Cli/Vector/InteractionVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+import type { OutputVectorContract } from '../../../../Fixtures/Cli/Vector/Contract/OutputVectorContract.ts';
+
 const stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
 
 afterEach(() => stdoutSpy.mockClear());
@@ -60,4 +66,24 @@ describe('StreamOutput', () => {
 
         expect((stream.read() as Buffer).toString()).toBe('firstsecond');
     });
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.output.stream-output.write-messages'))(
+        'write-messages: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as OutputVectorContract & { stream: 'writable' | 'closed' };
+                const stream = new PassThrough();
+                if (vector.stream === 'closed') {
+                    stream.destroy();
+                }
+                const output = InteractionVectorFixture.writeMessages(
+                    new StreamOutput(stream, ...InteractionVectorFixture.getOutputArguments(vector)),
+                );
+                return {
+                    streamAfter: (stream.read() as Buffer | null)?.toString('utf8') ?? '',
+                    written: InteractionVectorFixture.projectMessages(output.getWrittenMessages()),
+                };
+            });
+        },
+    );
 });
