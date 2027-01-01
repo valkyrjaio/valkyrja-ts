@@ -27,11 +27,12 @@ export abstract class UriFactory {
         const relative = hierarchy.replace(/^https?:/i, '');
         const scheme = UriFactory.filterScheme(hierarchy.slice(0, hierarchy.length - relative.length));
 
-        if (!relative.startsWith('//')) {
-            return new Uri(scheme, '', '', '', 0, relative, query, fragment);
+        if (relative === hierarchy && !relative.startsWith('//')) {
+            return new Uri(Scheme.EMPTY, '', '', '', 0, relative, query, fragment);
         }
 
-        const [authority] = UriFactory.splitAtFirst(relative.slice(2), '/');
+        // A browser reads `https:/host` as a uri with a host, so a scheme with no authority is rejected below
+        const [authority] = relative.startsWith('//') ? UriFactory.splitAtFirst(relative.slice(2), '/') : [''];
         const path = relative.slice(2 + authority.length);
         const hostStart = authority.lastIndexOf('@') + 1;
         const [username, password] = UriFactory.splitAtFirst(authority.slice(0, Math.max(hostStart - 1, 0)), ':');

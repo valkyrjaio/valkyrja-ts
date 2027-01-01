@@ -48,7 +48,6 @@ describe('UriFactory', () => {
         ['', ['', '', '', '', 0, '', '', '']],
         ['/', ['', '', '', '', 0, '/', '', '']],
         ['/a:b?next=//c#d?e#f', ['', '', '', '', 0, '/a:b', 'next=//c', 'd?e%23f']],
-        ['https:', ['https', '', '', '', 0, '', '', '']],
         ['//example.com', ['', '', '', 'example.com', 0, '', '', '']],
         ['//example.com/a//b', ['', '', '', 'example.com', 0, '/a//b', '', '']],
         ['http://example.com', ['http', '', '', 'example.com', 0, '', '', '']],
@@ -79,6 +78,9 @@ describe('UriFactory', () => {
 
     it.each([
         '//',
+        'https:',
+        'https:example.com',
+        'https:/example.com',
         'http:///path',
         'http://user@',
         'http://:80',
