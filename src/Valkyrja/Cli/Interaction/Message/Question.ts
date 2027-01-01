@@ -48,26 +48,20 @@ export class Question extends Message implements QuestionContract {
 
     ask(): AnswerContract {
         const answer = this.answer;
-        const buffer = Buffer.alloc(1024);
-
-        let length = 0;
+        const buffer = Buffer.alloc(1);
+        const line: number[] = [];
 
         try {
-            while (length < buffer.length) {
-                const bytesRead = readSync(0, buffer, length, 1, null);
-
-                if (bytesRead === 0 || buffer[length] === 0x0a) {
-                    break;
-                }
-
-                length += bytesRead;
+            // A longer read would take bytes of the next line, and the next question needs them
+            while (readSync(0, buffer, 0, 1, null) !== 0 && buffer.readUInt8() !== 0x0a) {
+                line.push(buffer.readUInt8());
             }
         } catch {
             return answer;
         }
 
         // A character can take several bytes, so decode the line as a whole
-        const response = buffer.toString('utf8', 0, length).trim();
+        const response = Buffer.from(line).toString('utf8').trim();
 
         if (response === '') {
             return answer;
