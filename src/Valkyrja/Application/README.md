@@ -89,6 +89,13 @@ then. `Http` does the same:
 | Has a body above the limit                              | 413, by `handleTooLargeRequest()` |
 | Ends because the client breaks off                      | None                              |
 
+The child container keeps request state out of the parent. See
+[Container](../Container/README.md) for the resolution order and for what the
+child copies.
+
+`bootstrapParentServices()` resolves the route collection once in the parent, so
+every child reads one collection.
+
 ### The limit of a request body
 
 The entry reads a request body into memory, and it keeps no more than
@@ -104,13 +111,6 @@ class AppConfig extends HttpConfig {
 Warning: each request in progress can hold a body as large as the limit, and its form and
 its files take more memory. Send a very large file to a file store rather than raise the
 limit for every route.
-
-The child container keeps request state out of the parent. See
-[Container](../Container/README.md) for the resolution order and for what the
-child copies.
-
-`bootstrapParentServices()` resolves the route collection once in the parent, so
-every child reads one collection.
 
 ### Customizing an entry class
 
