@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { RouteMatchedMiddlewareContract } from '../../../../../../src/Valkyrja/Cli/Middleware/Contract/RouteMatchedMiddlewareContract.ts';
+import { RouteMatchedMiddlewareContract } from '../../../../../../../src/Valkyrja/Cli/Routing/Middleware/Contract/RouteMatchedMiddlewareContract.ts';
 
 describe('RouteMatchedMiddlewareContract', () => {
     it('instanceOf is true for an object exposing routeMatched', () => {

@@ -59,6 +59,55 @@ import type { RouteMatchedMiddlewareContract } from '@valkyrjaio/valkyrja/Http/M
 import type { RouteMatchedMiddlewareContract } from '@valkyrjaio/valkyrja/Http/Routing/Middleware/Contract/RouteMatchedMiddlewareContract.ts';
 ```
 
+### Cli
+
+#### The route stages of the middleware move to `Cli/Routing/Middleware`
+
+This change affects an application that has middleware for `RouteMatched`,
+`RouteNotMatched` or `RouteDispatched`, or that names a handler of one of these
+stages. It also affects an application that calls one of their publishers.
+
+1. Replace each name in the table below.
+2. Replace a service id that your code writes as a string. The id of each of these
+   handlers now starts with `Valkyrja.Cli.Routing.Middleware.Handler`, and it started
+   with `Valkyrja.Cli.Middleware.Handler`.
+3. Replace a call to `publishRouteMatchedHandler()`, `publishRouteNotMatchedHandler()`
+   or `publishRouteDispatchedHandler()` of `CliMiddlewareServiceProvider` with the
+   method of the same name of `CliRoutingServiceProvider`.
+   `CliMiddlewareServiceProvider` no longer has these methods.
+4. Move an entry of `publishers()` that binds your own handler for one of these stages from
+   a subclass of `CliMiddlewareServiceProvider` to a subclass of
+   `CliRoutingServiceProvider`. An entry that stays in the old subclass gives no error.
+   The application then uses the framework's own handler, because
+   `CliRoutingServiceProvider` binds it later.
+5. Generate the cache again. The generated container data names the service ids and the
+   provider that publishes them.
+
+A path in the table starts at `@valkyrjaio/valkyrja/`:
+
+| Version 26                                                          | Version 27                                                                  |
+| :------------------------------------------------------------------ | :-------------------------------------------------------------------------- |
+| `Cli/Middleware/Contract/RouteMatchedMiddlewareContract.ts`         | `Cli/Routing/Middleware/Contract/RouteMatchedMiddlewareContract.ts`         |
+| `Cli/Middleware/Handler/Contract/RouteMatchedHandlerContract.ts`    | `Cli/Routing/Middleware/Handler/Contract/RouteMatchedHandlerContract.ts`    |
+| `Cli/Middleware/Handler/RouteMatchedHandler.ts`                     | `Cli/Routing/Middleware/Handler/RouteMatchedHandler.ts`                     |
+| `Cli/Middleware/Contract/RouteNotMatchedMiddlewareContract.ts`      | `Cli/Routing/Middleware/Contract/RouteNotMatchedMiddlewareContract.ts`      |
+| `Cli/Middleware/Handler/Contract/RouteNotMatchedHandlerContract.ts` | `Cli/Routing/Middleware/Handler/Contract/RouteNotMatchedHandlerContract.ts` |
+| `Cli/Middleware/Handler/RouteNotMatchedHandler.ts`                  | `Cli/Routing/Middleware/Handler/RouteNotMatchedHandler.ts`                  |
+| `Cli/Middleware/Contract/RouteDispatchedMiddlewareContract.ts`      | `Cli/Routing/Middleware/Contract/RouteDispatchedMiddlewareContract.ts`      |
+| `Cli/Middleware/Handler/Contract/RouteDispatchedHandlerContract.ts` | `Cli/Routing/Middleware/Handler/Contract/RouteDispatchedHandlerContract.ts` |
+| `Cli/Middleware/Handler/RouteDispatchedHandler.ts`                  | `Cli/Routing/Middleware/Handler/RouteDispatchedHandler.ts`                  |
+| `CliMiddlewareServiceId.RouteMatchedHandlerContract`                | `CliRoutingServiceId.RouteMatchedHandlerContract`                           |
+| `CliMiddlewareServiceId.RouteNotMatchedHandlerContract`             | `CliRoutingServiceId.RouteNotMatchedHandlerContract`                        |
+| `CliMiddlewareServiceId.RouteDispatchedHandlerContract`             | `CliRoutingServiceId.RouteDispatchedHandlerContract`                        |
+
+```ts
+// Before
+import type { RouteMatchedMiddlewareContract } from '@valkyrjaio/valkyrja/Cli/Middleware/Contract/RouteMatchedMiddlewareContract.ts';
+
+// After
+import type { RouteMatchedMiddlewareContract } from '@valkyrjaio/valkyrja/Cli/Routing/Middleware/Contract/RouteMatchedMiddlewareContract.ts';
+```
+
 ### Validation
 
 #### The `Email` rule moves to the rules for text

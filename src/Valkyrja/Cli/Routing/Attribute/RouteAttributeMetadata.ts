@@ -9,8 +9,8 @@
 import type { ContainerContract } from '../../../Container/Manager/Contract/ContainerContract.ts';
 import type { MessageContract } from '../../Interaction/Message/Contract/MessageContract.ts';
 import type { OutputContract } from '../../Interaction/Output/Contract/OutputContract.ts';
-import type { RouteDispatchedMiddlewareContract } from '../../Middleware/Contract/RouteDispatchedMiddlewareContract.ts';
-import type { RouteMatchedMiddlewareContract } from '../../Middleware/Contract/RouteMatchedMiddlewareContract.ts';
+import type { RouteDispatchedMiddlewareContract } from '../Middleware/Contract/RouteDispatchedMiddlewareContract.ts';
+import type { RouteMatchedMiddlewareContract } from '../Middleware/Contract/RouteMatchedMiddlewareContract.ts';
 import type { ThrowableCaughtMiddlewareContract } from '../../Middleware/Contract/ThrowableCaughtMiddlewareContract.ts';
 import type { ProcessExitingMiddlewareContract } from '../../Middleware/Contract/ProcessExitingMiddlewareContract.ts';
 import type { RouteContract } from '../Data/Contract/RouteContract.ts';

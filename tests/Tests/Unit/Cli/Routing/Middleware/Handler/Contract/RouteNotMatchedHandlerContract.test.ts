@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { RouteNotMatchedHandlerContract } from '../../../../../../../src/Valkyrja/Cli/Middleware/Handler/Contract/RouteNotMatchedHandlerContract.ts';
+import { RouteNotMatchedHandlerContract } from '../../../../../../../../src/Valkyrja/Cli/Routing/Middleware/Handler/Contract/RouteNotMatchedHandlerContract.ts';
 
 describe('RouteNotMatchedHandlerContract', () => {
     it('instanceOf is true for an object exposing routeNotMatched', () => {

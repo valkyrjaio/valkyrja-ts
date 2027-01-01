@@ -14,4 +14,10 @@ export class CliRoutingServiceId {
     static readonly RouteContract = 'Valkyrja.Cli.Routing.Data.RouteContract' as const;
     static readonly CliRoutingData = 'Valkyrja.Cli.Routing.Data.CliRoutingData' as const;
     static readonly CliRoutingConfigContract = 'Valkyrja.Cli.Routing.Data.CliRoutingConfigContract' as const;
+    static readonly RouteMatchedHandlerContract =
+        'Valkyrja.Cli.Routing.Middleware.Handler.RouteMatchedHandlerContract' as const;
+    static readonly RouteNotMatchedHandlerContract =
+        'Valkyrja.Cli.Routing.Middleware.Handler.RouteNotMatchedHandlerContract' as const;
+    static readonly RouteDispatchedHandlerContract =
+        'Valkyrja.Cli.Routing.Middleware.Handler.RouteDispatchedHandlerContract' as const;
 }

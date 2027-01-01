@@ -6,8 +6,8 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import type { InputContract } from '../../Interaction/Input/Contract/InputContract.ts';
-import type { OutputContract } from '../../Interaction/Output/Contract/OutputContract.ts';
+import type { InputContract } from '../../../Interaction/Input/Contract/InputContract.ts';
+import type { OutputContract } from '../../../Interaction/Output/Contract/OutputContract.ts';
 import type { RouteNotMatchedHandlerContract } from '../Handler/Contract/RouteNotMatchedHandlerContract.ts';
 
 export interface RouteNotMatchedMiddlewareContract {

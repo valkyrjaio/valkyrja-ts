@@ -12,8 +12,8 @@ import type { AnswerContract } from '../../../Interaction/Message/Contract/Answe
 import { NewLine } from '../../../Interaction/Message/NewLine.ts';
 import { Question } from '../../../Interaction/Message/Question.ts';
 import type { OutputContract } from '../../../Interaction/Output/Contract/OutputContract.ts';
-import type { RouteNotMatchedMiddlewareContract } from '../../../Middleware/Contract/RouteNotMatchedMiddlewareContract.ts';
-import type { RouteNotMatchedHandlerContract } from '../../../Middleware/Handler/Contract/RouteNotMatchedHandlerContract.ts';
+import type { RouteNotMatchedMiddlewareContract } from '../../../Routing/Middleware/Contract/RouteNotMatchedMiddlewareContract.ts';
+import type { RouteNotMatchedHandlerContract } from '../../../Routing/Middleware/Handler/Contract/RouteNotMatchedHandlerContract.ts';
 import type { RouteCollectionContract } from '../../../Routing/Collection/Contract/RouteCollectionContract.ts';
 import type { RouteContract } from '../../../Routing/Data/Contract/RouteContract.ts';
 import type { RouterContract } from '../../../Routing/Dispatcher/Contract/RouterContract.ts';

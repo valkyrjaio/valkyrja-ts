@@ -6,11 +6,11 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import type { InputContract } from '../../Interaction/Input/Contract/InputContract.ts';
-import type { OutputContract } from '../../Interaction/Output/Contract/OutputContract.ts';
-import type { RouteContract } from '../../Routing/Data/Contract/RouteContract.ts';
+import type { InputContract } from '../../../Interaction/Input/Contract/InputContract.ts';
+import type { OutputContract } from '../../../Interaction/Output/Contract/OutputContract.ts';
+import type { RouteContract } from '../../Data/Contract/RouteContract.ts';
 import type { RouteDispatchedMiddlewareContract } from '../Contract/RouteDispatchedMiddlewareContract.ts';
-import { Handler } from './Abstract/Handler.ts';
+import { Handler } from '../../../Middleware/Handler/Abstract/Handler.ts';
 import type { RouteDispatchedHandlerContract } from './Contract/RouteDispatchedHandlerContract.ts';
 
 export class RouteDispatchedHandler extends Handler implements RouteDispatchedHandlerContract {

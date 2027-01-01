@@ -21,6 +21,9 @@ import { CliRoutingServiceId } from '../../../../../../src/Valkyrja/Cli/Routing/
 import { CliRoutingData } from '../../../../../../src/Valkyrja/Cli/Routing/Data/CliRoutingData.ts';
 import { Route } from '../../../../../../src/Valkyrja/Cli/Routing/Data/Route.ts';
 import { Router } from '../../../../../../src/Valkyrja/Cli/Routing/Dispatcher/Router.ts';
+import { RouteMatchedHandler } from '../../../../../../src/Valkyrja/Cli/Routing/Middleware/Handler/RouteMatchedHandler.ts';
+import { RouteNotMatchedHandler } from '../../../../../../src/Valkyrja/Cli/Routing/Middleware/Handler/RouteNotMatchedHandler.ts';
+import { RouteDispatchedHandler } from '../../../../../../src/Valkyrja/Cli/Routing/Middleware/Handler/RouteDispatchedHandler.ts';
 import { CliRoutingServiceProvider } from '../../../../../../src/Valkyrja/Cli/Routing/Provider/CliRoutingServiceProvider.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 import { attachMetadata, methodDecoratorContext } from '../../../../Fixtures/Attribute/DecoratorContextFixture.ts';
@@ -56,7 +59,7 @@ function appWith(
 }
 
 describe('CliRoutingServiceProvider', () => {
-    it('publishes the router, collection, collector, data, and caster ids', () => {
+    it('publishes the router, collection, collector, data, caster, and route stage handler ids', () => {
         const publishers = new CliRoutingServiceProvider().publishers();
 
         expect(CliRoutingServiceId.RouterContract in publishers).toBe(true);
@@ -64,6 +67,9 @@ describe('CliRoutingServiceProvider', () => {
         expect(CliRoutingServiceId.RouteCollectorContract in publishers).toBe(true);
         expect(CliRoutingServiceId.CliRoutingData in publishers).toBe(true);
         expect(CliRoutingServiceId.CasterContract in publishers).toBe(true);
+        expect(CliRoutingServiceId.RouteMatchedHandlerContract in publishers).toBe(true);
+        expect(CliRoutingServiceId.RouteNotMatchedHandlerContract in publishers).toBe(true);
+        expect(CliRoutingServiceId.RouteDispatchedHandlerContract in publishers).toBe(true);
     });
 
     it('publishCaster registers the caster', () => {
@@ -102,9 +108,9 @@ describe('CliRoutingServiceProvider', () => {
         container.setSingleton(CliInteractionServiceId.OutputFactoryContract, new OutputFactory());
         for (const id of [
             CliMiddlewareServiceId.ThrowableCaughtHandlerContract,
-            CliMiddlewareServiceId.RouteMatchedHandlerContract,
-            CliMiddlewareServiceId.RouteNotMatchedHandlerContract,
-            CliMiddlewareServiceId.RouteDispatchedHandlerContract,
+            CliRoutingServiceId.RouteMatchedHandlerContract,
+            CliRoutingServiceId.RouteNotMatchedHandlerContract,
+            CliRoutingServiceId.RouteDispatchedHandlerContract,
             CliMiddlewareServiceId.ProcessExitingHandlerContract,
         ]) {
             container.setSingleton(id, {});
@@ -154,5 +160,34 @@ describe('CliRoutingServiceProvider', () => {
 
         const collection = container.getSingleton<RouteCollection>(CliRoutingServiceId.RouteCollectionContract);
         expect(collection.has('cached')).toBe(true);
+    });
+
+    it.each([
+        [
+            CliRoutingServiceProvider.publishRouteMatchedHandler,
+            CliRoutingServiceId.RouteMatchedHandlerContract,
+            RouteMatchedHandler,
+        ],
+        [
+            CliRoutingServiceProvider.publishRouteNotMatchedHandler,
+            CliRoutingServiceId.RouteNotMatchedHandlerContract,
+            RouteNotMatchedHandler,
+        ],
+        [
+            CliRoutingServiceProvider.publishRouteDispatchedHandler,
+            CliRoutingServiceId.RouteDispatchedHandlerContract,
+            RouteDispatchedHandler,
+        ],
+    ])('registers the route stage handler singleton', (publish, id, handlerClass) => {
+        const container = new Container();
+        container.setSingleton(ApplicationServiceId.CliConfigContract, {
+            routeMatchedMiddleware: [],
+            routeNotMatchedMiddleware: [],
+            routeDispatchedMiddleware: [],
+        });
+
+        publish(container);
+
+        expect(container.getSingleton(id)).toBeInstanceOf(handlerClass);
     });
 });

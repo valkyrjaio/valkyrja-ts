@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { RouteDispatchedHandlerContract } from '../../../../../../../src/Valkyrja/Cli/Middleware/Handler/Contract/RouteDispatchedHandlerContract.ts';
+import { RouteDispatchedHandlerContract } from '../../../../../../../../src/Valkyrja/Cli/Routing/Middleware/Handler/Contract/RouteDispatchedHandlerContract.ts';
 
 describe('RouteDispatchedHandlerContract', () => {
     it('instanceOf is true for an object exposing routeDispatched', () => {
