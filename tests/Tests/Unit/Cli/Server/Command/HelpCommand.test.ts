@@ -209,4 +209,12 @@ describe('HelpCommand', () => {
             ].join('\n'),
         );
     });
+
+    it('wraps a word that would end a line at 101 characters', () => {
+        const words = Array<string>(9).fill('abcdefghi').join(' ');
+
+        expect(pageOf(new Route('simple', `${words} 123456789`, handler))).toContain(
+            `Description:\n  ${words}\n  123456789\n`,
+        );
+    });
 });

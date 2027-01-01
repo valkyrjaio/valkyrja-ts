@@ -65,7 +65,7 @@ afterEach(() => {
 });
 
 describe('CheckCommandForTypoMiddleware', () => {
-    it('returns the output unchanged when no command is similar', () => {
+    it('asks nothing and returns the output unchanged when no command is similar', () => {
         const collection = new RouteCollection().add(new Route('build', 'desc', handler));
         const router = { dispatch: vi.fn() } as unknown as RouterContract;
         const middleware = new CheckCommandForTypoMiddleware(router, collection);
@@ -75,6 +75,7 @@ describe('CheckCommandForTypoMiddleware', () => {
 
         expect(result).toBe(output);
         expect(router.dispatch).not.toHaveBeenCalled();
+        expect(stdoutSpy).not.toHaveBeenCalled();
     });
 
     it('keeps the default answer when the user declines a suggestion', () => {
