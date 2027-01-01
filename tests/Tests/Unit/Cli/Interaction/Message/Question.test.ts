@@ -78,6 +78,12 @@ describe('Question', () => {
         expect(result.hasBeenAnswered()).toBe(true);
     });
 
+    it('ask keeps a response with characters of several bytes', () => {
+        feedStdin('né 日本 🎉\n');
+
+        expect(new Question('Name?', callable, new Answer('default')).ask().getUserResponse()).toBe('né 日本 🎉');
+    });
+
     it('ask returns the original answer for an empty response', () => {
         feedStdin('\n');
 
