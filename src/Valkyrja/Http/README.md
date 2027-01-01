@@ -54,7 +54,7 @@ Each list is empty by default.
 run(request: ServerRequestContract, nodeResponse: ServerResponse): void {
     let response = this.handle(request);
 
-    response = this.sendingResponseHandler.sendingResponse(request, response);
+    response = this.sendingResponseHandler.sendingResponse(this.getDispatchedRequest(request), response);
     this.container.setSingleton(Response.name, response);
     this.send(response, nodeResponse);
     this.terminate(request, response);
@@ -70,7 +70,8 @@ run(request: ServerRequestContract, nodeResponse: ServerResponse): void {
 
 `handle()` registers the request under
 `HttpMessageServiceId.ServerRequestContract`, so a route handler resolves it
-from the container.
+from the container. A `RequestReceived` middleware can return another request.
+Every later stage receives that request.
 
 Note that the handler registers the response under `Response.name`, and this
 port declares no binding key constant for the response.

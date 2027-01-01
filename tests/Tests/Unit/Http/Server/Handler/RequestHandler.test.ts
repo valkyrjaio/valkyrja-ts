@@ -17,6 +17,9 @@ import { Route } from '../../../../../../src/Valkyrja/Http/Routing/Data/Route.ts
 import { RequestHandler } from '../../../../../../src/Valkyrja/Http/Server/Handler/RequestHandler.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 
+import type { ServerResponse } from 'node:http';
+import type { Mock } from 'vitest';
+
 import type { ServerRequestContract } from '../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
 import type { ResponseContract } from '../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
 import type { RequestReceivedHandlerContract } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/Contract/RequestReceivedHandlerContract.ts';
@@ -212,5 +215,86 @@ describe('RequestHandler', () => {
 
         expect(nodeResponse.end).toHaveBeenCalledTimes(1);
         expect(responseSent).toHaveBeenCalledTimes(1);
+    });
+
+    describe('the request that the later stages get', () => {
+        const replaced = { getPath: () => '/replaced' } as unknown as ServerRequestContract;
+        const nodeResponse = { setHeader: vi.fn(), end: vi.fn() } as unknown as ServerResponse;
+
+        function stages(
+            requestReceived: () => ServerRequestContract | ResponseContract,
+            dispatch: () => ResponseContract,
+        ): {
+            handler: RequestHandler;
+            throwableCaught: Mock;
+            sendingResponse: Mock;
+            responseSent: Mock;
+        } {
+            const passResponse = (_request: ServerRequestContract, response: ResponseContract): ResponseContract =>
+                response;
+            const throwableCaught = vi.fn(passResponse);
+            const sendingResponse = vi.fn(passResponse);
+            const responseSent = vi.fn();
+            const handler = new RequestHandler(
+                new Container(),
+                { dispatch } as unknown as RouterContract,
+                { requestReceived } as unknown as RequestReceivedHandlerContract,
+                { throwableCaught } as unknown as ThrowableCaughtHandlerContract,
+                { sendingResponse } as unknown as SendingResponseHandlerContract,
+                { responseSent } as unknown as ResponseSentHandlerContract,
+            );
+
+            return { handler, throwableCaught, sendingResponse, responseSent };
+        }
+
+        it('is the one that was dispatched', () => {
+            const { handler, sendingResponse, responseSent } = stages(
+                () => replaced,
+                () => new Response(),
+            );
+
+            handler.run(request, nodeResponse);
+
+            expect(sendingResponse.mock.calls[0]?.[0]).toBe(replaced);
+            expect(responseSent.mock.calls[0]?.[0]).toBe(replaced);
+        });
+
+        it('is the one that was dispatched after a throwable', () => {
+            const { handler, throwableCaught, sendingResponse, responseSent } = stages(
+                () => replaced,
+                () => {
+                    throw new Error('boom');
+                },
+            );
+
+            handler.run(request, nodeResponse);
+
+            expect(throwableCaught.mock.calls[0]?.[0]).toBe(replaced);
+            expect(sendingResponse.mock.calls[0]?.[0]).toBe(replaced);
+            expect(responseSent.mock.calls[0]?.[0]).toBe(replaced);
+        });
+
+        it('is the one that arrived when nothing was dispatched', () => {
+            const { handler, sendingResponse, responseSent } = stages(
+                () => new Response(),
+                () => new Response(),
+            );
+
+            handler.run(request, nodeResponse);
+
+            expect(sendingResponse.mock.calls[0]?.[0]).toBe(request);
+            expect(responseSent.mock.calls[0]?.[0]).toBe(request);
+        });
+
+        it('is the given one when terminate runs without handle', () => {
+            const { handler, responseSent } = stages(
+                () => replaced,
+                () => new Response(),
+            );
+
+            handler.terminate(request, new Response());
+
+            expect(responseSent.mock.calls[0]?.[0]).toBe(request);
+        });
     });
 });
