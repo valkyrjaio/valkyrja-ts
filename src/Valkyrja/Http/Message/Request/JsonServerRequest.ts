@@ -51,9 +51,10 @@ export class JsonServerRequest extends ServerRequest implements JsonServerReques
         super(uri, method, body, headers, protocol, server, cookies, query, parsedBody, files);
         this.parsedJson = parsedJson;
 
-        const contentType = headers.getHeaderLine(HeaderName.CONTENT_TYPE);
+        // The parameters, such as the charset, are not part of the media type
+        const mediaType = headers.getHeaderLine(HeaderName.CONTENT_TYPE).replace(/;.*/s, '').trim().toLowerCase();
 
-        if (contentType.includes(ContentTypeValue.APPLICATION_JSON)) {
+        if (mediaType === ContentTypeValue.APPLICATION_JSON) {
             const bodyContents = body.toString();
 
             if (bodyContents !== '') {

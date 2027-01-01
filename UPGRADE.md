@@ -209,6 +209,27 @@ new Response(body, StatusCode.UNPROCESSABLE_ENTITY);
 new Response(body, StatusCode.UNPROCESSABLE_CONTENT);
 ```
 
+#### A JSON request parses only the media type `application/json`
+
+`JsonServerRequest` now compares the whole media type, in any case. In version 26 it
+looked for the text `application/json` in the `Content-Type` header, so it also parsed a
+body with the media type `application/json-patch+json`.
+
+This change affects an application that reads `getParsedJson()` of a request with another
+media type that contains that text. Parse that body yourself, and give the result to the
+request. Check for an empty body first, because `JSON.parse()` throws for it:
+
+```ts
+// Before
+const params = request.getParsedJson();
+
+// After
+const body = request.getBody().toString();
+const data = body === '' ? {} : (JSON.parse(body) as Record<string, unknown>);
+const jsonRequest = request.withParsedJson(new ParsedJsonParamCollection(data));
+const params = jsonRequest.getParsedJson();
+```
+
 ### Cli
 
 #### The route stages of the middleware move to `Cli/Routing/Middleware`

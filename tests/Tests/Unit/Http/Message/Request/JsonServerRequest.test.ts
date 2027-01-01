@@ -68,13 +68,23 @@ describe('JsonServerRequest', () => {
         expect(jsonRequest('{"a":1}').getParsedJson().get('a')).toBe(1);
     });
 
+    it.each(['Application/JSON', 'application/json; charset=UTF-8', 'application/json ;charset=UTF-8'])(
+        'parses a JSON body for the content type %j',
+        (contentType) => {
+            expect(jsonRequest('{"a":1}', contentType).getParsedJson().get('a')).toBe(1);
+        },
+    );
+
     it('leaves the parsed JSON empty for an empty body', () => {
         expect(jsonRequest('').getParsedJson().getAll()).toStrictEqual({});
     });
 
-    it('does not parse when the content type is not JSON', () => {
-        expect(jsonRequest('{"a":1}', 'text/plain').getParsedJson().getAll()).toStrictEqual({});
-    });
+    it.each(['text/plain', 'application/json-patch+json', 'text/plain; type=application/json'])(
+        'does not parse a body for the content type %j',
+        (contentType) => {
+            expect(jsonRequest('{"a":1}', contentType).getParsedJson().getAll()).toStrictEqual({});
+        },
+    );
 
     it('defaults to an empty parsed JSON collection', () => {
         expect(new JsonServerRequest().getParsedJson().getAll()).toStrictEqual({});
