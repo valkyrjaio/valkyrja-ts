@@ -86,7 +86,9 @@ export class JsonServerRequest extends ServerRequest implements JsonServerReques
         const maxDepth = (this.constructor as typeof JsonServerRequest).MAX_DEPTH;
 
         if (this.isTooDeep(parsed, maxDepth)) {
-            throw new HttpRequestInvalidJsonBodyException(`The JSON body must not nest more than ${maxDepth} levels`);
+            throw new HttpRequestInvalidJsonBodyException(
+                `The JSON body must not nest more than ${String(maxDepth)} levels`,
+            );
         }
 
         return parsed;
