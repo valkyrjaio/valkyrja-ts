@@ -251,7 +251,7 @@ function createVectorUploadedFile(input: VectorUploadedFileInput, stream: Stream
     let error: Error | null | undefined = undefined;
 
     if (input.error !== undefined) {
-        const uploadError = UploadError[input.error as keyof typeof UploadError];
+        const uploadError = VectorAssertFixture.getNamedValue(UploadError, input.error);
 
         error = uploadError === UploadError.OK ? null : new UploadedFileUploadErrorException(uploadError);
     }

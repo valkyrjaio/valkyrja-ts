@@ -22,10 +22,8 @@ describe('SameSite', () => {
     it.for(VectorLoaderFixture.provide('http.message.enum.same-site.value'))(
         'value: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(
-                vectorCase,
-                context,
-                (input) => SameSite[String(input) as keyof typeof SameSite],
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                VectorAssertFixture.getNamedValue(SameSite, input),
             );
         },
     );

@@ -16,10 +16,8 @@ describe('ContentTypeValue', () => {
     it.for(VectorLoaderFixture.provide('http.message.constant.content-type-value.value'))(
         'value: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(
-                vectorCase,
-                context,
-                (input) => (ContentTypeValue as unknown as Record<string, unknown>)[String(input)],
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                VectorAssertFixture.getNamedValue(ContentTypeValue, input),
             );
         },
     );

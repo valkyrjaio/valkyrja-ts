@@ -293,6 +293,27 @@ describe('VectorAssertFixture', () => {
         });
     });
 
+    describe('named values', () => {
+        enum Color {
+            RED = 1,
+        }
+
+        it('returns the value that a name holds', () => {
+            expect(VectorAssertFixture.getNamedValue(Color, 'RED')).toBe(Color.RED);
+        });
+
+        it.each(['BLUE', 'toString', '1', undefined])('fails an undeclared component for the name %s', async (name) => {
+            await expect(
+                VectorAssertFixture.assertVector(caseOf({ declared: false, expect: null }), context, () =>
+                    VectorAssertFixture.getNamedValue(Color, name),
+                ),
+            ).rejects.toThrow(
+                new VectorConsumerExceptionFixture(`No enum case or constant has the name \`${String(name)}\``),
+            );
+            expect(skip).not.toHaveBeenCalled();
+        });
+    });
+
     describe('steps', () => {
         const target = {
             add: (left = 1, right = 1): number => left + right,

@@ -13,7 +13,7 @@ The reports are in `.github/ci/stryker/build/<Component>`. `stryker.html` shows 
 mutant in its source file, and `stryker.log` lists them with their diffs.
 
 `run-component.sh` states the environment variables that change a run. Set `VALKYRJA_VECTORS_PATH`
-to an architecture checkout at the revision that `parity.json` pins. StrykerJS does not start for a
+to a Forseti checkout at the revision that `parity.json` pins. StrykerJS does not start for a
 component with vector tests when the variable is missing.
 
 Warning: StrykerJS counts a timeout as a caught mutant. A busy computer causes false timeouts, so

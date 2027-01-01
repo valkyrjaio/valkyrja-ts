@@ -24,15 +24,8 @@ import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFix
  * Resolve the integer input of a vector case to the StatusCode case that holds it.
  */
 function vectorStatusCode(input: unknown): StatusCode {
-    return StatusCode[StatusCode[Number(input)] as keyof typeof StatusCode];
+    return VectorAssertFixture.getNamedValue(StatusCode, StatusCode[Number(input)] ?? input);
 }
-
-const renamedCases: Record<string, string> = {
-    I_AM_A_TEAPOT: 'IM_A_TEAPOT',
-    NOT_EXTENDED_OBSOLETED: 'NOT_EXTENDED',
-    PAYLOAD_TOO_LARGE: 'CONTENT_TOO_LARGE',
-    UNPROCESSABLE_ENTITY: 'UNPROCESSABLE_CONTENT',
-};
 
 describe('StatusCode', () => {
     it('exposes well-known status code values', () => {
@@ -80,10 +73,8 @@ describe('StatusCode', () => {
     it.for(VectorLoaderFixture.provide('http.message.enum.status-code.code'))(
         'code: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(
-                vectorCase,
-                context,
-                (input) => StatusCode[(renamedCases[String(input)] ?? String(input)) as keyof typeof StatusCode],
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                VectorAssertFixture.getNamedValue(StatusCode, input),
             );
         },
     );

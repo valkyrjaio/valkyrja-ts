@@ -43,7 +43,7 @@ describe('UploadedFileUploadErrorException', () => {
             vectorCase,
             context,
             (input) =>
-                new UploadedFileUploadErrorException(UploadError[String(input) as keyof typeof UploadError]).message,
+                new UploadedFileUploadErrorException(VectorAssertFixture.getNamedValue(UploadError, input)).message,
         );
     });
 });

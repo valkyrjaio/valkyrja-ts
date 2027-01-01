@@ -17,7 +17,6 @@ import { HttpStreamUnreadableStreamException } from '../../../../../../src/Valky
 import { HttpStreamUnseekableStreamException } from '../../../../../../src/Valkyrja/Http/Message/Stream/Throwable/Exception/HttpStreamUnseekableStreamException.ts';
 import { HttpStreamUnwritableStreamException } from '../../../../../../src/Valkyrja/Http/Message/Stream/Throwable/Exception/HttpStreamUnwritableStreamException.ts';
 import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
-import { VectorConsumerExceptionFixture } from '../../../../Fixtures/Vector/VectorConsumerExceptionFixture.ts';
 import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { VectorStepContract } from '../../../../Fixtures/Vector/Contract/VectorStepContract.ts';
@@ -27,13 +26,7 @@ import type { VectorStepContract } from '../../../../Fixtures/Vector/Contract/Ve
  */
 function runStreamVector(input: unknown): unknown[] {
     const { mode, steps } = input as { mode?: string; steps: VectorStepContract[] };
-    const modeCase = Object.values(Mode).find((value: Mode): boolean => value === mode);
-
-    if (mode !== undefined && modeCase === undefined) {
-        throw new VectorConsumerExceptionFixture(`The mode \`${mode}\` is not a Mode case`);
-    }
-
-    const stream = modeCase === undefined ? new Stream() : new Stream('', modeCase);
+    const stream = mode === undefined ? new Stream() : new Stream('', VectorAssertFixture.getNamedValue(Mode, mode));
 
     return VectorAssertFixture.runVectorSteps(stream, steps, (call, result): unknown => {
         if (call === 'detach') {

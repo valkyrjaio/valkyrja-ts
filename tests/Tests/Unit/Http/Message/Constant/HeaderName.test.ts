@@ -16,10 +16,8 @@ describe('HeaderName', () => {
     it.for(VectorLoaderFixture.provide('http.message.constant.header-name.value'))(
         'value: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(
-                vectorCase,
-                context,
-                (input) => (HeaderName as unknown as Record<string, unknown>)[String(input)],
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                VectorAssertFixture.getNamedValue(HeaderName, input),
             );
         },
     );
