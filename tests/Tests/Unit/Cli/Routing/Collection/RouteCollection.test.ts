@@ -51,4 +51,8 @@ describe('RouteCollection', () => {
 
         expect(target.get('build')).toBe(route);
     });
+
+    it('names the unknown route in the error', () => {
+        expect(() => new RouteCollection().get('missing')).toThrow('`missing`');
+    });
 });

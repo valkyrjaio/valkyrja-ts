@@ -18,5 +18,6 @@ describe('OptionParameterContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(OptionParameterContract.instanceOf(null)).toBe(false);
         expect(OptionParameterContract.instanceOf({})).toBe(false);
+        expect(OptionParameterContract.instanceOf('getShortNames')).toBe(false);
     });
 });

@@ -221,10 +221,23 @@ describe('Cli AttributeRouteCollector', () => {
 
         expect(file?.getMode()).toBe(ArgumentMode.REQUIRED);
         expect(file?.getCast()).toBe(cast);
+        expect(file?.getValueMode()).toBe(ArgumentValueMode.ARRAY);
         expect(dir?.getMode()).toBe(ArgumentMode.OPTIONAL);
+        expect(dir?.getValueMode()).toBe(ArgumentValueMode.DEFAULT);
         expect(verbose?.getMode()).toBe(OptionMode.REQUIRED);
         expect(verbose?.getShortNames()).toStrictEqual(['v']);
+        expect(verbose?.getValueDisplayName()).toBe('level');
+        expect(verbose?.getCast()).toBe(cast);
+        expect(verbose?.getDefaultValue()).toBe('1');
+        expect(verbose?.getValidValues()).toStrictEqual(['1', '2']);
+        expect(verbose?.getValueMode()).toBe(OptionValueMode.ARRAY);
+        expect(verbose?.isProvided()).toBe(false);
         expect(quiet?.getShortNames()).toStrictEqual([]);
+        expect(quiet?.getValueDisplayName()).toBe('');
+        expect(quiet?.hasCast()).toBe(false);
+        expect(quiet?.getDefaultValue()).toBe('');
+        expect(quiet?.getValidValues()).toStrictEqual([]);
+        expect(quiet?.getValueMode()).toBe(OptionValueMode.DEFAULT);
         expect(quiet?.getMode()).toBe(OptionMode.OPTIONAL);
     });
 });

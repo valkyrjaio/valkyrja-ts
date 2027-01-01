@@ -22,6 +22,19 @@ describe('Cli RouteAttributeMetadata', () => {
         expect(ensureSymbolMetadata()).toBe(ensureSymbolMetadata());
     });
 
+    it('supplies the symbol that a compiled decorator falls back to when the runtime has none', () => {
+        const holder = Symbol as { metadata: symbol | undefined };
+        const original = holder.metadata;
+
+        try {
+            holder.metadata = undefined;
+
+            expect(ensureSymbolMetadata()).toBe(Symbol.for('Symbol.metadata'));
+        } finally {
+            holder.metadata = original;
+        }
+    });
+
     it('creates the store once and reuses it', () => {
         const metadata = {} as DecoratorMetadataObject;
         const first = ensureCliRouteMetadata(metadata);

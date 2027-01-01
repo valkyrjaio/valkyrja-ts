@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ApplicationServiceId } from '../../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
 import { CliInteractionServiceId } from '../../../../../../src/Valkyrja/Cli/Interaction/Constant/CliInteractionServiceId.ts';
+import { Input } from '../../../../../../src/Valkyrja/Cli/Interaction/Input/Input.ts';
 import { OutputFactory } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Factory/OutputFactory.ts';
 import { CliMiddlewareServiceId } from '../../../../../../src/Valkyrja/Cli/Middleware/Constant/CliMiddlewareServiceId.ts';
 import { Route as CliRouteAttribute } from '../../../../../../src/Valkyrja/Cli/Routing/Attribute/Route.ts';
@@ -189,5 +190,38 @@ describe('CliRoutingServiceProvider', () => {
         publish(container);
 
         expect(container.getSingleton(id)).toBeInstanceOf(handlerClass);
+    });
+
+    it('gives each route stage handler its own middleware from the config', () => {
+        const calls: string[] = [];
+        const container = new Container();
+        container.setSingleton(ApplicationServiceId.CliConfigContract, {
+            routeMatchedMiddleware: ['matched'],
+            routeNotMatchedMiddleware: ['not-matched'],
+            routeDispatchedMiddleware: ['dispatched'],
+        });
+        container.setSingleton('matched', { routeMatched: () => calls.push('matched') });
+        container.setSingleton('not-matched', { routeNotMatched: () => calls.push('not-matched') });
+        container.setSingleton('dispatched', { routeDispatched: () => calls.push('dispatched') });
+
+        CliRoutingServiceProvider.publishRouteMatchedHandler(container);
+        CliRoutingServiceProvider.publishRouteNotMatchedHandler(container);
+        CliRoutingServiceProvider.publishRouteDispatchedHandler(container);
+
+        const input = new Input();
+        const output = new OutputFactory().createOutput();
+        const route = new Route('build', 'd', handler);
+
+        container
+            .getSingleton<RouteMatchedHandler>(CliRoutingServiceId.RouteMatchedHandlerContract)
+            .routeMatched(input, route);
+        container
+            .getSingleton<RouteNotMatchedHandler>(CliRoutingServiceId.RouteNotMatchedHandlerContract)
+            .routeNotMatched(input, output);
+        container
+            .getSingleton<RouteDispatchedHandler>(CliRoutingServiceId.RouteDispatchedHandlerContract)
+            .routeDispatched(input, output, route);
+
+        expect(calls).toStrictEqual(['matched', 'not-matched', 'dispatched']);
     });
 });

@@ -21,4 +21,14 @@ describe('HelpOptionParameter', () => {
         expect(parameter.getShortNames()).toStrictEqual([OptionShortName.HELP]);
         expect(parameter.getValueMode()).toBe(OptionValueMode.NONE);
     });
+
+    it('describes itself on the help page and carries no value', () => {
+        const parameter = new HelpOptionParameter();
+
+        expect(parameter.getDescription()).toBe('Help with this command');
+        expect(parameter.getValueDisplayName()).toBe('');
+        expect(parameter.getDefaultValue()).toBe('');
+        expect(parameter.getValidValues()).toStrictEqual([]);
+        expect(parameter.isProvided()).toBe(false);
+    });
 });

@@ -21,4 +21,14 @@ describe('NoInteractionOptionParameter', () => {
         expect(parameter.getShortNames()).toStrictEqual([OptionShortName.NO_INTERACTION]);
         expect(parameter.getValueMode()).toBe(OptionValueMode.NONE);
     });
+
+    it('describes itself on the help page and carries no value', () => {
+        const parameter = new NoInteractionOptionParameter();
+
+        expect(parameter.getDescription()).toBe('No interactive questions are asked.');
+        expect(parameter.getValueDisplayName()).toBe('');
+        expect(parameter.getDefaultValue()).toBe('');
+        expect(parameter.getValidValues()).toStrictEqual([]);
+        expect(parameter.isProvided()).toBe(false);
+    });
 });

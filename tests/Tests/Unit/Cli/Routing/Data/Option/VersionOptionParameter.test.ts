@@ -21,4 +21,14 @@ describe('VersionOptionParameter', () => {
         expect(parameter.getShortNames()).toStrictEqual([OptionShortName.VERSION]);
         expect(parameter.getValueMode()).toBe(OptionValueMode.NONE);
     });
+
+    it('describes itself on the help page and carries no value', () => {
+        const parameter = new VersionOptionParameter();
+
+        expect(parameter.getDescription()).toBe('Application version');
+        expect(parameter.getValueDisplayName()).toBe('');
+        expect(parameter.getDefaultValue()).toBe('');
+        expect(parameter.getValidValues()).toStrictEqual([]);
+        expect(parameter.isProvided()).toBe(false);
+    });
 });

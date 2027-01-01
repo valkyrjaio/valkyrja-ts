@@ -18,5 +18,6 @@ describe('ArgumentParameterContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(ArgumentParameterContract.instanceOf(null)).toBe(false);
         expect(ArgumentParameterContract.instanceOf({})).toBe(false);
+        expect(ArgumentParameterContract.instanceOf('getMode')).toBe(false);
     });
 });

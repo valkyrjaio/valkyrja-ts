@@ -20,5 +20,6 @@ describe('RouteNotMatchedMiddlewareContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(RouteNotMatchedMiddlewareContract.instanceOf(null)).toBe(false);
         expect(RouteNotMatchedMiddlewareContract.instanceOf({})).toBe(false);
+        expect(RouteNotMatchedMiddlewareContract.instanceOf('routeNotMatched')).toBe(false);
     });
 });

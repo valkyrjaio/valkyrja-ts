@@ -18,5 +18,6 @@ describe('RouteCollectionContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(RouteCollectionContract.instanceOf(null)).toBe(false);
         expect(RouteCollectionContract.instanceOf({})).toBe(false);
+        expect(RouteCollectionContract.instanceOf('getData')).toBe(false);
     });
 });

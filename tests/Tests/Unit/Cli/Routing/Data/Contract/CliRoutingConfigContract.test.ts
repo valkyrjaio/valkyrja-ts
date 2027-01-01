@@ -18,5 +18,6 @@ describe('CliRoutingConfigContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(CliRoutingConfigContract.instanceOf(null)).toBe(false);
         expect(CliRoutingConfigContract.instanceOf({})).toBe(false);
+        expect(CliRoutingConfigContract.instanceOf('dataClassName')).toBe(false);
     });
 });
