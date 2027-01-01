@@ -50,7 +50,13 @@ export class RequestHandler implements RequestHandlerContract {
             const error = throwable instanceof Error ? throwable : new Error(String(throwable));
 
             response = this.getResponseFromThrowable(error);
-            response = this.throwableCaughtHandler.throwableCaught(request, response, error);
+
+            try {
+                // A middleware runs here, so the stage belongs under a guard of its own.
+                response = this.throwableCaughtHandler.throwableCaught(request, response, error);
+            } catch {
+                // The error response stands, because the assignment above never ran.
+            }
         }
 
         this.container.setSingleton(Response.name, response);

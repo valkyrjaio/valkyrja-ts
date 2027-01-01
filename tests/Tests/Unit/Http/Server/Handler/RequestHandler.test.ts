@@ -34,16 +34,19 @@ const passRequestReceived = {
 function build(overrides: {
     router?: RouterContract;
     requestReceivedHandler?: RequestReceivedHandlerContract;
+    throwableCaughtHandler?: ThrowableCaughtHandlerContract;
+    container?: Container;
     debug?: boolean;
 }): { handler: RequestHandler } {
     const handler = new RequestHandler(
-        new Container(),
+        overrides.container ?? new Container(),
         overrides.router ?? ({ dispatch: () => new Response() } as unknown as RouterContract),
         overrides.requestReceivedHandler ?? passRequestReceived,
-        {
-            throwableCaught: (_request: ServerRequestContract, response: ResponseContract): ResponseContract =>
-                response,
-        } as unknown as ThrowableCaughtHandlerContract,
+        overrides.throwableCaughtHandler ??
+            ({
+                throwableCaught: (_request: ServerRequestContract, response: ResponseContract): ResponseContract =>
+                    response,
+            } as unknown as ThrowableCaughtHandlerContract),
         {
             sendingResponse: (_request: ServerRequestContract, response: ResponseContract): ResponseContract =>
                 response,
@@ -85,6 +88,28 @@ describe('RequestHandler', () => {
         });
 
         expect(handler.handle(request).getStatusCode()).toBe(StatusCode.INTERNAL_SERVER_ERROR);
+    });
+
+    it('keeps the error response when a throwable-caught middleware throws', () => {
+        const container = new Container();
+        const throwableCaught = vi.fn(() => {
+            throw new Error('the recovery itself failed');
+        });
+        const { handler } = build({
+            container,
+            router: {
+                dispatch: () => {
+                    throw new HttpResponseException(StatusCode.NOT_FOUND, 'nf', null, new Response());
+                },
+            } as unknown as RouterContract,
+            throwableCaughtHandler: { throwableCaught } as unknown as ThrowableCaughtHandlerContract,
+        });
+
+        const response = handler.handle(request);
+
+        expect(response.getStatusCode()).toBe(StatusCode.NOT_FOUND);
+        expect(container.getSingleton(Response.name)).toBe(response);
+        expect(throwableCaught).toHaveBeenCalledTimes(1);
     });
 
     it('wraps a non-Error throwable in an Error', () => {

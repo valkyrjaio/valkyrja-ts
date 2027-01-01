@@ -80,6 +80,11 @@ mode. A debug server therefore returns no response for a throwable. The
 constructor takes the debug flag, and `HttpServerServiceProvider` reads it from
 the application.
 
+A middleware of the `ThrowableCaught` stage can itself throw. `handle()` then
+returns the error response that it built before the stage ran. It does not report
+the second throwable, so catch and report a failure inside the middleware when
+you need a record of it.
+
 ## Routing
 
 ### The route
