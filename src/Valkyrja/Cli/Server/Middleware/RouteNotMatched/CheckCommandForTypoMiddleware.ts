@@ -89,26 +89,50 @@ export class CheckCommandForTypoMiddleware implements RouteNotMatchedMiddlewareC
         return commands.find((c) => c.getName() === response) ?? null;
     }
 
+    /**
+     * Get the percentage of the characters that two texts share in the same order.
+     */
     protected similarText(a: string, b: string): number {
-        if (a === b) return 100;
-        if (a.length === 0 || b.length === 0) return 0;
+        if (a === '' || b === '') {
+            return 0;
+        }
 
-        let common = 0;
-        const aUsed = new Array<boolean>(a.length).fill(false);
-        const bUsed = new Array<boolean>(b.length).fill(false);
+        return ((2 * this.countSharedCharacters(a, b)) / (a.length + b.length)) * 100;
+    }
+
+    /**
+     * Count the characters in the runs that two texts share in the same order.
+     */
+    protected countSharedCharacters(a: string, b: string): number {
+        let length = 0;
+        let startA = 0;
+        let startB = 0;
 
         for (let i = 0; i < a.length; i++) {
             for (let j = 0; j < b.length; j++) {
-                if (!aUsed[i] && !bUsed[j] && a[i] === b[j]) {
-                    aUsed[i] = true;
-                    bUsed[j] = true;
-                    common++;
-                    break;
+                let run = 0;
+
+                while (i + run < a.length && a[i + run] === b[j + run]) {
+                    run++;
+                }
+
+                if (run > length) {
+                    length = run;
+                    startA = i;
+                    startB = j;
                 }
             }
         }
 
-        return ((2 * common) / (a.length + b.length)) * 100;
+        if (length === 0) {
+            return 0;
+        }
+
+        return (
+            length +
+            this.countSharedCharacters(a.slice(0, startA), b.slice(0, startB)) +
+            this.countSharedCharacters(a.slice(startA + length), b.slice(startB + length))
+        );
     }
 
     protected isRouteContract(value: RouteContract | OutputContract): value is RouteContract {
