@@ -397,6 +397,28 @@ const query = new QueryParamCollection({ id: '1' });
 // After
 const ids = request.getQueryParams().getValues('id');
 const query = new QueryParamCollection({ id: ['1'] });
+
+#### Parsed JSON gives a collection for a nested value
+
+This change affects an application that reads an object or an array out of the JSON body
+of a request, through `getParsedJson()` or through a JSON struct. It also affects an
+application that has its own implementation of `ParamCollectionContract`.
+
+1. Read a member of a nested object with `get()` of the nested collection.
+2. Read the elements of an array with the new `getValues()`.
+3. Add `getValues()` to your own implementation of `ParamCollectionContract`.
+4. Catch `HttpRequestInvalidJsonBodyException` where your code catches the `SyntaxError`
+   of a body that is not valid JSON. A body that is not an object or an array throws it
+   too.
+
+```ts
+// Before
+const name = request.getParsedJson().get('user').name;
+const tags = request.getParsedJson().get('tags');
+
+// After
+const name = request.getParsedJson().get('user').get('name');
+const tags = request.getParsedJson().getValues('tags');
 ```
 
 ### Cli
