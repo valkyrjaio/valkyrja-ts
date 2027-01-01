@@ -112,8 +112,10 @@ export class RequestHandler implements RequestHandlerContract {
      * Send one header.
      */
     protected sendHeader(header: HeaderContract, nodeResponse: ServerResponse): void {
-        // Node writes one line for each value of a list
-        nodeResponse.setHeader(header.getName(), this.getHeaderLines(header));
+        const lines = this.getHeaderLines(header);
+
+        // Node writes one line for each value of a list; one line stays a string for a later getHeader()
+        nodeResponse.setHeader(header.getName(), lines.length === 1 ? String(lines[0]) : lines);
     }
 
     /**
