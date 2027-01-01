@@ -36,4 +36,12 @@ export class XmlResponse extends Response implements HtmlResponseContract {
             ),
         );
     }
+
+    static override create(
+        content: string | null = null,
+        statusCode: StatusCode | null = null,
+        headers: HeaderCollectionContract | null = null,
+    ): XmlResponse {
+        return new this(content ?? '', statusCode ?? StatusCode.OK, headers ?? new HeaderCollection());
+    }
 }
