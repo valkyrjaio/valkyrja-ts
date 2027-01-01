@@ -376,6 +376,24 @@ value names.
 Warning: `requestMethodFrom()` throws `HttpRequestInvalidMethodException` for an
 unknown value.
 
+`MarshalUriFactory` builds the uri from the server variables that a CGI server
+or a proxy gives, and from the headers:
+
+```ts
+const headers = { host: new Header('Host', 'example.com:8080') };
+const uri = MarshalUriFactory.marshalUriFromServer({ REQUEST_URI: '/users', QUERY_STRING: 'page=2' }, headers);
+
+uri.toString(); // 'http://example.com:8080/users?page=2'
+```
+
+The `Host` header wins over `SERVER_NAME` and `SERVER_PORT`, and a `Host` header that
+is not valid throws, as above. The scheme is `https` when `HTTPS` is set to any value
+but `off`, or when the `X-Forwarded-Proto` header is `https`.
+
+Warning: the factory trusts three headers that a client can send. `X-Forwarded-Proto`
+sets the scheme, and `X-Rewrite-Url` and `X-Original-Url` replace the path. Remove them
+in the server in front of the application, unless that server sets them itself.
+
 The `Message` sub-component also holds the `Uri`, the `Header` collection, the
 `Stream` classes, the `Param` collections, and the uploaded `File` classes.
 

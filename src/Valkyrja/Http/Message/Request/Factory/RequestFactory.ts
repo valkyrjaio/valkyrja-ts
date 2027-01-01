@@ -23,14 +23,11 @@ import { CookieFactory } from '../../Header/Factory/CookieFactory.ts';
 import { ProtocolVersion } from '../../Enum/ProtocolVersion.ts';
 import { RequestMethod, requestMethodFrom } from '../../Enum/RequestMethod.ts';
 import { Stream } from '../../Stream/Stream.ts';
+import { MarshalUriFactory } from '../../Uri/Factory/MarshalUriFactory.ts';
 import { UriFactory } from '../../Uri/Factory/UriFactory.ts';
 import { HttpUriInvalidFromStringException } from '../../Uri/Throwable/Exception/HttpUriInvalidFromStringException.ts';
 
 export abstract class RequestFactory {
-    /** An IP literal or a name, and a port. */
-    protected static readonly HOST: RegExp =
-        /^(?:\[[\w:.~!$&'()*+,;=-]+\]|(?:[\w.~!$&'()*+,;=-]|%[\da-f]{2})+)(?::\d*)?$/i;
-
     static fromNodeRequest(req: IncomingMessage, body?: Uint8Array): ServerRequest {
         return this.buildFromNodeRequest(req, body);
     }
@@ -116,7 +113,7 @@ export abstract class RequestFactory {
         // The uri percent-encodes the other characters of a host, so a host that is not valid stops here
         const authority = target === rawUrl ? host : target.replace(/[/?#].*$/s, '').replace(/^[^@\\]*@/, '');
 
-        if (!this.HOST.test(authority)) {
+        if (!MarshalUriFactory.HOST.test(authority)) {
             throw new HttpUriInvalidFromStringException(`Invalid host \`${authority}\` provided`);
         }
 
