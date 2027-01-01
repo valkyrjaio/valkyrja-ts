@@ -8,9 +8,12 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { ApplicationInfo } from '../../../../../../src/Valkyrja/Application/Constant/ApplicationInfo.ts';
 import { CliConfig } from '../../../../../../src/Valkyrja/Application/Data/CliConfig.ts';
 import { CliInteractionConfig } from '../../../../../../src/Valkyrja/Cli/Interaction/Data/CliInteractionConfig.ts';
+import { Option } from '../../../../../../src/Valkyrja/Cli/Interaction/Option/Option.ts';
 import { OutputFactory } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Factory/OutputFactory.ts';
+import { OptionParameter } from '../../../../../../src/Valkyrja/Cli/Routing/Data/OptionParameter.ts';
 import { Route } from '../../../../../../src/Valkyrja/Cli/Routing/Data/Route.ts';
 import { VersionCommand } from '../../../../../../src/Valkyrja/Cli/Server/Command/VersionCommand.ts';
 
@@ -31,6 +34,29 @@ describe('VersionCommand', () => {
         const output = new VersionCommand(new OutputFactory(new CliInteractionConfig()), new CliConfig(), route).run();
 
         expect(textOf(output)).toContain('╭── App');
+    });
+
+    it.each([
+        ['short', '1.2.3'],
+        [
+            'plain',
+            [
+                'App v1.2.3',
+                `Built on Valkyrja v${ApplicationInfo.VERSION} (date: ${ApplicationInfo.VERSION_BUILD_DATE_TIME})`,
+                `Running on Node ${process.version}`,
+            ].join('\n'),
+        ],
+    ])('prints the version without the header for --%s', (name, text) => {
+        const route = new Route('version', 'desc', handler).withOptions(
+            new OptionParameter(name, 'desc').withOptions(new Option(name)),
+        );
+        const output = new VersionCommand(
+            new OutputFactory(new CliInteractionConfig()),
+            new CliConfig('App', '/app', '1.2.3'),
+            route,
+        ).run();
+
+        expect(textOf(output)).toBe(text);
     });
 
     it('exposes help text', () => {
