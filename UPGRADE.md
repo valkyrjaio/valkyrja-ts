@@ -54,8 +54,9 @@ the method has the `override` modifier.
 #### The validator no longer hides an unexpected error
 
 The validator dropped every error that was not a `ValidationRuleFailureException`.
-It then reported the value as valid, although no rule had checked it. `isValid()` of
-the validator now throws such an error to its caller.
+It then ignored the rule that threw the error, and it reported the value as valid
+when no other rule failed. `isValid()` of the validator now throws such an error to
+its caller.
 
 This change affects an application that gives `Regex` a pattern that JavaScript
 cannot read. Correct the pattern, because the `SyntaxError` of the rule now
@@ -63,7 +64,9 @@ reaches the caller. The error occurs only for a subject that is text and not emp
 so test each pattern with such a value.
 
 It also affects an application with a rule of its own that can throw another error.
-Make the rule return `false` for a subject that it cannot check:
+Where the error has another cause than the subject, catch it around the call to
+`isValid()` of the validator. Make the rule return `false` for a subject that it
+cannot check:
 
 ```ts
 // Before
