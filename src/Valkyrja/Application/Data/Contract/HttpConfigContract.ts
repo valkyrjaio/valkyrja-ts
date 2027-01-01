@@ -16,6 +16,7 @@ export interface HttpConfigContract extends ConfigContract {
     readonly throwableCaughtMiddleware: string[];
     readonly sendingResponseMiddleware: string[];
     readonly responseSentMiddleware: string[];
+    readonly requestBodyLimit: number;
 }
 
 export namespace HttpConfigContract {

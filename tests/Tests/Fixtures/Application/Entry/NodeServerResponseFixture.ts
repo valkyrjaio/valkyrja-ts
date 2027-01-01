@@ -22,13 +22,19 @@ export class NodeServerResponseFixture {
 
     ended: boolean = false;
 
+    flushed: boolean = false;
+
     setHeader(name: string, value: string): void {
         this.headers[name] = value;
     }
 
-    writeHead(statusCode: number, headers: Record<string, string>): void {
+    writeHead(statusCode: number, headers: Record<string, string> = {}): void {
         this.statusCode = statusCode;
         Object.assign(this.headers, headers);
+    }
+
+    flushHeaders(): void {
+        this.flushed = true;
     }
 
     end(body: Uint8Array = new Uint8Array()): void {

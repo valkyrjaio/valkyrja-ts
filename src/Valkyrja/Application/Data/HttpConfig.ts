@@ -36,5 +36,6 @@ export class HttpConfig implements HttpConfigContract {
         public readonly throwableCaughtMiddleware: string[] = [],
         public readonly sendingResponseMiddleware: string[] = [],
         public readonly responseSentMiddleware: string[] = [],
+        public readonly requestBodyLimit: number = 8 * 1024 * 1024,
     ) {}
 }

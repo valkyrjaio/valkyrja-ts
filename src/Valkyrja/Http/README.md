@@ -46,6 +46,9 @@ Http.run(new HttpConfig(), 3000);
 
 Each list is empty by default.
 
+`requestBodyLimit` of `HttpConfig` holds the largest request body in bytes. See
+[Application](../Application/README.md#the-limit-of-a-request-body).
+
 ## The request handler
 
 `RequestHandler` runs one request:
@@ -301,9 +304,15 @@ export interface UrlContract {
 `RequestFactory` builds one from a Node request:
 
 ```ts
-const request = RequestFactory.fromNodeRequest(nodeRequest);
-const jsonRequest = RequestFactory.jsonFromNodeRequest(nodeRequest);
+const body = await RequestBodyFactory.fromNodeRequest(nodeRequest, config.requestBodyLimit);
+
+const request = RequestFactory.fromNodeRequest(nodeRequest, body);
+const jsonRequest = RequestFactory.jsonFromNodeRequest(nodeRequest, body);
 ```
+
+`RequestBodyFactory` reads the bytes of the body. It throws
+`HttpRequestBodyTooLargeException` for a body above the limit, and
+`HttpRequestIncompleteBodyException` where the client breaks off.
 
 The factory joins a repeated header with `', '`, reads the scheme from the
 socket's `encrypted` flag, parses the cookie header, and reads the query from
