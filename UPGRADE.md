@@ -178,16 +178,16 @@ This change affects an application that overrides one of these steps of an HTTP 
 1. Extend or construct `Http/Application/Kernel/Valkyrja.ts` in an override of
    `getApplication()`, in place of `Application/Kernel/Valkyrja.ts`.
 2. Register the child application under both ids in an override of
-   `bootstrapChildContainer()`:
+   `bootstrapChildContainer()`, as the example below shows.
 
-    ```ts
-    // Before
-    container.setSingleton(ApplicationServiceId.ApplicationContract, app);
+```ts
+// Before
+container.setSingleton(ApplicationServiceId.ApplicationContract, app);
 
-    // After
-    container.setSingleton(ApplicationServiceId.ApplicationContract, app);
-    container.setSingleton(HttpApplicationServiceId.ApplicationContract, app);
-    ```
+// After
+container.setSingleton(ApplicationServiceId.ApplicationContract, app);
+container.setSingleton(HttpApplicationServiceId.ApplicationContract, app);
+```
 
 Warning: an override that registers only the shared id causes no error. Http's id then
 resolves to the parent application, which all requests share.
