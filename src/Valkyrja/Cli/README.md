@@ -273,7 +273,7 @@ long name only, so pass the long name and not a short name.
 | Name               | Short | Does                                |
 | :----------------- | :---- | :---------------------------------- |
 | `--help`           | `-h`  | Print the help text for the command |
-| `--version`        | `-v`  | Print the framework version         |
+| `--version`        | `-v`  | Print the application version       |
 | `--quiet`          | `-q`  | Write less output                   |
 | `--silent`         | `-s`  | Write no output                     |
 | `--no-interaction` | `-N`  | Never ask a question                |
@@ -615,7 +615,10 @@ list, because the input handler runs that stage before it matches a route.
 | `help`      | `HelpCommand`     | Print the help text for a command      |
 | `list`      | `ListCommand`     | List every command                     |
 | `list:bash` | `ListBashCommand` | List every command for bash completion |
-| `version`   | `VersionCommand`  | Print the framework version            |
+| `version`   | `VersionCommand`  | Print the application version          |
+
+`version --short` prints the version number alone. `version --plain` prints the
+version information without the header.
 
 `CliCommandName` also declares `data:generate`. **This port ships no
 `data:generate` command.** `sindri` owns that command.
