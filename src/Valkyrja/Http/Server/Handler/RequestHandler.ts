@@ -100,9 +100,6 @@ export class RequestHandler implements RequestHandlerContract {
     }
 
     /**
-     * Get the request that was dispatched.
-     */
-    /**
      * Send the headers of a response.
      */
     protected sendHeaders(response: ResponseContract, nodeResponse: ServerResponse): void {
@@ -132,6 +129,9 @@ export class RequestHandler implements RequestHandlerContract {
         nodeResponse.setHeader(header.getName(), lines);
     }
 
+    /**
+     * Get the request that was dispatched.
+     */
     protected getDispatchedRequest(request: ServerRequestContract): ServerRequestContract {
         // RequestReceived middleware can replace the request, and the container holds the one the router got.
         return this.container.isSingleton(HttpMessageServiceId.ServerRequestContract)
