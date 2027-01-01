@@ -247,7 +247,11 @@ protected attemptToMatchRoute(request: ServerRequestContract): RouteContract | R
     }
 
     if (this.matcher.match(requestPath, RequestMethod.ANY) !== null) {
-        return this.responseFactory.createResponse(null, StatusCode.METHOD_NOT_ALLOWED);
+        return this.responseFactory.createResponse(
+            null,
+            StatusCode.METHOD_NOT_ALLOWED,
+            new HeaderCollection(new Header(HeaderName.ALLOW, ...this.getAllowedRequestMethods(requestPath))),
+        );
     }
 
     return this.responseFactory.createResponse(null, StatusCode.NOT_FOUND);
@@ -255,7 +259,11 @@ protected attemptToMatchRoute(request: ServerRequestContract): RouteContract | R
 ```
 
 A 405 comes back when the path matches under `ANY` but not under the request's
-own method. A 404 comes back when the path matches nothing.
+own method. The 405 carries an `Allow` header that lists each request method
+the path matches. A 404 comes back when the path matches nothing.
+
+The router adds no header to a response that a `RouteNotMatched` middleware
+returns, so set the `Allow` header on a response that replaces a 405.
 
 `routeMatched()` appends the route's middleware onto each stage handler before
 the route runs. It also registers the route in the container.

@@ -8,12 +8,17 @@
 
 import { describe, expect, it, vi } from 'vitest';
 
+import { HeaderName } from '../../../../../../src/Valkyrja/Http/Message/Constant/HeaderName.ts';
 import { RequestMethod } from '../../../../../../src/Valkyrja/Http/Message/Enum/RequestMethod.ts';
 import { StatusCode } from '../../../../../../src/Valkyrja/Http/Message/Enum/StatusCode.ts';
 import { Response } from '../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
 import { RouteCollection } from '../../../../../../src/Valkyrja/Http/Routing/Collection/RouteCollection.ts';
+import { Regex } from '../../../../../../src/Valkyrja/Http/Routing/Constant/Regex.ts';
+import { DynamicRoute } from '../../../../../../src/Valkyrja/Http/Routing/Data/DynamicRoute.ts';
+import { Parameter } from '../../../../../../src/Valkyrja/Http/Routing/Data/Parameter.ts';
 import { Route } from '../../../../../../src/Valkyrja/Http/Routing/Data/Route.ts';
 import { Matcher } from '../../../../../../src/Valkyrja/Http/Routing/Matcher/Matcher.ts';
+import { Processor } from '../../../../../../src/Valkyrja/Http/Routing/Processor/Processor.ts';
 import { Router } from '../../../../../../src/Valkyrja/Http/Routing/Dispatcher/Router.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 import { RouterFixture } from '../../../../Fixtures/Http/Routing/Dispatcher/RouterFixture.ts';
@@ -21,6 +26,7 @@ import { TypeFixture } from '../../../../Fixtures/Type/TypeFixture.ts';
 
 import type { ResponseContract } from '../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
 import type { ServerRequestContract } from '../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
+import type { RouteContract } from '../../../../../../src/Valkyrja/Http/Routing/Data/Contract/RouteContract.ts';
 
 function request(path: string, method: RequestMethod): ServerRequestContract {
     return {
@@ -29,7 +35,7 @@ function request(path: string, method: RequestMethod): ServerRequestContract {
     } as unknown as ServerRequestContract;
 }
 
-function routerWith(...routes: Route[]): { router: Router; container: Container } {
+function routerWith(...routes: RouteContract[]): { router: Router; container: Container } {
     const collection = new RouteCollection();
     for (const route of routes) {
         collection.add(route);
@@ -52,16 +58,38 @@ describe('Router', () => {
     it('returns a 404 when no route matches', () => {
         const { router } = routerWith();
 
-        expect(router.dispatch(request('/missing', RequestMethod.GET)).getStatusCode()).toBe(StatusCode.NOT_FOUND);
+        const response = router.dispatch(request('/missing', RequestMethod.GET));
+
+        expect(response.getStatusCode()).toBe(StatusCode.NOT_FOUND);
+        expect(response.getHeaders().has(HeaderName.ALLOW)).toBe(false);
     });
 
     it('returns a 405 when the path matches only another method', () => {
         const handler = (): ResponseContract => new Response();
         const { router } = routerWith(new Route('/users', 'users.store', handler, [RequestMethod.POST]));
 
-        expect(router.dispatch(request('/users', RequestMethod.GET)).getStatusCode()).toBe(
-            StatusCode.METHOD_NOT_ALLOWED,
+        const response = router.dispatch(request('/users', RequestMethod.GET));
+
+        expect(response.getStatusCode()).toBe(StatusCode.METHOD_NOT_ALLOWED);
+        expect(response.getHeaders().getHeaderLine(HeaderName.ALLOW)).toBe('POST');
+    });
+
+    it('lists every method the path matches in the Allow header of a 405', () => {
+        const handler = (): ResponseContract => new Response();
+        const { router } = routerWith(
+            new Route('/users/5', 'static', handler, [RequestMethod.PATCH]),
+            new Processor().route(
+                new DynamicRoute('/users/{id}', 'dynamic', '', [new Parameter('id', Regex.NUM)], handler, [
+                    RequestMethod.DELETE,
+                    RequestMethod.GET,
+                ]),
+            ),
         );
+
+        const response = router.dispatch(request('/users/5', RequestMethod.POST));
+
+        expect(response.getStatusCode()).toBe(StatusCode.METHOD_NOT_ALLOWED);
+        expect(response.getHeaders().getHeaderLine(HeaderName.ALLOW)).toBe('GET, DELETE, PATCH');
     });
 
     it('returns early when route-matched middleware produces a response', () => {
