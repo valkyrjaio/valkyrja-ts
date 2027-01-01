@@ -29,6 +29,7 @@ import { HeaderName } from '../Constant/HeaderName.ts';
 import { ProtocolVersion } from '../Enum/ProtocolVersion.ts';
 import { RequestMethod } from '../Enum/RequestMethod.ts';
 import { Stream } from '../Stream/Stream.ts';
+import { HttpRequestInvalidJsonBodyException } from './Throwable/Exception/HttpRequestInvalidJsonBodyException.ts';
 import { Uri } from '../Uri/Uri.ts';
 import { ObjectFactory } from '../../../Type/Object/Factory/ObjectFactory.ts';
 
@@ -58,10 +59,28 @@ export class JsonServerRequest extends ServerRequest implements JsonServerReques
             const bodyContents = body.toString();
 
             if (bodyContents !== '') {
-                const parsed = JSON.parse(bodyContents) as Record<string, unknown>;
-                this.parsedJson = ParsedJsonParamCollection.fromArray(parsed);
+                this.parsedJson = ParsedJsonParamCollection.fromArray(this.parseBody(bodyContents));
             }
         }
+    }
+
+    /**
+     * Parse a JSON body, which must be an object or an array.
+     */
+    protected parseBody(contents: string): object {
+        let parsed: unknown;
+
+        try {
+            parsed = JSON.parse(contents);
+        } catch (error) {
+            throw new HttpRequestInvalidJsonBodyException('The body is not valid JSON', { cause: error });
+        }
+
+        if (typeof parsed !== 'object' || parsed === null) {
+            throw new HttpRequestInvalidJsonBodyException('The JSON body must be an object or an array');
+        }
+
+        return parsed;
     }
 
     getParsedJson(): ParsedJsonParamCollectionContract {

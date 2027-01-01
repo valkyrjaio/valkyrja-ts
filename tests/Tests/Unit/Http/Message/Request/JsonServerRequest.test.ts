@@ -15,6 +15,7 @@ import { HeaderCollection } from '../../../../../../src/Valkyrja/Http/Message/He
 import { Header } from '../../../../../../src/Valkyrja/Http/Message/Header/Header.ts';
 import { ParsedJsonParamCollection } from '../../../../../../src/Valkyrja/Http/Message/Param/ParsedJsonParamCollection.ts';
 import { JsonServerRequest } from '../../../../../../src/Valkyrja/Http/Message/Request/JsonServerRequest.ts';
+import { HttpRequestInvalidJsonBodyException } from '../../../../../../src/Valkyrja/Http/Message/Request/Throwable/Exception/HttpRequestInvalidJsonBodyException.ts';
 import { Stream } from '../../../../../../src/Valkyrja/Http/Message/Stream/Stream.ts';
 import { Uri } from '../../../../../../src/Valkyrja/Http/Message/Uri/Uri.ts';
 import { ParsedBodyParamCollection } from '../../../../../../src/Valkyrja/Http/Message/Param/ParsedBodyParamCollection.ts';
@@ -74,6 +75,15 @@ describe('JsonServerRequest', () => {
             expect(jsonRequest('{"a":1}', contentType).getParsedJson().get('a')).toBe(1);
         },
     );
+
+    it.each([
+        ['null', 'The JSON body must be an object or an array'],
+        ['5', 'The JSON body must be an object or an array'],
+        ['"abc"', 'The JSON body must be an object or an array'],
+        ['{', 'The body is not valid JSON'],
+    ])('rejects the body %s', (body, message) => {
+        expect(() => jsonRequest(body)).toThrow(new HttpRequestInvalidJsonBodyException(message));
+    });
 
     it('gives a nested collection for an object and for an array', () => {
         const json = jsonRequest('{"user":{"name":"a"},"ids":[1,2]}').getParsedJson();

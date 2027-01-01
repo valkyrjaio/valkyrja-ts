@@ -37,7 +37,8 @@ describe('ParamCollection', () => {
         const collection = ConcreteParamCollection.fromArray({
             list: ['a', { id: 1 }],
             empty: [],
-            map: { id: 1 },
+            map: { 0: 1 },
+            emptyMap: {},
             text: 'a',
             nothing: null,
         });
@@ -48,9 +49,18 @@ describe('ParamCollection', () => {
         expect(list[1]).toBeInstanceOf(ConcreteParamCollection);
         expect(collection.getValues('empty')).toStrictEqual([]);
         expect(collection.getValues('map')).toStrictEqual([collection.get('map')]);
+        expect(collection.getValues('emptyMap')).toStrictEqual([collection.get('emptyMap')]);
         expect(collection.getValues('text')).toStrictEqual(['a']);
         expect(collection.getValues('nothing')).toStrictEqual([null]);
         expect(collection.getValues('missing')).toStrictEqual([]);
+    });
+
+    it('filters a name of an object member as a plain name', () => {
+        const data = JSON.parse('{"__proto__":1,"id":2}') as Record<string, unknown>;
+        const collection = new ConcreteParamCollection(data);
+
+        expect(Object.entries(collection.getOnly('__proto__'))).toStrictEqual([['__proto__', 1]]);
+        expect(Object.entries(collection.getAllExcept('id'))).toStrictEqual([['__proto__', 1]]);
     });
 
     it('holds no name that the data does not hold', () => {

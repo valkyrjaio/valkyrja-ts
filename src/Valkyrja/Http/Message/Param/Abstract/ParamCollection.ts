@@ -11,6 +11,7 @@ import { ObjectFactory } from '../../../../Type/Object/Factory/ObjectFactory.ts'
 
 export abstract class ParamCollection<V = unknown> implements ParamCollectionContract<V> {
     protected params: Record<string, V>;
+    protected list: boolean = false;
 
     constructor(params: Record<string, V> = {}) {
         this.params = params;
@@ -21,11 +22,17 @@ export abstract class ParamCollection<V = unknown> implements ParamCollectionCon
      */
     static fromArray<C extends ParamCollection>(this: new (params: Record<string, unknown>) => C, data: object): C {
         const nest = (value: unknown): unknown =>
-            typeof value === 'object' && value !== null ? new this(nestAll(value)) : value;
-        const nestAll = (values: object): Record<string, unknown> =>
-            Object.fromEntries(Object.entries(values).map(([name, value]) => [name, nest(value)]));
+            typeof value === 'object' && value !== null ? nestAll(value) : value;
+        const nestAll = (values: object): C => {
+            const nested = new this(
+                Object.fromEntries(Object.entries(values).map(([name, value]) => [name, nest(value)])),
+            );
+            nested.list = Array.isArray(values);
 
-        return new this(nestAll(data));
+            return nested;
+        };
+
+        return nestAll(data);
     }
 
     has(key: string): boolean {
@@ -43,7 +50,7 @@ export abstract class ParamCollection<V = unknown> implements ParamCollectionCon
 
         const value = this.params[key];
 
-        return value instanceof ParamCollection && value.isList() ? Object.values(value.params) : [value];
+        return value instanceof ParamCollection && value.list ? Object.values(value.params) : [value];
     }
 
     getAll(): Record<string, V> {
@@ -51,23 +58,11 @@ export abstract class ParamCollection<V = unknown> implements ParamCollectionCon
     }
 
     getOnly(...keys: string[]): Record<string, V> {
-        const result: Record<string, V> = {};
-        for (const [k, v] of Object.entries(this.params)) {
-            if (keys.includes(k)) {
-                result[k] = v;
-            }
-        }
-        return result;
+        return Object.fromEntries(Object.entries(this.params).filter(([name]) => keys.includes(name)));
     }
 
     getAllExcept(...keys: string[]): Record<string, V> {
-        const result: Record<string, V> = {};
-        for (const [k, v] of Object.entries(this.params)) {
-            if (!keys.includes(k)) {
-                result[k] = v;
-            }
-        }
-        return result;
+        return Object.fromEntries(Object.entries(this.params).filter(([name]) => !keys.includes(name)));
     }
 
     with(params: Record<string, V>): this {
@@ -80,12 +75,5 @@ export abstract class ParamCollection<V = unknown> implements ParamCollectionCon
         const clone = ObjectFactory.clone(this);
         clone.params = { ...this.params, ...params };
         return clone;
-    }
-
-    /**
-     * Determine whether the names count up from zero, as the names of an array do.
-     */
-    protected isList(): boolean {
-        return Object.keys(this.params).every((name, index) => name === String(index));
     }
 }
