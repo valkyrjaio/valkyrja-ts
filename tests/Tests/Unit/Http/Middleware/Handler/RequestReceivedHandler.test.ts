@@ -13,6 +13,8 @@ import { RequestReceivedHandler } from '../../../../../../src/Valkyrja/Http/Midd
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 
 import type { ServerRequestContract } from '../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
+import type { ResponseContract } from '../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
+import type { RequestReceivedHandlerContract } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/Contract/RequestReceivedHandlerContract.ts';
 
 const request = {} as ServerRequestContract;
 
@@ -43,5 +45,40 @@ describe('RequestReceivedHandler', () => {
         handler.add(Mw);
 
         expect(handler.requestReceived(request)).toBeInstanceOf(Response);
+    });
+
+    it('runs the chain in order, and a middleware that it holds twice runs twice', () => {
+        const ran: string[] = [];
+
+        class First {
+            requestReceived(
+                received: ServerRequestContract,
+                next: RequestReceivedHandlerContract,
+            ): ServerRequestContract | ResponseContract {
+                ran.push('first');
+
+                return next.requestReceived(received);
+            }
+        }
+
+        class Second {
+            requestReceived(
+                received: ServerRequestContract,
+                next: RequestReceivedHandlerContract,
+            ): ServerRequestContract | ResponseContract {
+                ran.push('second');
+
+                return next.requestReceived(received);
+            }
+        }
+
+        const container = new Container();
+        container.setSingleton(First.name, new First());
+        container.setSingleton(Second.name, new Second());
+
+        const handler = new RequestReceivedHandler(container, First, Second, First);
+
+        expect(handler.requestReceived(request)).toBe(request);
+        expect(ran).toStrictEqual(['first', 'second', 'first']);
     });
 });

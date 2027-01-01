@@ -26,9 +26,10 @@ describe('NoCacheResponseMiddleware', () => {
         const result = new NoCacheResponseMiddleware().sendingResponse(request, new Response(), handler);
 
         const headers = result.getHeaders();
-        expect(headers.has(HeaderName.EXPIRES)).toBe(true);
-        expect(headers.has(HeaderName.CACHE_CONTROL)).toBe(true);
-        expect(headers.has(HeaderName.PRAGMA)).toBe(true);
-        expect(headers.getHeaderLine(HeaderName.CACHE_CONTROL)).toContain('no-cache');
+        expect(headers.getHeaderLine(HeaderName.EXPIRES)).toBe('Sun, 01 Jan 2014 00:00:00 GMT');
+        expect(headers.getHeaderLine(HeaderName.CACHE_CONTROL)).toBe(
+            'no-store, no-cache, must-revalidate, post-check=0, pre-check=0',
+        );
+        expect(headers.getHeaderLine(HeaderName.PRAGMA)).toBe('no-cache');
     });
 });

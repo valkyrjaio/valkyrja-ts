@@ -25,15 +25,11 @@ describe('LogThrowableCaughtMiddleware', () => {
     it('logs the throwable and continues the chain', () => {
         const logger = { throwable: vi.fn() } as unknown as LoggerContract;
         const response = new Response();
+        const throwable = new Error('boom');
 
-        const result = new LogThrowableCaughtMiddleware(logger).throwableCaught(
-            request,
-            response,
-            new Error('boom'),
-            handler,
-        );
+        const result = new LogThrowableCaughtMiddleware(logger).throwableCaught(request, response, throwable, handler);
 
-        expect(logger.throwable).toHaveBeenCalledTimes(1);
+        expect(logger.throwable).toHaveBeenCalledExactlyOnceWith(throwable, 'Http Server Error\nUrl: /users');
         expect(result).toBe(response);
     });
 });
