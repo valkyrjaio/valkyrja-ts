@@ -465,7 +465,8 @@ A formatter builds an ANSI escape sequence from three enums. `TextColor` and
 
 ### Exit codes
 
-`ExitCode` holds the values of `sysexits.h`:
+`ExitCode` holds the exit codes. The codes from 64 to 78 have their `sysexits.h`
+values:
 
 | Case          | Value |
 | :------------ | :---- |
