@@ -115,9 +115,7 @@ describe('Request', () => {
         async (vectorCase, context) => {
             await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
                 new Request()
-                    .withMethod(
-                        RequestMethod[String((input as VectorRequestInput).method) as keyof typeof RequestMethod],
-                    )
+                    .withMethod(VectorAssertFixture.getEnumCase(RequestMethod, (input as VectorRequestInput).method))
                     .getMethod(),
             );
         },

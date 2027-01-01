@@ -51,7 +51,7 @@ function withFrozenVectorTime(input: unknown, project: (cookie: Cookie) => unkno
                 cookie.raw,
                 cookie.sameSite === undefined
                     ? undefined
-                    : SameSite[cookie.sameSite.toUpperCase() as keyof typeof SameSite],
+                    : VectorAssertFixture.getEnumCase(SameSite, cookie.sameSite.toUpperCase()),
             ),
         );
     } finally {

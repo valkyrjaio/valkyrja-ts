@@ -69,6 +69,17 @@ export class VectorAssertFixture {
     }
 
     /**
+     * Get the value of the enum case that a vector names, and fail the test for a name that the enum does not have.
+     */
+    static getEnumCase<T extends object>(values: T, name: unknown): T[keyof T] {
+        if (typeof name !== 'string' || !Object.hasOwn(values, name)) {
+            throw new VectorConsumerExceptionFixture(`The enum has no case \`${String(name)}\``);
+        }
+
+        return values[name as keyof T];
+    }
+
+    /**
      * Run each step of a sequence on one object, and return the result of each step.
      *
      * @param target  The object that receives each call
