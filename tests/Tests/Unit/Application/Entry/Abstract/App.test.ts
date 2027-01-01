@@ -142,6 +142,18 @@ describe('App', () => {
         expect(app.getContainer().getSingleton(ApplicationServiceId.Config)).toBe(config);
     });
 
+    it('app registers the config under the id of its class as well', () => {
+        class ConfigWithId extends Config {
+            static readonly id = 'App.Data.ConfigContract';
+        }
+        const config = new ConfigWithId();
+
+        const container = AppFixture.app(config).getContainer();
+
+        expect(container.getSingleton('App.Data.ConfigContract')).toBe(config);
+        expect(container.getSingleton(ApplicationServiceId.ConfigContract)).toBe(config);
+    });
+
     it('start bootstraps the application without debug mode', () => {
         const app = AppFixture.start(new Config());
 
