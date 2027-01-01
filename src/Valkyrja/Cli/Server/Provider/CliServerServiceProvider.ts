@@ -7,7 +7,8 @@
  */
 
 import { ApplicationServiceId } from '../../../Application/Constant/ApplicationServiceId.ts';
-import type { CliConfigContract } from '../../../Application/Data/Contract/CliConfigContract.ts';
+import { CliApplicationServiceId } from '../../Application/Constant/CliApplicationServiceId.ts';
+import type { CliConfigContract } from '../../Application/Data/Contract/CliConfigContract.ts';
 import type { ConfigContract } from '../../../Application/Data/Contract/ConfigContract.ts';
 import type { ContainerContract } from '../../../Container/Manager/Contract/ContainerContract.ts';
 import type { ServiceProviderContract } from '../../../Container/Provider/Contract/ServiceProviderContract.ts';
@@ -95,7 +96,7 @@ export class CliServerServiceProvider implements ServiceProviderContract {
         container.setSingleton<HelpCommand>(
             CliServerServiceId.HelpCommand,
             new HelpCommand(
-                container.getSingleton<CliConfigContract>(ApplicationServiceId.CliConfigContract),
+                container.getSingleton<CliConfigContract>(CliApplicationServiceId.CliConfigContract),
                 container.getSingleton<RouteContract>(CliRoutingServiceId.RouteContract),
                 container.getSingleton<RouteCollectionContract>(CliRoutingServiceId.RouteCollectionContract),
                 container.getSingleton<OutputFactoryContract>(CliInteractionServiceId.OutputFactoryContract),
@@ -118,7 +119,7 @@ export class CliServerServiceProvider implements ServiceProviderContract {
         container.setSingleton<ListCommand>(
             CliServerServiceId.ListCommand,
             new ListCommand(
-                container.getSingleton<CliConfigContract>(ApplicationServiceId.CliConfigContract),
+                container.getSingleton<CliConfigContract>(CliApplicationServiceId.CliConfigContract),
                 container.getSingleton<RouteContract>(CliRoutingServiceId.RouteContract),
                 container.getSingleton<RouteCollectionContract>(CliRoutingServiceId.RouteCollectionContract),
                 container.getSingleton<OutputFactoryContract>(CliInteractionServiceId.OutputFactoryContract),
@@ -131,7 +132,7 @@ export class CliServerServiceProvider implements ServiceProviderContract {
             CliServerServiceId.VersionCommand,
             new VersionCommand(
                 container.getSingleton<OutputFactoryContract>(CliInteractionServiceId.OutputFactoryContract),
-                container.getSingleton<CliConfigContract>(ApplicationServiceId.CliConfigContract),
+                container.getSingleton<CliConfigContract>(CliApplicationServiceId.CliConfigContract),
                 container.getSingleton<RouteContract>(CliRoutingServiceId.RouteContract),
             ),
         );

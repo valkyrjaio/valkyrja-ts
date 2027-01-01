@@ -9,12 +9,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { CliWithHttpApplicationComponentProvider } from '../../../../../src/Valkyrja/Application/Provider/CliWithHttpApplicationComponentProvider.ts';
-import { CliInteractionComponentProvider } from '../../../../../src/Valkyrja/Cli/Interaction/Provider/CliInteractionComponentProvider.ts';
-import { CliMiddlewareComponentProvider } from '../../../../../src/Valkyrja/Cli/Middleware/Provider/CliMiddlewareComponentProvider.ts';
-import { CliRoutingComponentProvider } from '../../../../../src/Valkyrja/Cli/Routing/Provider/CliRoutingComponentProvider.ts';
-import { CliServerComponentProvider } from '../../../../../src/Valkyrja/Cli/Server/Provider/CliServerComponentProvider.ts';
-import { ContainerComponentProvider } from '../../../../../src/Valkyrja/Container/Provider/ContainerComponentProvider.ts';
+import { CliApplicationComponentProvider } from '../../../../../src/Valkyrja/Cli/Application/Provider/CliApplicationComponentProvider.ts';
+import { HttpMessageComponentProvider } from '../../../../../src/Valkyrja/Http/Message/Provider/HttpMessageComponentProvider.ts';
+import { HttpMiddlewareComponentProvider } from '../../../../../src/Valkyrja/Http/Middleware/Provider/HttpMiddlewareComponentProvider.ts';
 import { HttpRoutingCliComponentProvider } from '../../../../../src/Valkyrja/Http/Routing/Provider/HttpRoutingCliComponentProvider.ts';
+import { HttpRoutingComponentProvider } from '../../../../../src/Valkyrja/Http/Routing/Provider/HttpRoutingComponentProvider.ts';
+import { HttpServerComponentProvider } from '../../../../../src/Valkyrja/Http/Server/Provider/HttpServerComponentProvider.ts';
 
 import type { ApplicationContract } from '../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
 
@@ -25,12 +25,12 @@ describe('CliWithHttpApplicationComponentProvider', () => {
         const providers = new CliWithHttpApplicationComponentProvider().getComponentProviders(app);
 
         expect(providers).toHaveLength(6);
-        expect(providers[0]).toBeInstanceOf(ContainerComponentProvider);
-        expect(providers[1]).toBeInstanceOf(CliInteractionComponentProvider);
-        expect(providers[2]).toBeInstanceOf(CliMiddlewareComponentProvider);
-        expect(providers[3]).toBeInstanceOf(CliRoutingComponentProvider);
-        expect(providers[4]).toBeInstanceOf(CliServerComponentProvider);
-        expect(providers[5]).toBeInstanceOf(HttpRoutingCliComponentProvider);
+        expect(providers[0]).toBeInstanceOf(CliApplicationComponentProvider);
+        expect(providers[1]).toBeInstanceOf(HttpMessageComponentProvider);
+        expect(providers[2]).toBeInstanceOf(HttpMiddlewareComponentProvider);
+        expect(providers[3]).toBeInstanceOf(HttpRoutingComponentProvider);
+        expect(providers[4]).toBeInstanceOf(HttpRoutingCliComponentProvider);
+        expect(providers[5]).toBeInstanceOf(HttpServerComponentProvider);
     });
 
     it('getContainerProviders is empty', () => {

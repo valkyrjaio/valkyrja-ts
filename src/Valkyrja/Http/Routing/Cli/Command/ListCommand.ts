@@ -18,7 +18,7 @@ import { Message } from '../../../../Cli/Interaction/Message/Message.ts';
 import { NewLine } from '../../../../Cli/Interaction/Message/NewLine.ts';
 import { RequestMethod } from '../../../Message/Enum/RequestMethod.ts';
 
-import type { CliConfigContract } from '../../../../Application/Data/Contract/CliConfigContract.ts';
+import type { CliConfigContract } from '../../../../Cli/Application/Data/Contract/CliConfigContract.ts';
 import type { MessageContract } from '../../../../Cli/Interaction/Message/Contract/MessageContract.ts';
 import type { OutputContract } from '../../../../Cli/Interaction/Output/Contract/OutputContract.ts';
 import type { OutputFactoryContract } from '../../../../Cli/Interaction/Output/Factory/Contract/OutputFactoryContract.ts';

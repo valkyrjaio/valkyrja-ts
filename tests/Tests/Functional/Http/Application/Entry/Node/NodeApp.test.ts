@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HttpApplicationServiceId } from '../../../../../../../src/Valkyrja/Http/Application/Constant/HttpApplicationServiceId.ts';
 import { ApplicationServiceId } from '../../../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
+import { CliApplicationServiceId } from '../../../../../../../src/Valkyrja/Cli/Application/Constant/CliApplicationServiceId.ts';
 import { HttpConfig } from '../../../../../../../src/Valkyrja/Http/Application/Data/HttpConfig.ts';
 import { HttpApplicationComponentProvider } from '../../../../../../../src/Valkyrja/Http/Application/Provider/HttpApplicationComponentProvider.ts';
 import { Directory } from '../../../../../../../src/Valkyrja/Application/Directory/Directory.ts';
@@ -51,7 +52,7 @@ describe('NodeApp (functional)', () => {
 
         expect(container).toBeInstanceOf(Container);
         expect(container.has(HttpApplicationServiceId.HttpConfigContract)).toBe(true);
-        expect(container.has(ApplicationServiceId.CliConfigContract)).toBe(false);
+        expect(container.has(CliApplicationServiceId.CliConfigContract)).toBe(false);
         expect(container.has(ContainerServiceId.Contract)).toBe(true);
         expect(container.getSingleton(ApplicationServiceId.ApplicationContract)).toBe(app);
         expect(container.getSingleton(HttpApplicationServiceId.ApplicationContract)).toBe(app);

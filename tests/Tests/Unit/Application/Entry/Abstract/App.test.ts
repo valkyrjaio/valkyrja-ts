@@ -11,8 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApplicationServiceId } from '../../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
 import { Config } from '../../../../../../src/Valkyrja/Application/Data/Config.ts';
 import { Directory } from '../../../../../../src/Valkyrja/Application/Directory/Directory.ts';
-import { App } from '../../../../../../src/Valkyrja/Application/Entry/Abstract/App.ts';
-import { Valkyrja } from '../../../../../../src/Valkyrja/Application/Kernel/Valkyrja.ts';
+import { AppFixture } from '../../../../Fixtures/Application/Entry/AppFixture.ts';
+import { ValkyrjaFixture } from '../../../../Fixtures/Application/Kernel/ValkyrjaFixture.ts';
 import { ApplicationInvalidTimezoneIdException } from '../../../../../../src/Valkyrja/Application/Throwable/Exception/ApplicationInvalidTimezoneIdException.ts';
 import { ThrowableServiceId } from '../../../../../../src/Valkyrja/Throwable/Constant/ThrowableServiceId.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
@@ -40,14 +40,14 @@ describe('App', () => {
         ['America/Port-au-Prince', 'America/Port-au-Prince'],
         ['UTC', 'UTC'],
     ])('start sets the timezone %s', (timezone, expected) => {
-        App.start(withTimezone(timezone));
+        AppFixture.start(withTimezone(timezone));
 
         expect(process.env['TZ']).toBe(expected);
         expect(Intl.DateTimeFormat().resolvedOptions().timeZone).toBe(expected);
     });
 
     it.each(['Not/AZone', '', '+02:00', '-02:00'])('start throws for the timezone "%s"', (timezone) => {
-        const start = (): unknown => App.start(withTimezone(timezone));
+        const start = (): unknown => AppFixture.start(withTimezone(timezone));
 
         expect(start).toThrow(ApplicationInvalidTimezoneIdException);
         expect(start).toThrow(`Timezone id \`${timezone}\` does not exist.`);
@@ -58,7 +58,7 @@ describe('App', () => {
         let thrown: unknown;
 
         try {
-            App.start(withTimezone('Not/AZone'));
+            AppFixture.start(withTimezone('Not/AZone'));
         } catch (error) {
             thrown = error;
         }
@@ -68,39 +68,39 @@ describe('App', () => {
     });
 
     it('app does not set the timezone', () => {
-        App.app(withTimezone('America/Denver'));
+        AppFixture.app(withTimezone('America/Denver'));
 
         expect(process.env['TZ']).toBe('Asia/Tokyo');
     });
 
     it('directory sets the base path', () => {
-        App.directory('/tmp/valkyrja-app-test');
+        AppFixture.directory('/tmp/valkyrja-app-test');
 
         expect(Directory.basePath).toBe('/tmp/valkyrja-app-test');
     });
 
     it('appStart records a start time and is idempotent', () => {
         expect(() => {
-            App.appStart();
-            App.appStart();
+            AppFixture.appStart();
+            AppFixture.appStart();
         }).not.toThrow();
     });
 
     it('getContainer returns a new container', () => {
-        expect(App.getContainer()).toBeInstanceOf(Container);
+        expect(AppFixture.getContainer()).toBeInstanceOf(Container);
     });
 
     it('getApplication returns a Valkyrja using the given container', () => {
         const container = new Container();
 
-        const app = App.getApplication(container, new Config());
+        const app = AppFixture.getApplication(container, new Config());
 
-        expect(app).toBeInstanceOf(Valkyrja);
+        expect(app).toBeInstanceOf(ValkyrjaFixture);
         expect(app.getContainer()).toBe(container);
     });
 
     it('getThrowableHandler returns an enableable handler', () => {
-        const handler = App.getThrowableHandler();
+        const handler = AppFixture.getThrowableHandler();
 
         expect(() => {
             handler.enable({ displayErrors: true });
@@ -109,7 +109,7 @@ describe('App', () => {
 
     it('defaultExceptionHandler does not throw', () => {
         expect(() => {
-            App.defaultExceptionHandler();
+            AppFixture.defaultExceptionHandler();
         }).not.toThrow();
     });
 
@@ -118,7 +118,7 @@ describe('App', () => {
         const container = new Container();
         container.setSingleton(ContainerServiceId.Data, new ContainerData({ services: { service: () => service } }));
 
-        App.loadContainerData(container);
+        AppFixture.loadContainerData(container);
 
         expect(container.get('service')).toBe(service);
     });
@@ -129,31 +129,31 @@ describe('App', () => {
 
         // Data is already a singleton, so publishContainerData is skipped.
         expect(() => {
-            App.loadContainerData(container);
+            AppFixture.loadContainerData(container);
         }).not.toThrow();
     });
 
     it('app bootstraps an application and registers the config', () => {
         const config = new Config();
 
-        const app = App.app(config);
+        const app = AppFixture.app(config);
 
-        expect(app).toBeInstanceOf(Valkyrja);
+        expect(app).toBeInstanceOf(ValkyrjaFixture);
         expect(app.getContainer().getSingleton(ApplicationServiceId.Config)).toBe(config);
     });
 
     it('start bootstraps the application without debug mode', () => {
-        const app = App.start(new Config());
+        const app = AppFixture.start(new Config());
 
-        expect(app).toBeInstanceOf(Valkyrja);
+        expect(app).toBeInstanceOf(ValkyrjaFixture);
     });
 
     it('start invokes the default exception handler in debug mode', () => {
         const config = new Config('App', process.cwd(), undefined, undefined, true);
 
-        const app = App.start(config);
+        const app = AppFixture.start(config);
 
-        expect(app).toBeInstanceOf(Valkyrja);
+        expect(app).toBeInstanceOf(ValkyrjaFixture);
         expect(app.getDebugMode()).toBe(true);
     });
 
@@ -161,7 +161,7 @@ describe('App', () => {
         const container = new Container();
         const app = { getDebugMode: (): boolean => true } as unknown as ApplicationContract;
 
-        App.bootstrapThrowableHandler(app, container);
+        AppFixture.bootstrapThrowableHandler(app, container);
 
         expect(container.isSingleton(ThrowableServiceId.HandlerContract)).toBe(true);
     });
@@ -170,7 +170,7 @@ describe('App', () => {
         const handler = { enable: vi.fn() };
         const container = new Container();
         const app = { getDebugMode: (): boolean => true } as unknown as ApplicationContract;
-        class AppWithHandler extends App {
+        class AppWithHandler extends AppFixture {
             static override getThrowableHandler(): ThrowableHandlerContract {
                 return handler;
             }
@@ -186,7 +186,7 @@ describe('App', () => {
         const container = new Container();
         const app = { getDebugMode: (): boolean => false } as unknown as ApplicationContract;
 
-        App.bootstrapThrowableHandler(app, container);
+        AppFixture.bootstrapThrowableHandler(app, container);
 
         expect(container.isSingleton(ThrowableServiceId.HandlerContract)).toBe(false);
     });

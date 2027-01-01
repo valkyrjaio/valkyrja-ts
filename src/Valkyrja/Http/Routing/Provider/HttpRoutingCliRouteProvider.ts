@@ -6,14 +6,14 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import { ApplicationServiceId } from '../../../Application/Constant/ApplicationServiceId.ts';
+import { CliApplicationServiceId } from '../../../Cli/Application/Constant/CliApplicationServiceId.ts';
 import { CliInteractionServiceId } from '../../../Cli/Interaction/Constant/CliInteractionServiceId.ts';
 import { Route } from '../../../Cli/Routing/Data/Route.ts';
 import { HttpRoutingServiceId } from '../Constant/HttpRoutingServiceId.ts';
 import { ListCommand } from '../Cli/Command/ListCommand.ts';
 import { HttpCommandName } from '../Cli/Command/Constant/CommandName.ts';
 
-import type { CliConfigContract } from '../../../Application/Data/Contract/CliConfigContract.ts';
+import type { CliConfigContract } from '../../../Cli/Application/Data/Contract/CliConfigContract.ts';
 import type { OutputContract } from '../../../Cli/Interaction/Output/Contract/OutputContract.ts';
 import type { OutputFactoryContract } from '../../../Cli/Interaction/Output/Factory/Contract/OutputFactoryContract.ts';
 import type { RouteContract } from '../../../Cli/Routing/Data/Contract/RouteContract.ts';
@@ -36,7 +36,7 @@ export class HttpRoutingCliRouteProvider implements CliRouteProviderContract {
 
     static listHandler(this: void, container: ContainerContract, cliRoute: RouteContract): OutputContract {
         return new ListCommand(
-            container.getSingleton<CliConfigContract>(ApplicationServiceId.CliConfigContract),
+            container.getSingleton<CliConfigContract>(CliApplicationServiceId.CliConfigContract),
             cliRoute,
             container.getSingleton<RouteCollectionContract>(HttpRoutingServiceId.RouteCollectionContract),
             container.getSingleton<OutputFactoryContract>(CliInteractionServiceId.OutputFactoryContract),

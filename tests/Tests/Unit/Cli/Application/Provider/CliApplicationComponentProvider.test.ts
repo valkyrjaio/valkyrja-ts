@@ -8,14 +8,14 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { CliApplicationComponentProvider } from '../../../../../src/Valkyrja/Application/Provider/CliApplicationComponentProvider.ts';
-import { CliInteractionComponentProvider } from '../../../../../src/Valkyrja/Cli/Interaction/Provider/CliInteractionComponentProvider.ts';
-import { CliMiddlewareComponentProvider } from '../../../../../src/Valkyrja/Cli/Middleware/Provider/CliMiddlewareComponentProvider.ts';
-import { CliRoutingComponentProvider } from '../../../../../src/Valkyrja/Cli/Routing/Provider/CliRoutingComponentProvider.ts';
-import { CliServerComponentProvider } from '../../../../../src/Valkyrja/Cli/Server/Provider/CliServerComponentProvider.ts';
-import { ContainerComponentProvider } from '../../../../../src/Valkyrja/Container/Provider/ContainerComponentProvider.ts';
+import { CliApplicationComponentProvider } from '../../../../../../src/Valkyrja/Cli/Application/Provider/CliApplicationComponentProvider.ts';
+import { CliInteractionComponentProvider } from '../../../../../../src/Valkyrja/Cli/Interaction/Provider/CliInteractionComponentProvider.ts';
+import { CliMiddlewareComponentProvider } from '../../../../../../src/Valkyrja/Cli/Middleware/Provider/CliMiddlewareComponentProvider.ts';
+import { CliRoutingComponentProvider } from '../../../../../../src/Valkyrja/Cli/Routing/Provider/CliRoutingComponentProvider.ts';
+import { CliServerComponentProvider } from '../../../../../../src/Valkyrja/Cli/Server/Provider/CliServerComponentProvider.ts';
+import { ApplicationComponentProvider } from '../../../../../../src/Valkyrja/Application/Provider/ApplicationComponentProvider.ts';
 
-import type { ApplicationContract } from '../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
+import type { ApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
 
 const app = {} as unknown as ApplicationContract;
 
@@ -24,7 +24,7 @@ describe('CliApplicationComponentProvider', () => {
         const providers = new CliApplicationComponentProvider().getComponentProviders(app);
 
         expect(providers).toHaveLength(5);
-        expect(providers[0]).toBeInstanceOf(ContainerComponentProvider);
+        expect(providers[0]).toBeInstanceOf(ApplicationComponentProvider);
         expect(providers[1]).toBeInstanceOf(CliInteractionComponentProvider);
         expect(providers[2]).toBeInstanceOf(CliMiddlewareComponentProvider);
         expect(providers[3]).toBeInstanceOf(CliRoutingComponentProvider);

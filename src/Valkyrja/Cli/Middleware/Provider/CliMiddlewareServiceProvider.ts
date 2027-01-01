@@ -6,8 +6,8 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import { ApplicationServiceId } from '../../../Application/Constant/ApplicationServiceId.ts';
-import type { CliConfigContract } from '../../../Application/Data/Contract/CliConfigContract.ts';
+import { CliApplicationServiceId } from '../../Application/Constant/CliApplicationServiceId.ts';
+import type { CliConfigContract } from '../../Application/Data/Contract/CliConfigContract.ts';
 import type { ContainerContract } from '../../../Container/Manager/Contract/ContainerContract.ts';
 import type { ServiceProviderContract } from '../../../Container/Provider/Contract/ServiceProviderContract.ts';
 import { CliMiddlewareServiceId } from '../Constant/CliMiddlewareServiceId.ts';
@@ -31,7 +31,7 @@ export class CliMiddlewareServiceProvider implements ServiceProviderContract {
     }
 
     static publishInputReceivedHandler(this: void, container: ContainerContract): void {
-        const config = container.getSingleton<CliConfigContract>(ApplicationServiceId.CliConfigContract);
+        const config = container.getSingleton<CliConfigContract>(CliApplicationServiceId.CliConfigContract);
 
         const handler = new InputReceivedHandler(container);
 
@@ -44,7 +44,7 @@ export class CliMiddlewareServiceProvider implements ServiceProviderContract {
     }
 
     static publishThrowableCaughtHandler(this: void, container: ContainerContract): void {
-        const config = container.getSingleton<CliConfigContract>(ApplicationServiceId.CliConfigContract);
+        const config = container.getSingleton<CliConfigContract>(CliApplicationServiceId.CliConfigContract);
 
         const handler = new ThrowableCaughtHandler(container);
 
@@ -57,7 +57,7 @@ export class CliMiddlewareServiceProvider implements ServiceProviderContract {
     }
 
     static publishProcessExitingHandler(this: void, container: ContainerContract): void {
-        const config = container.getSingleton<CliConfigContract>(ApplicationServiceId.CliConfigContract);
+        const config = container.getSingleton<CliConfigContract>(CliApplicationServiceId.CliConfigContract);
 
         const handler = new ProcessExitingHandler(container);
 

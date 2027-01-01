@@ -11,12 +11,13 @@ import { CliRoutingServiceProvider } from './CliRoutingServiceProvider.ts';
 
 import type { ApplicationContract } from '../../../Application/Kernel/Contract/ApplicationContract.ts';
 import type { ComponentProviderContract } from '../../../Application/Provider/Contract/ComponentProviderContract.ts';
+import type { ComponentProviderContract as CliComponentProviderContract } from '../../Application/Provider/Contract/ComponentProviderContract.ts';
 import type { ServiceProviderContract } from '../../../Container/Provider/Contract/ServiceProviderContract.ts';
 import type { ListenerProviderContract } from '../../../Event/Provider/Contract/ListenerProviderContract.ts';
 import type { HttpRouteProviderContract } from '../../../Http/Routing/Provider/Contract/HttpRouteProviderContract.ts';
 import type { CliRouteProviderContract } from './Contract/CliRouteProviderContract.ts';
 
-export class CliRoutingComponentProvider implements ComponentProviderContract {
+export class CliRoutingComponentProvider implements CliComponentProviderContract {
     getComponentProviders(_app: ApplicationContract): ComponentProviderContract[] {
         return [];
     }

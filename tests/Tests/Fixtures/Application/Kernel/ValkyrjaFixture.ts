@@ -6,6 +6,6 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import { Valkyrja as AbstractValkyrja } from './Abstract/Valkyrja.ts';
+import { Valkyrja } from '../../../../../src/Valkyrja/Application/Kernel/Abstract/Valkyrja.ts';
 
-export class Valkyrja extends AbstractValkyrja {}
+export class ValkyrjaFixture extends Valkyrja {}

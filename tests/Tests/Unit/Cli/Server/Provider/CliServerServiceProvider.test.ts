@@ -9,7 +9,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { ApplicationServiceId } from '../../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
-import { CliConfig } from '../../../../../../src/Valkyrja/Application/Data/CliConfig.ts';
+import { CliApplicationServiceId } from '../../../../../../src/Valkyrja/Cli/Application/Constant/CliApplicationServiceId.ts';
+import { CliConfig } from '../../../../../../src/Valkyrja/Cli/Application/Data/CliConfig.ts';
 import { CliInteractionServiceId } from '../../../../../../src/Valkyrja/Cli/Interaction/Constant/CliInteractionServiceId.ts';
 import { CliInteractionConfig } from '../../../../../../src/Valkyrja/Cli/Interaction/Data/CliInteractionConfig.ts';
 import { Input } from '../../../../../../src/Valkyrja/Cli/Interaction/Input/Input.ts';
@@ -44,7 +45,7 @@ const handler = (): OutputContract => new OutputFactory().createOutput();
 function fullContainer(config: object = { namespace: 'App' }): Container {
     const container = new Container();
     container.setSingleton(ApplicationServiceId.ConfigContract, config);
-    container.setSingleton(ApplicationServiceId.CliConfigContract, new CliConfig());
+    container.setSingleton(CliApplicationServiceId.CliConfigContract, new CliConfig());
     container.setSingleton(CliRoutingServiceId.RouterContract, {});
     container.setSingleton(CliRoutingServiceId.RouteContract, new Route('build', 'd', handler));
     container.setSingleton(CliRoutingServiceId.RouteCollectionContract, new RouteCollection());
