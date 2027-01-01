@@ -30,10 +30,21 @@ describe('ThrowableHandler', () => {
         ['another message', 'Order 4821 failed', 'Order 9137 failed'],
         ['an empty message', 'Failure', ''],
         ['a message with a line break', 'Failure', 'Order failed\nCard expired'],
+        ['a message that ends with a line break', 'Failure', 'Failure\n'],
+        ['a message with the text of a frame', 'Failure', 'Order failed\n    at step (order.ts:3:1)'],
     ])('gives two errors of one type from one place the same code: %s', (_case, first, second) => {
         const [one, two] = [first, second].map((message) => ThrowableHandler.getTraceCode(new Error(message)));
 
         expect(one).toBe(two);
+    });
+
+    it('keeps the code of an error when its message changes after the throw', () => {
+        const error = new Error('Failure');
+        const code = ThrowableHandler.getTraceCode(error);
+
+        error.message = 'Another failure';
+
+        expect(ThrowableHandler.getTraceCode(error)).toBe(code);
     });
 
     it('leaves the message out of the code of an error without a frame', () => {

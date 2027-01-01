@@ -22,9 +22,10 @@ export abstract class ThrowableHandler implements ThrowableHandlerContract {
      */
     protected static getTrace(error: Error): string {
         const stack = error.stack ?? '';
-
-        // Node.js writes the message before the first frame, and the message can hold a line break
-        const firstFrame = stack.search(/^\s+at /m);
+        const messageStart = stack.indexOf(': ') + 2;
+        const startsWithMessage = error.message !== '' && stack.startsWith(error.message, messageStart);
+        // The message can hold the text of a frame, so the search starts after the message
+        const firstFrame = stack.indexOf('\n    at ', startsWithMessage ? messageStart + error.message.length : 0);
 
         return firstFrame === -1 ? '' : stack.slice(firstFrame);
     }

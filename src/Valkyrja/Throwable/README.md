@@ -136,7 +136,9 @@ export abstract class ThrowableHandler implements ThrowableHandlerContract {
 
     protected static getTrace(error: Error): string {
         const stack = error.stack ?? '';
-        const firstFrame = stack.search(/^\s+at /m);
+        const messageStart = stack.indexOf(': ') + 2;
+        const startsWithMessage = error.message !== '' && stack.startsWith(error.message, messageStart);
+        const firstFrame = stack.indexOf('\n    at ', startsWithMessage ? messageStart + error.message.length : 0);
 
         return firstFrame === -1 ? '' : stack.slice(firstFrame);
     }
