@@ -15,7 +15,7 @@ import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFix
 describe('ParsedBodyParamCollection', () => {
     it('defaults to an empty collection and stores parameters', () => {
         expect(new ParsedBodyParamCollection().getAll()).toStrictEqual({});
-        expect(new ParsedBodyParamCollection({ a: 1 } as never).get('a')).toBe(1);
+        expect(new ParsedBodyParamCollection({ a: ['1'] }).get('a')).toBe('1');
     });
 
     it.for(VectorLoaderFixture.provide('http.message.param.parsed-body-param-collection.get'))(
@@ -32,9 +32,11 @@ describe('ParsedBodyParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.parsed-body-param-collection.get-values'))(
         'get-values: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, () =>
-                VectorAssertFixture.unsupported('TS has no ParsedBodyParamCollection.getValues'),
-            );
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { params, key } = input as { params: Record<string, string[]>; key: string };
+
+                return new ParsedBodyParamCollection(params).getValues(key);
+            });
         },
     );
 

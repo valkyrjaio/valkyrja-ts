@@ -17,7 +17,7 @@ class TestQueryStruct extends QueryRequestStruct {
     readonly value = null;
 }
 
-const request = new ServerRequest().withQueryParams(new QueryParamCollection({ a: '1', b: '2', c: '3' }));
+const request = new ServerRequest().withQueryParams(new QueryParamCollection({ a: ['1', '3'], b: ['2'], c: ['3'] }));
 
 describe('QueryRequestStruct', () => {
     it('reads only the configured query parameters', () => {

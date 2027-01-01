@@ -7,6 +7,6 @@
  */
 
 import type { QueryParamCollectionContract } from './Contract/QueryParamCollectionContract.ts';
-import { ParamCollection } from './Abstract/ParamCollection.ts';
+import { ListParamCollection } from './Abstract/ListParamCollection.ts';
 
-export class QueryParamCollection extends ParamCollection<string | string[]> implements QueryParamCollectionContract {}
+export class QueryParamCollection extends ListParamCollection implements QueryParamCollectionContract {}

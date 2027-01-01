@@ -8,19 +8,21 @@
 
 import { unescape } from 'node:querystring';
 
+import { ParamFactory } from '../../Param/Factory/ParamFactory.ts';
+
 export abstract class CookieFactory {
-    static parseCookieHeader(cookieHeader: string): Record<string, string> {
-        const cookies: Record<string, string> = {};
+    static parseCookieHeader(cookieHeader: string): Record<string, string[]> {
         const pattern =
             /(?:^[\n \t]*|; )(?<name>[!#$%&'*+\-.0-9A-Z^_`a-z|~]+)=(?<DQUOTE>"?)(?<value>[\x21\x23-\x2b\x2d-\x3a\x3c-\x5b\x5d-\x7e]*)\k<DQUOTE>(?=[\n \t]*$|; )/g;
-        for (const match of cookieHeader.matchAll(pattern)) {
-            // The pattern only matches with both groups, so each one is a defined string. `value` can
-            // be empty.
+        const pairs = Array.from(cookieHeader.matchAll(pattern), (match): [string, string] => {
+            // Both groups take part in every match
             const { name, value } = match.groups as Record<'name' | 'value', string>;
+
             // decodeURIComponent throws for a malformed escape, and a client can send one
-            cookies[name] = unescape(value);
-        }
-        return cookies;
+            return [name, unescape(value)];
+        });
+
+        return ParamFactory.getGrouped(pairs);
     }
 
     static convertCookieArrayToHeaderString(cookies: Record<string, string>): string {

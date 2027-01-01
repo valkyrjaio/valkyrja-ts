@@ -7,6 +7,6 @@
  */
 
 import type { CookieParamCollectionContract } from './Contract/CookieParamCollectionContract.ts';
-import { ParamCollection } from './Abstract/ParamCollection.ts';
+import { ListParamCollection } from './Abstract/ListParamCollection.ts';
 
-export class CookieParamCollection extends ParamCollection<string> implements CookieParamCollectionContract {}
+export class CookieParamCollection extends ListParamCollection implements CookieParamCollectionContract {}

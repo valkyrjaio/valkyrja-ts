@@ -230,7 +230,7 @@ describe('Request mapping (functional)', () => {
 
         const cookies = request.getCookieParams();
 
-        expect(cookies.getAll()).toStrictEqual({ sid: 'abc123', theme: 'dark' });
+        expect(cookies.getAll()).toStrictEqual({ sid: ['abc123'], theme: ['dark'] });
         expect(cookies.get('sid')).toBe('abc123');
         expect(cookies.get('theme')).toBe('dark');
         expect(request.getHeaders().getHeaderLine('Cookie')).toBe('sid=abc123; theme=dark');
@@ -242,7 +242,7 @@ describe('Request mapping (functional)', () => {
         expect(request.getCookieParams().getAll()).toStrictEqual({});
     });
 
-    it('maps query params from the url, collecting a repeated key into an array', () => {
+    it('maps query params from the url, with every value of a repeated name', () => {
         const request = RequestFactory.fromNodeRequest(
             NodeRequestFixture.make({ url: '/search?page=2&sort=name&tag=a&tag=b&tag=c' }),
         );
@@ -252,7 +252,8 @@ describe('Request mapping (functional)', () => {
         expect(query.has('page')).toBe(true);
         expect(query.get('page')).toBe('2');
         expect(query.get('sort')).toBe('name');
-        expect(query.get('tag')).toStrictEqual(['a', 'b', 'c']);
+        expect(query.get('tag')).toBe('a');
+        expect(query.getValues('tag')).toStrictEqual(['a', 'b', 'c']);
 
         // A missing query param reads back as undefined.
         expect(query.has('missing')).toBe(false);
@@ -280,7 +281,7 @@ describe('Request mapping (functional)', () => {
             new ServerParamCollection(),
             new CookieParamCollection(),
             new QueryParamCollection(),
-            new ParsedBodyParamCollection({ title: 'hello', count: '3', tags: ['a', 'b'] }),
+            new ParsedBodyParamCollection({ title: ['hello'], count: ['3'], tags: ['a', 'b'] }),
         );
 
         const parsedBody = request.getParsedBody();
@@ -288,7 +289,8 @@ describe('Request mapping (functional)', () => {
         expect(parsedBody.has('title')).toBe(true);
         expect(parsedBody.get('title')).toBe('hello');
         expect(parsedBody.get('count')).toBe('3');
-        expect(parsedBody.get('tags')).toStrictEqual(['a', 'b']);
+        expect(parsedBody.get('tags')).toBe('a');
+        expect(parsedBody.getValues('tags')).toStrictEqual(['a', 'b']);
 
         // A missing parsed-body param reads back as undefined.
         expect(parsedBody.has('missing')).toBe(false);

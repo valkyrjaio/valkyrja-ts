@@ -15,6 +15,7 @@ import { Header } from '../../Header/Header.ts';
 import { CookieParamCollection } from '../../Param/CookieParamCollection.ts';
 import { QueryParamCollection } from '../../Param/QueryParamCollection.ts';
 import { ServerParamCollection } from '../../Param/ServerParamCollection.ts';
+import { ParamFactory } from '../../Param/Factory/ParamFactory.ts';
 import { ParsedBodyParamCollection } from '../../Param/ParsedBodyParamCollection.ts';
 import { ParsedJsonParamCollection } from '../../Param/ParsedJsonParamCollection.ts';
 import { UploadedFileCollection } from '../../File/Collection/UploadedFileCollection.ts';
@@ -71,19 +72,7 @@ export abstract class RequestFactory {
 
         const cookieHeader = rawHeaders.cookie ?? '';
         const cookies = cookieHeader ? CookieFactory.parseCookieHeader(cookieHeader) : {};
-        const searchParams = new URLSearchParams(uri.getQuery());
-        const query: Record<string, string | string[]> = {};
-
-        for (const [key, value] of searchParams.entries()) {
-            const existing = query[key];
-            if (existing === undefined) {
-                query[key] = value;
-            } else if (Array.isArray(existing)) {
-                existing.push(value);
-            } else {
-                query[key] = [existing, value];
-            }
-        }
+        const query = ParamFactory.getGrouped(new URLSearchParams(uri.getQuery()));
 
         const serverParams: Record<string, string | string[]> = {
             method: req.method ?? 'GET',

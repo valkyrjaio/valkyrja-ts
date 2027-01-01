@@ -309,6 +309,24 @@ The factory joins a repeated header with `', '`, reads the scheme from the
 socket's `encrypted` flag, parses the cookie header, and reads the query from
 the parsed `Uri`.
 
+The query, the parsed body, and the cookies map each name to the list of its
+values, because a name can repeat. A name is a literal string, so `filter[tag]`
+is one name:
+
+```ts
+// ?id=42&id=43&filter[tag]=a
+const query = request.getQueryParams();
+
+query.get('id'); // '42'
+query.getValues('id'); // ['42', '43']
+query.get('filter[tag]'); // 'a'
+query.withAdded({ id: ['44'] }).getValues('id'); // ['42', '43', '44']
+```
+
+`get()` returns `undefined` for a missing name, and `getValues()` returns an
+empty list. A struct of the query or of the parsed body reads the first value of
+each field.
+
 A client can send the full address in the request line, as in
 `GET http://example.com/users`. The uri of the request then takes its host from
 that address, and not from the `Host` header. It keeps the scheme of the
@@ -594,17 +612,17 @@ Each sub-component except `Application` ships an abstract `…RuntimeException`
 and an abstract `…InvalidArgumentException`. `Client`, `Middleware`, `Server`, and the `Http`
 root ship those two and no concrete exception. The rest add their own:
 
-| Sub-component      | Concrete exceptions cover                                            |
-| :----------------- | :------------------------------------------------------------------- |
-| `Message`          | The three response exceptions above, and an invalid protocol version |
-| `Message/Header`   | An invalid name, an invalid value, and an unsupported call           |
-| `Message/Request`  | An invalid method and an invalid request target                      |
-| `Message/Response` | An invalid JSON callback and an invalid redirect status              |
-| `Message/Stream`   | A read, a seek, a tell, and a write failure                          |
-| `Message/Uri`      | An invalid path, port, or query                                      |
-| `Message/File`     | Every uploaded file failure                                          |
-| `Routing`          | An invalid path, regex, parameter, or route name                     |
-| `Struct`           | The JSON request expectation                                         |
+| Sub-component      | Concrete exceptions cover                                                              |
+| :----------------- | :------------------------------------------------------------------------------------- |
+| `Message`          | The three response exceptions above, an invalid param, and an invalid protocol version |
+| `Message/Header`   | An invalid name, an invalid value, and an unsupported call                             |
+| `Message/Request`  | An invalid method and an invalid request target                                        |
+| `Message/Response` | An invalid JSON callback and an invalid redirect status                                |
+| `Message/Stream`   | A read, a seek, a tell, and a write failure                                            |
+| `Message/Uri`      | An invalid path, port, or query                                                        |
+| `Message/File`     | Every uploaded file failure                                                            |
+| `Routing`          | An invalid path, regex, parameter, or route name                                       |
+| `Struct`           | The JSON request expectation                                                           |
 
 `HttpResponseException`, `HttpNotFoundResponseException`, and
 `HttpRedirectResponseException` sit at the `Message` root, and not under

@@ -7,8 +7,6 @@
  */
 
 import type { ParsedBodyParamCollectionContract } from './Contract/ParsedBodyParamCollectionContract.ts';
-import { ParamCollection } from './Abstract/ParamCollection.ts';
+import { ListParamCollection } from './Abstract/ListParamCollection.ts';
 
-export class ParsedBodyParamCollection
-    extends ParamCollection<string | string[]>
-    implements ParsedBodyParamCollectionContract {}
+export class ParsedBodyParamCollection extends ListParamCollection implements ParsedBodyParamCollectionContract {}

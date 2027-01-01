@@ -16,20 +16,20 @@ describe('CookieFactory', () => {
     it('parses a cookie header into a name/value map', () => {
         const cookies = CookieFactory.parseCookieHeader('session=abc; theme=dark');
 
-        expect(cookies).toStrictEqual({ session: 'abc', theme: 'dark' });
+        expect(cookies).toStrictEqual({ session: ['abc'], theme: ['dark'] });
     });
 
     it('url-decodes cookie values', () => {
         const cookies = CookieFactory.parseCookieHeader('redirect=%2Fhome');
 
-        expect(cookies['redirect']).toBe('/home');
+        expect(cookies['redirect']).toStrictEqual(['/home']);
     });
 
     it.each([
-        ['a=%; b=2', { a: '%', b: '2' }],
-        ['a=%zz%41', { a: '%zzA' }],
-        ['a=%FF', { a: '\uFFFD' }],
-        ['a=caf%C3%A9', { a: 'café' }],
+        ['a=%; b=2', { a: ['%'], b: ['2'] }],
+        ['a=%zz%41', { a: ['%zzA'] }],
+        ['a=%FF', { a: ['\uFFFD'] }],
+        ['a=caf%C3%A9', { a: ['café'] }],
     ])('reads the malformed or wide escapes of %j', (header, cookies) => {
         expect(CookieFactory.parseCookieHeader(header)).toStrictEqual(cookies);
     });
@@ -38,11 +38,11 @@ describe('CookieFactory', () => {
         ['that never closes', 'a="b'],
         ['that never opens', 'a=b"'],
     ])('skips a cookie with a quote %s', (_, pair) => {
-        expect(CookieFactory.parseCookieHeader(`${pair}; c="d"`)).toStrictEqual({ c: 'd' });
+        expect(CookieFactory.parseCookieHeader(`${pair}; c="d"`)).toStrictEqual({ c: ['d'] });
     });
 
     it('skips a cookie that ends with a character no value can hold', () => {
-        expect(CookieFactory.parseCookieHeader('a=b; c=d,')).toStrictEqual({ a: 'b' });
+        expect(CookieFactory.parseCookieHeader('a=b; c=d,')).toStrictEqual({ a: ['b'] });
     });
 
     it('converts a cookie map back into a header string', () => {
@@ -77,14 +77,8 @@ describe('CookieFactory', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.factory.cookie-factory.parse-cookie-header'))(
         'parse-cookie-header: $id',
         async (vectorCase, context) => {
-            // TS parseCookieHeader returns one value per name, so each value projects to a list of one.
             await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
-                Object.fromEntries(
-                    Object.entries(CookieFactory.parseCookieHeader(String(input))).map(([name, value]) => [
-                        name,
-                        [value],
-                    ]),
-                ),
+                CookieFactory.parseCookieHeader(String(input)),
             );
         },
     );

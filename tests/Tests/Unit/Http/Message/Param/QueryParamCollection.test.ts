@@ -14,28 +14,28 @@ import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFix
 
 describe('QueryParamCollection', () => {
     it('reads parameters', () => {
-        const collection = new QueryParamCollection({ a: '1', b: '2' });
+        const collection = new QueryParamCollection({ a: ['1'], b: ['2'] });
 
         expect(collection.has('a')).toBe(true);
         expect(collection.has('z')).toBe(false);
         expect(collection.get('a')).toBe('1');
         expect(collection.get('z')).toBeUndefined();
-        expect(collection.getAll()).toStrictEqual({ a: '1', b: '2' });
+        expect(collection.getAll()).toStrictEqual({ a: ['1'], b: ['2'] });
     });
 
     it('filters parameters with getOnly and getAllExcept', () => {
-        const collection = new QueryParamCollection({ a: '1', b: '2', c: '3' });
+        const collection = new QueryParamCollection({ a: ['1'], b: ['2'], c: ['3'] });
 
-        expect(collection.getOnly('a', 'b')).toStrictEqual({ a: '1', b: '2' });
-        expect(collection.getAllExcept('a')).toStrictEqual({ b: '2', c: '3' });
+        expect(collection.getOnly('a', 'b')).toStrictEqual({ a: ['1'], b: ['2'] });
+        expect(collection.getAllExcept('a')).toStrictEqual({ b: ['2'], c: ['3'] });
     });
 
     it('replaces and merges parameters immutably', () => {
-        const collection = new QueryParamCollection({ a: '1' });
+        const collection = new QueryParamCollection({ a: ['1'] });
 
-        expect(collection.with({ b: '2' }).getAll()).toStrictEqual({ b: '2' });
-        expect(collection.withAdded({ b: '2' }).getAll()).toStrictEqual({ a: '1', b: '2' });
-        expect(collection.getAll()).toStrictEqual({ a: '1' });
+        expect(collection.with({ b: ['2'] }).getAll()).toStrictEqual({ b: ['2'] });
+        expect(collection.withAdded({ b: ['2'] }).getAll()).toStrictEqual({ a: ['1'], b: ['2'] });
+        expect(collection.getAll()).toStrictEqual({ a: ['1'] });
     });
 
     it('defaults to an empty collection', () => {
@@ -56,9 +56,11 @@ describe('QueryParamCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.param.query-param-collection.get-values'))(
         'get-values: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, () =>
-                VectorAssertFixture.unsupported('TS has no QueryParamCollection.getValues'),
-            );
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { params, key } = input as { params: Record<string, string[]>; key: string };
+
+                return new QueryParamCollection(params).getValues(key);
+            });
         },
     );
 

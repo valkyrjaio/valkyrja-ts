@@ -17,7 +17,7 @@ class TestParsedBodyStruct extends ParsedBodyRequestStruct {
     readonly value = null;
 }
 
-const request = new ServerRequest().withParsedBody(new ParsedBodyParamCollection({ a: '1', b: '2' }));
+const request = new ServerRequest().withParsedBody(new ParsedBodyParamCollection({ a: ['1', '3'], b: ['2'] }));
 
 describe('ParsedBodyRequestStruct', () => {
     it('reads only the configured parsed-body parameters', () => {
