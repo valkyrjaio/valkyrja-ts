@@ -99,7 +99,7 @@ describe('RequestFactory', () => {
         },
     );
 
-    it.each(['a/../b', 'a?b', 'a#b', 'a\\b', 'user@a', 'a b', 'a|b', 'a%zz', '::1', 'a:b', 'a:99999'])(
+    it.each(['a/../b', 'a?b', 'a#b', 'a\\b', 'user@a', 'a b', 'a|b', 'a%zz', 'a%4', '::1', 'a:b', 'a:99999'])(
         'rejects the host header %s',
         (host) => {
             expect(() => RequestFactory.fromNodeRequest(nodeRequest({ headers: { host } }))).toThrow(
