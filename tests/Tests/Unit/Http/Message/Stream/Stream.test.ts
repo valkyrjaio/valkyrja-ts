@@ -27,7 +27,7 @@ import type { VectorStepContract } from '../../../../Fixtures/Vector/Contract/Ve
  */
 function runStreamVector(input: unknown): unknown[] {
     const { mode, steps } = input as { mode?: string; steps: VectorStepContract[] };
-    const modeCase = Object.values(Mode).find((value: Mode): boolean => value === mode);
+    const modeCase = Object.entries(Mode).find(([name]): boolean => name === mode)?.[1];
 
     if (mode !== undefined && modeCase === undefined) {
         throw new VectorConsumerExceptionFixture(`The mode \`${mode}\` is not a Mode case`);

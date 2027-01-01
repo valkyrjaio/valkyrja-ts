@@ -9,25 +9,16 @@
 import { describe, expect, it } from 'vitest';
 
 import { UploadError } from '../../../../../../../src/Valkyrja/Http/Message/File/Enum/UploadError.ts';
-import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
-import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 describe('UploadError', () => {
     it('exposes the PHP upload error codes', () => {
         expect(UploadError.OK).toBe(0);
         expect(UploadError.INI_SIZE).toBe(1);
+        expect(UploadError.FORM_SIZE).toBe(2);
+        expect(UploadError.PARTIAL).toBe(3);
         expect(UploadError.NO_FILE).toBe(4);
+        expect(UploadError.NO_TMP_DIR).toBe(6);
+        expect(UploadError.CANT_WRITE).toBe(7);
         expect(UploadError.EXTENSION).toBe(8);
     });
-
-    it.for(VectorLoaderFixture.provide('http.message.file.enum.upload-error.value'))(
-        'value: $id',
-        async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(
-                vectorCase,
-                context,
-                (input) => UploadError[String(input) as keyof typeof UploadError],
-            );
-        },
-    );
 });
