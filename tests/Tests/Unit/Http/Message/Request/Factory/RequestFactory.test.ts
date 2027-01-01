@@ -81,6 +81,7 @@ describe('RequestFactory', () => {
     it.each([
         ['http://other.example:81/path?q=1', 'http://other.example:81/path?q=1'],
         ['HTTPS://other.example/path?q=1', 'http://other.example/path?q=1'],
+        ['http://user:pass@other.example/path?q=1', 'http://user:pass@other.example/path?q=1'],
         ['/path/http://other.example/?q=1', 'http://example.com/path/http://other.example/?q=1'],
     ])('reads the address of the request line %s', (url, address) => {
         const request = RequestFactory.fromNodeRequest(nodeRequest({ url }));
@@ -106,6 +107,10 @@ describe('RequestFactory', () => {
             );
         },
     );
+
+    it('names the host in the error for a host that is not valid', () => {
+        expect(() => RequestFactory.fromNodeRequest(nodeRequest({ headers: { host: 'a|b' } }))).toThrow('a|b');
+    });
 
     it.each(['1.2.3.999', 'a%41', 'my_host:8080', 'example.com:'])('accepts the host header %s', (host) => {
         const request = RequestFactory.fromNodeRequest(nodeRequest({ headers: { host } }));
