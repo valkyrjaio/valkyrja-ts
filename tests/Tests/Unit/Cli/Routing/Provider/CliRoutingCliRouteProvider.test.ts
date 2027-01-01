@@ -37,13 +37,13 @@ describe('CliRoutingCliRouteProvider', () => {
             name: CliCommandName.HELP,
             description: 'Help for a command',
             arguments: [],
-            options: [['command', 'The name of the command to get help for', 'command', []]],
+            options: [['command', 'The name of the command to get help for', 'command']],
         },
         {
             name: CliCommandName.LIST,
             description: 'List all commands',
             arguments: [],
-            options: [['namespace', 'An optional namespace to filter commands by', 'namespace', ['n']]],
+            options: [['namespace', 'An optional namespace to filter commands by', 'namespace']],
         },
         {
             name: CliCommandName.LIST_BASH,
@@ -59,11 +59,11 @@ describe('CliRoutingCliRouteProvider', () => {
             description: 'Get the application version',
             arguments: [],
             options: [
-                ['short', 'Output the version number only', '', ['s']],
-                ['plain', 'Output version info without the banner', '', ['p']],
+                ['short', 'Output the version number only', ''],
+                ['plain', 'Output version info without the banner', ''],
             ],
         },
-    ])('declares what the help page prints for $name', (expected) => {
+    ])('declares the texts and the names of $name', (expected) => {
         const routes = new CliRoutingCliRouteProvider().getRoutes().filter((r) => r.getName() === expected.name);
 
         expect(
@@ -71,11 +71,16 @@ describe('CliRoutingCliRouteProvider', () => {
                 name: r.getName(),
                 description: r.getDescription(),
                 arguments: r.getArguments().map((a) => [a.getName(), a.getDescription()]),
-                options: r
-                    .getOptions()
-                    .map((o) => [o.getName(), o.getDescription(), o.getValueDisplayName(), o.getShortNames()]),
+                options: r.getOptions().map((o) => [o.getName(), o.getDescription(), o.getValueDisplayName()]),
             })),
         ).toStrictEqual([expected]);
+    });
+
+    it('gives the namespace and the plain option a short name', () => {
+        const options = new CliRoutingCliRouteProvider().getRoutes().flatMap((r) => r.getOptions());
+
+        expect(options.find((o) => o.getName() === 'namespace')?.getShortNames()).toStrictEqual(['n']);
+        expect(options.find((o) => o.getName() === 'plain')?.getShortNames()).toStrictEqual(['p']);
     });
 
     it('declares no middleware and no default value', () => {
