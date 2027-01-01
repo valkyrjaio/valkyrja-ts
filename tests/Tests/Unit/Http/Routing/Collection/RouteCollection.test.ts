@@ -160,7 +160,13 @@ describe('RouteCollection', () => {
             'users.index',
             'users.show',
         ]);
-        expect(Object.keys(collection.getAll(RequestMethod.GET))).toStrictEqual(['users.index']);
-        expect(collection.getAll(RequestMethod.PUT)).toStrictEqual({});
+    });
+
+    it('lists the static routes alone of one method', () => {
+        const collection = collectionWithRoutes();
+
+        expect(Object.keys(collection.getAll(RequestMethod.GET))).toStrictEqual(['users.index', 'any.route']);
+        expect(Object.keys(collection.getAll(RequestMethod.DELETE))).toStrictEqual(['any.route']);
+        expect(new RouteCollection().getAll(RequestMethod.GET)).toStrictEqual({});
     });
 });
