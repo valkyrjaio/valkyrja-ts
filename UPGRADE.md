@@ -19,7 +19,7 @@ This change affects an application that has middleware for `RouteMatched`,
 stages. It also affects an application that calls one of their publishers.
 
 1. Replace each name in the table below.
-2. Replace a service id that your code writes as a string. The id of each of the three
+2. Replace a service id that your code writes as a string. The id of each of these
    handlers now starts with `Valkyrja.Http.Routing.Middleware.Handler`, and it started
    with `Valkyrja.Http.Middleware.Handler`.
 3. Replace a call to `publishRouteMatchedHandler()`, `publishRouteNotMatchedHandler()`
