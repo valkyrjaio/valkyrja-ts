@@ -36,6 +36,7 @@ describe('App', () => {
     it.each([
         ['America/Denver', 'America/Denver'],
         ['america/denver', 'America/Denver'],
+        ['America/Port-au-Prince', 'America/Port-au-Prince'],
         ['UTC', 'UTC'],
     ])('start sets the timezone %s', (timezone, expected) => {
         App.start(withTimezone(timezone));
@@ -50,6 +51,19 @@ describe('App', () => {
         expect(start).toThrow(ApplicationInvalidTimezoneIdException);
         expect(start).toThrow(`Timezone id \`${timezone}\` does not exist.`);
         expect(process.env['TZ']).toBe('Asia/Tokyo');
+    });
+
+    it('start keeps the error of the runtime as the cause', () => {
+        let thrown: unknown;
+
+        try {
+            App.start(withTimezone('Not/AZone'));
+        } catch (error) {
+            thrown = error;
+        }
+
+        expect(thrown).toBeInstanceOf(ApplicationInvalidTimezoneIdException);
+        expect((thrown as Error).cause).toBeInstanceOf(RangeError);
     });
 
     it('app does not set the timezone', () => {
