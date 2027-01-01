@@ -369,10 +369,13 @@ nodeResponse.end(body.getBytes());
 This change affects an application that reads a repeated name, that builds a
 `QueryParamCollection`, a `ParsedBodyParamCollection` or a `CookieParamCollection`, or
 that calls `getAll()`, `getOnly()`, `getAllExcept()`, `with()` or `withAdded()` of one.
-It also affects an application that calls `CookieFactory.parseCookieHeader()`.
+It also affects an application that calls `CookieFactory.parseCookieHeader()`, or that has
+its own implementation of `QueryParamCollectionContract`,
+`ParsedBodyParamCollectionContract` or `CookieParamCollectionContract`.
 
 `get()` now always gives a string, which is the first value of the name. Version 26 gave
-an array for a repeated name of the query or of the parsed body.
+an array for a repeated name of the query or of the parsed body, and the last value of a
+repeated cookie.
 
 1. Read a repeated name with the new `getValues()`, which gives every value of the name.
 2. Pass a list of strings for each name to the constructor, to `with()` and to
@@ -381,6 +384,8 @@ an array for a repeated name of the query or of the parsed body.
    `CookieFactory.parseCookieHeader()`.
 4. Use `getValues()` of the collection in place of a struct for a field that repeats. A
    struct of the query or of the parsed body reads the first value of each field.
+5. Add `getValues()` to your own implementation, and change the types of the other
+   methods.
 
 `withAdded()` now appends the values of a name that exists. Version 26 replaced the value.
 
