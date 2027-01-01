@@ -555,6 +555,47 @@ describe('ChildContainer', () => {
             expect(received).toStrictEqual([['first', 2]]);
         });
 
+        it.each([
+            ['a service', 'Echo'],
+            ['an alias', 'echoAlias'],
+        ])('passes the arguments of the caller to %s of its own', (_kind, id) => {
+            const received: unknown[] = [];
+            const request = new ChildContainer(boot(), new ContainerData());
+            request.bind('Echo', (c, args) => {
+                received.push(args);
+
+                return ServiceFixture.make(c);
+            });
+            request.bindAlias('echoAlias', 'Echo');
+
+            request.get(id, ['first', 2]);
+
+            expect(received).toStrictEqual([['first', 2]]);
+        });
+
+        it('passes the arguments of the caller to the target of a parent alias that it publishes itself', () => {
+            const received: unknown[] = [];
+            const booted = boot();
+            booted.setFromData(
+                new ContainerData({
+                    deferredCallback: {
+                        Echo: (container) =>
+                            void container.bind('Echo', (c, args) => {
+                                received.push(args);
+
+                                return ServiceFixture.make(c);
+                            }),
+                    },
+                }),
+            );
+            booted.bindAlias('echoAlias', 'Echo');
+
+            new ChildContainer(booted, booted.getData()).get('echoAlias', ['first', 2]);
+
+            expect(booted.isPublished('Echo')).toBe(false);
+            expect(received).toStrictEqual([['first', 2]]);
+        });
+
         it('gives the factory of a singleton no arguments', () => {
             const received: unknown[] = [];
             const request = new ChildContainer(boot(), new ContainerData());

@@ -266,11 +266,21 @@ describe('Container', () => {
         container.bindAlias('keptAlias', 'KeptService');
         container.register(new PublishingProviderFixture());
         container.bind('Replaced', (c) => ServiceFixture.make(c));
+        container.setFromData(
+            new ContainerData({
+                deferredCallback: { Published: (c) => void c.bind('Published', (c) => ServiceFixture.make(c)) },
+            }),
+        );
 
         const incoming = new Container();
         incoming.bindSingleton('NewSingleton', (c) => SingletonFixture.make(c));
         incoming.bind('Replaced', (c) => SingletonFixture.make(c));
         incoming.register(new ProviderFixture());
+        incoming.setFromData(
+            new ContainerData({
+                deferredCallback: { Published: (c) => void c.bind('Published', (c) => SingletonFixture.make(c)) },
+            }),
+        );
         container.setFromData(incoming.getData());
 
         expect(container.isSingletonBinding('KeptSingleton')).toBe(true);
@@ -279,6 +289,7 @@ describe('Container', () => {
         expect(container.isDeferred(PublishingProviderFixture.PROVIDED_ID)).toBe(true);
         expect(container.isDeferred(ProviderFixture.PROVIDED_ID)).toBe(true);
         expect(container.getService('Replaced')).toBeInstanceOf(SingletonFixture);
+        expect(container.getService('Published')).toBeInstanceOf(SingletonFixture);
     });
 
     it('constructs from existing data', () => {
