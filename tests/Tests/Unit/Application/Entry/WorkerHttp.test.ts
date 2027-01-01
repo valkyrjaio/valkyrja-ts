@@ -139,4 +139,35 @@ describe('WorkerHttp', () => {
 
         expect(result).toBe(app);
     });
+
+    it('answers 400 to a request with an invalid host', () => {
+        const response = new NodeServerResponseFixture();
+
+        WorkerHttp.handle(
+            app,
+            new ContainerData(),
+            NodeServerRequestFixture.make('/', 'GET', { host: 'a:99999' }),
+            response.asServerResponse(),
+        );
+
+        expect(response.statusCode).toBe(400);
+        expect(response.headers).toStrictEqual({ connection: 'close' });
+        expect(response.ended).toBe(true);
+    });
+
+    it('throws an error that is not about the request', () => {
+        const error = new Error('Failure');
+        vi.spyOn(WorkerHttp, 'getRequest').mockImplementation(() => {
+            throw error;
+        });
+
+        expect(() => {
+            WorkerHttp.handle(
+                app,
+                new ContainerData(),
+                nodeRequest,
+                new NodeServerResponseFixture().asServerResponse(),
+            );
+        }).toThrow(error);
+    });
 });

@@ -63,7 +63,20 @@ static handle(
     nodeRequest: IncomingMessage,
     nodeResponse: ServerResponse,
 ): void {
-    const request = this.getRequest(nodeRequest);
+    let request: ServerRequestContract;
+
+    try {
+        request = this.getRequest(nodeRequest);
+    } catch (error) {
+        if (!(error instanceof HttpInvalidArgumentException)) {
+            throw error;
+        }
+
+        this.handleInvalidRequest(nodeResponse);
+
+        return;
+    }
+
     const childContainer = this.getChildContainer(app, data);
     const childApp = this.getChildApplication(app, childContainer);
 
@@ -71,6 +84,9 @@ static handle(
     this.handleRequest(childContainer, request, nodeResponse);
 }
 ```
+
+`handleInvalidRequest()` answers 400 when the request is not valid, such as a
+request with the host `a:99999`. `Http` does the same.
 
 The child container keeps request state out of the parent. See
 [Container](../Container/README.md) for the resolution order and for what the

@@ -11,6 +11,8 @@ import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 
 import { App } from './Abstract/App.ts';
 import { HttpServerServiceId } from '../../Http/Server/Constant/HttpServerServiceId.ts';
+import { HttpInvalidArgumentException } from '../../Http/Throwable/Exception/Abstract/HttpInvalidArgumentException.ts';
+import { StatusCode } from '../../Http/Message/Enum/StatusCode.ts';
 import { RequestFactory } from '../../Http/Message/Request/Factory/RequestFactory.ts';
 
 import type { HttpConfigContract } from '../Data/Contract/HttpConfigContract.ts';
@@ -27,6 +29,20 @@ export class Http extends App {
     }
 
     static handle(config: HttpConfigContract, nodeRequest: IncomingMessage, nodeResponse: ServerResponse): void {
+        let request: ServerRequestContract;
+
+        try {
+            request = this.getRequest(nodeRequest);
+        } catch (error) {
+            if (!(error instanceof HttpInvalidArgumentException)) {
+                throw error;
+            }
+
+            this.handleInvalidRequest(nodeResponse);
+
+            return;
+        }
+
         const app = this.start(config);
         const container = app.getContainer();
 
@@ -34,11 +50,19 @@ export class Http extends App {
 
         const handler = container.getSingleton<RequestHandlerContract>(HttpServerServiceId.RequestHandlerContract);
 
-        handler.run(this.getRequest(nodeRequest), nodeResponse);
+        handler.run(request, nodeResponse);
     }
 
     static getRequest(nodeRequest: IncomingMessage): ServerRequestContract {
         return RequestFactory.fromNodeRequest(nodeRequest);
+    }
+
+    /**
+     * Handle a node request that is not a valid request.
+     */
+    static handleInvalidRequest(nodeResponse: ServerResponse): void {
+        nodeResponse.writeHead(StatusCode.BAD_REQUEST, { connection: 'close' });
+        nodeResponse.end();
     }
 
     /**

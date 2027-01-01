@@ -12,9 +12,9 @@ import type { IncomingMessage } from 'node:http';
  * Builds a minimal native {@link IncomingMessage} double for driving the entry points without a live socket.
  */
 export class NodeServerRequestFixture {
-    static make(url: string = '/', method: string = 'GET'): IncomingMessage {
+    static make(url: string = '/', method: string = 'GET', headers: Record<string, string> = {}): IncomingMessage {
         return {
-            headers: {},
+            headers,
             url,
             method,
             httpVersion: '1.1',
