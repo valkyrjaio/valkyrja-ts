@@ -12,7 +12,7 @@ export abstract class CookieFactory {
     static parseCookieHeader(cookieHeader: string): Record<string, string> {
         const cookies: Record<string, string> = {};
         const pattern =
-            /(?:^[\n]?[ \t]*|;[ ])(?<name>[!#$%&'*+\-.0-9A-Z^_`a-z|~]+)=(?<DQUOTE>"?)(?<value>[\x21\x23-\x2b\x2d-\x3a\x3c-\x5b\x5d-\x7e]*)(?<DQCLOSE>"?)(?=[\n]?[ \t]*$|;[ ])/g;
+            /(?:^[\n]?[ \t]*|;[ ])(?<name>[!#$%&'*+\-.0-9A-Z^_`a-z|~]+)=(?<DQUOTE>"?)(?<value>[\x21\x23-\x2b\x2d-\x3a\x3c-\x5b\x5d-\x7e]*)\k<DQUOTE>(?=[\n]?[ \t]*$|;[ ])/g;
         let match: RegExpExecArray | null;
         while ((match = pattern.exec(cookieHeader)) !== null) {
             // The pattern only matches when both named groups are present, and `name` requires at

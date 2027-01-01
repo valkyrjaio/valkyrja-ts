@@ -34,6 +34,13 @@ describe('CookieFactory', () => {
         expect(CookieFactory.parseCookieHeader(header)).toStrictEqual(cookies);
     });
 
+    it.each([
+        ['that never closes', 'a="b'],
+        ['that never opens', 'a=b"'],
+    ])('skips a cookie with a quote %s', (_, pair) => {
+        expect(CookieFactory.parseCookieHeader(`${pair}; c="d"`)).toStrictEqual({ c: 'd' });
+    });
+
     it('converts a cookie map back into a header string', () => {
         expect(CookieFactory.convertCookieArrayToHeaderString({ session: 'abc', theme: 'dark' })).toBe(
             'session=abc; theme=dark',
