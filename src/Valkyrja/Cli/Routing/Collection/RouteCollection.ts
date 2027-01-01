@@ -12,25 +12,26 @@ import { CliRoutingData } from '../Data/CliRoutingData.ts';
 import { CliRoutingInvalidRouteNameException } from '../Throwable/Exception/CliRoutingInvalidRouteNameException.ts';
 
 export class RouteCollection implements RouteCollectionContract {
-    protected routes: Record<string, () => RouteContract> = {};
+    // A Map, not an object, because an object has members of its own, such as `constructor`.
+    protected routes = new Map<string, () => RouteContract>();
 
     getData(): CliRoutingData {
-        return new CliRoutingData(this.routes);
+        return new CliRoutingData(Object.fromEntries(this.routes));
     }
 
     setFromData(data: CliRoutingData): void {
-        this.routes = data.routes;
+        this.routes = new Map(Object.entries(data.routes));
     }
 
     add(...commands: RouteContract[]): this {
         for (const command of commands) {
-            this.routes[command.getName()] = () => command;
+            this.routes.set(command.getName(), () => command);
         }
         return this;
     }
 
     get(name: string): RouteContract {
-        const route = this.routes[name];
+        const route = this.routes.get(name);
 
         if (route !== undefined) {
             return this.ensureRoute(route);
@@ -40,14 +41,14 @@ export class RouteCollection implements RouteCollectionContract {
     }
 
     has(name: string): boolean {
-        return name in this.routes;
+        return this.routes.has(name);
     }
 
-    all(): Record<string, RouteContract> {
-        const result: Record<string, RouteContract> = {};
+    all(): Map<string, RouteContract> {
+        const result = new Map<string, RouteContract>();
 
-        for (const [name, route] of Object.entries(this.routes)) {
-            result[name] = this.ensureRoute(route);
+        for (const [name, route] of this.routes) {
+            result.set(name, this.ensureRoute(route));
         }
 
         return result;

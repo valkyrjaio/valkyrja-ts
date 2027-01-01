@@ -141,7 +141,7 @@ export class RouteVectorFixture {
     /**
      * Project routes to the name of each one, in order.
      */
-    static projectRoutes(routes: Record<string, RouteContract>): string[] {
-        return Object.values(routes).map((route) => route.getName());
+    static projectRoutes(routes: Map<string, RouteContract>): string[] {
+        return [...routes.values()].map((route) => route.getName());
     }
 }

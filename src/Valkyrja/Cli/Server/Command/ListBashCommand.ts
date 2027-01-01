@@ -26,7 +26,7 @@ export class ListBashCommand {
 
     run(): OutputContract {
         const output = this.outputFactory.createOutput();
-        let routes = Object.values(this.collection.all());
+        let routes = [...this.collection.all().values()];
         let colonAt: number | false = false;
 
         const namespace = this.route.getArgumentValue('namespace');

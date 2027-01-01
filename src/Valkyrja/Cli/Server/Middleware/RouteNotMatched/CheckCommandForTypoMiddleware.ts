@@ -43,7 +43,7 @@ export class CheckCommandForTypoMiddleware implements RouteNotMatchedMiddlewareC
 
     protected checkCommandNameForTypo(input: InputContract, output: OutputContract): RouteContract | OutputContract {
         const name = input.getCommandName();
-        const commands = Object.values(this.collection.all()).filter((command) => {
+        const commands = [...this.collection.all().values()].filter((command) => {
             const percent = this.similarText(command.getName(), name);
             return percent >= 60;
         });
