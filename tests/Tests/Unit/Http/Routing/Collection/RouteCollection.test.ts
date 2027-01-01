@@ -85,6 +85,19 @@ describe('RouteCollection', () => {
         expect(collection.getAll(RequestMethod.GET)).toHaveProperty('users.index');
     });
 
+    it('lists the paths of every method, when some methods have none', () => {
+        const collection = new RouteCollection();
+        collection.add(new Route('/users', 'users.index', handler, [RequestMethod.GET]));
+        collection.add(new Route('/posts', 'posts.create', handler, [RequestMethod.POST]));
+        collection.add(new DynamicRoute('/posts/{id}', 'posts.show', '/a', [], handler, [RequestMethod.GET]));
+
+        expect(collection.getPaths(RequestMethod.ANY)).toStrictEqual({
+            '/users': 'users.index',
+            '/posts': 'posts.create',
+            '/posts/{id}': 'posts.show',
+        });
+    });
+
     it('returns an empty record for a method with no registered paths', () => {
         const collection = new RouteCollection();
         collection.add(new Route('/users', 'users.index', handler, [RequestMethod.GET]));
@@ -145,5 +158,28 @@ describe('RouteCollection', () => {
         expect(collection.hasPath('/direct', RequestMethod.ANY)).toBe(false);
         expect(collection.hasPath('/direct', RequestMethod.GET)).toBe(false);
         expect(collection.hasPath('/direct/{id}', RequestMethod.ANY)).toBe(false);
+    });
+
+    it('lists every route of any method, also when two routes share a path', () => {
+        const collection = new RouteCollection();
+        collection.add(new Route('/users', 'users.index', handler, [RequestMethod.HEAD, RequestMethod.GET]));
+        collection.add(new Route('/users', 'users.create', handler, [RequestMethod.POST]));
+        collection.add(new DynamicRoute('/users/{id}', 'users.show', '/a', [], handler, [RequestMethod.GET]));
+        collection.add(new DynamicRoute('/users/{id}', 'users.delete', '/b', [], handler, [RequestMethod.DELETE]));
+
+        expect(Object.keys(collection.getAll(RequestMethod.ANY)).sort()).toStrictEqual([
+            'users.create',
+            'users.delete',
+            'users.index',
+            'users.show',
+        ]);
+    });
+
+    it('lists the static routes alone of one method', () => {
+        const collection = collectionWithRoutes();
+
+        expect(Object.keys(collection.getAll(RequestMethod.GET))).toStrictEqual(['users.index', 'any.route']);
+        expect(Object.keys(collection.getAll(RequestMethod.DELETE))).toStrictEqual(['any.route']);
+        expect(new RouteCollection().getAll(RequestMethod.GET)).toStrictEqual({});
     });
 });
