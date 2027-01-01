@@ -104,4 +104,10 @@ describe('ArgumentParameter', () => {
         expect(withValue.isProvided()).toBe(true);
         expect(withValue.hasFirstValue()).toBe(true);
     });
+
+    it('names the parameter in each validation error', () => {
+        const parameter = new ArgumentParameter('source', 'description');
+
+        expect(() => parameter.withMode(ArgumentMode.REQUIRED).validateValues()).toThrow('source');
+    });
 });

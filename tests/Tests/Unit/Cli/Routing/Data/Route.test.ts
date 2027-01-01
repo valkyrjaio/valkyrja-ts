@@ -158,4 +158,54 @@ describe('Route', () => {
         expect(provided.getArgumentValue('namespace', 'all')).toBe('db:');
         expect(provided.getArgumentValue('namespace')).toBe('db:');
     });
+
+    it('has no arguments and no options until it declares them', () => {
+        const route = new Route('build', 'desc', handler);
+
+        expect(route.hasArguments()).toBe(false);
+        expect(route.getArguments()).toStrictEqual([]);
+        expect(route.hasOptions()).toBe(false);
+        expect(route.getOptions()).toStrictEqual([]);
+    });
+
+    it('reads the argument of the name that the caller gives', () => {
+        const route = new Route('copy', 'desc', handler).withArguments(
+            new ArgumentParameter('source', 's'),
+            new ArgumentParameter('target', 't').withArguments(new Argument('b')),
+        );
+
+        expect(route.hasArgument('source')).toBe(true);
+        expect(route.hasArgument('missing')).toBe(false);
+        expect(route.getArgument('target').getDescription()).toBe('t');
+        expect(route.hasProvidedArgument('source')).toBe(false);
+        expect(route.hasProvidedArgument('target')).toBe(true);
+        expect(route.getArgumentValue('source', 'none')).toBe('none');
+        expect(route.getArgumentValue('target', 'none')).toBe('b');
+        expect(() => route.getArgument('missing')).toThrow('`missing`');
+    });
+
+    it('reads the option of the name that the caller gives', () => {
+        const route = new Route('list', 'desc', handler).withOptions(
+            new OptionParameter('namespace', 'n'),
+            new OptionParameter('format', 'f').withOptions(new Option('format', 'csv')),
+        );
+
+        expect(route.hasOption('namespace')).toBe(true);
+        expect(route.hasOption('missing')).toBe(false);
+        expect(route.getOption('format').getDescription()).toBe('f');
+        expect(route.hasProvidedOption('namespace')).toBe(false);
+        expect(route.hasProvidedOption('format')).toBe(true);
+        expect(route.getOptionValue('namespace', 'none')).toBe('none');
+        expect(route.getOptionValue('format', 'none')).toBe('csv');
+        expect(() => route.getOption('missing')).toThrow('`missing`');
+    });
+
+    it('has no middleware by default', () => {
+        const route = new Route('name', 'description', handler);
+
+        expect(route.getRouteMatchedMiddleware()).toStrictEqual([]);
+        expect(route.getRouteDispatchedMiddleware()).toStrictEqual([]);
+        expect(route.getThrowableCaughtMiddleware()).toStrictEqual([]);
+        expect(route.getProcessExitingMiddleware()).toStrictEqual([]);
+    });
 });

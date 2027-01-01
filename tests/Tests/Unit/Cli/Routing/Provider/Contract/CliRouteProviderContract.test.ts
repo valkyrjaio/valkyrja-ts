@@ -18,5 +18,6 @@ describe('CliRouteProviderContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(CliRouteProviderContract.instanceOf(null)).toBe(false);
         expect(CliRouteProviderContract.instanceOf({})).toBe(false);
+        expect(CliRouteProviderContract.instanceOf('getRoutes')).toBe(false);
     });
 });

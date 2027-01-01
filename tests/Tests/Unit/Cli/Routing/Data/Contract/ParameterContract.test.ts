@@ -18,5 +18,6 @@ describe('ParameterContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(ParameterContract.instanceOf(null)).toBe(false);
         expect(ParameterContract.instanceOf({})).toBe(false);
+        expect(ParameterContract.instanceOf('getName')).toBe(false);
     });
 });

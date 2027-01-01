@@ -21,4 +21,14 @@ describe('QuietOptionParameter', () => {
         expect(parameter.getShortNames()).toStrictEqual([OptionShortName.QUIET]);
         expect(parameter.getValueMode()).toBe(OptionValueMode.NONE);
     });
+
+    it('describes itself on the help page and carries no value', () => {
+        const parameter = new QuietOptionParameter();
+
+        expect(parameter.getDescription()).toBe('Output is suppressed, except for errors.');
+        expect(parameter.getValueDisplayName()).toBe('');
+        expect(parameter.getDefaultValue()).toBe('');
+        expect(parameter.getValidValues()).toStrictEqual([]);
+        expect(parameter.isProvided()).toBe(false);
+    });
 });

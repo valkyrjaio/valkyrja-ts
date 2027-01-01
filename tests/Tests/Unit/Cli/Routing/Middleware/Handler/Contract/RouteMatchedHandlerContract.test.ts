@@ -18,5 +18,6 @@ describe('RouteMatchedHandlerContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(RouteMatchedHandlerContract.instanceOf(null)).toBe(false);
         expect(RouteMatchedHandlerContract.instanceOf({})).toBe(false);
+        expect(RouteMatchedHandlerContract.instanceOf('routeMatched')).toBe(false);
     });
 });

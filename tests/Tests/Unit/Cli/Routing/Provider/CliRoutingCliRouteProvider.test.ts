@@ -37,6 +37,72 @@ describe('CliRoutingCliRouteProvider', () => {
         expect(names).toContain(CliCommandName.VERSION);
     });
 
+    it.each([
+        {
+            name: CliCommandName.HELP,
+            description: 'Help for a command',
+            arguments: [],
+            options: [['command', 'The name of the command to get help for', 'command']],
+        },
+        {
+            name: CliCommandName.LIST,
+            description: 'List all commands',
+            arguments: [],
+            options: [['namespace', 'An optional namespace to filter commands by', 'namespace']],
+        },
+        {
+            name: CliCommandName.LIST_BASH,
+            description: 'List all commands for bash completion',
+            arguments: [
+                ['applicationName', 'The application name'],
+                ['namespace', 'An optional namespace to filter commands by'],
+            ],
+            options: [],
+        },
+        {
+            name: CliCommandName.VERSION,
+            description: 'Get the application version',
+            arguments: [],
+            options: [
+                ['short', 'Output the version number only', ''],
+                ['plain', 'Output version info without the banner', ''],
+            ],
+        },
+    ])('declares the texts and the names of $name', (expected) => {
+        const routes = new CliRoutingCliRouteProvider().getRoutes().filter((r) => r.getName() === expected.name);
+
+        expect(
+            routes.map((r) => ({
+                name: r.getName(),
+                description: r.getDescription(),
+                arguments: r.getArguments().map((a) => [a.getName(), a.getDescription()]),
+                options: r.getOptions().map((o) => [o.getName(), o.getDescription(), o.getValueDisplayName()]),
+            })),
+        ).toStrictEqual([expected]);
+    });
+
+    it('gives the namespace and the plain option a short name', () => {
+        const options = new CliRoutingCliRouteProvider().getRoutes().flatMap((r) => r.getOptions());
+
+        expect(options.find((o) => o.getName() === 'namespace')?.getShortNames()).toStrictEqual(['n']);
+        expect(options.find((o) => o.getName() === 'plain')?.getShortNames()).toStrictEqual(['p']);
+    });
+
+    it('declares no middleware and no default value', () => {
+        for (const r of new CliRoutingCliRouteProvider().getRoutes()) {
+            expect(r.getRouteMatchedMiddleware()).toStrictEqual([]);
+            expect(r.getRouteDispatchedMiddleware()).toStrictEqual([]);
+            expect(r.getThrowableCaughtMiddleware()).toStrictEqual([]);
+            expect(r.getProcessExitingMiddleware()).toStrictEqual([]);
+            expect(
+                r
+                    .getOptions()
+                    .map((o) => o.getDefaultValue())
+                    .join(''),
+            ).toBe('');
+        }
+    });
+
     it('provides help text for every route', () => {
         for (const r of new CliRoutingCliRouteProvider().getRoutes()) {
             expect(r.getHelpTextMessage().getText()).not.toBe('');

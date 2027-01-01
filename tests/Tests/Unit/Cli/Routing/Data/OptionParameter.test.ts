@@ -161,4 +161,15 @@ describe('OptionParameter', () => {
         expect(withValue.isProvided()).toBe(true);
         expect(withValue.hasFirstValue()).toBe(true);
     });
+
+    it('names the parameter in each validation error', () => {
+        const parameter = new OptionParameter('source', 'description');
+
+        expect(() => parameter.withMode(OptionMode.REQUIRED).validateValues()).toThrow('source');
+
+        const flag = parameter.withValueMode(OptionValueMode.NONE);
+
+        expect(() => flag.withOptions(new Option('source', 'a'))).toThrow('source');
+        expect(() => flag.withAddedOptions(new Option('source', 'a'))).toThrow('source');
+    });
 });
