@@ -160,8 +160,9 @@ dispatcher.dispatchById('app.user.registered', [user]);
 The dispatcher calls `container.get(eventId, args)`. The container must hold a
 binding for that id.
 
-Warning: `dispatchById()` throws `EventInvalidEventException` when the container
-returns a value that is not an event. The message reads
+Warning: `dispatchById()` and `dispatchByIdIfHasListeners()` throw
+`EventInvalidEventException` when the container returns a value that is not an event,
+or an event with another id. The message reads
 ``Service with `<id>` is not an event``.
 
 The dispatcher passes the argument list on to the event, when the event accepts
@@ -327,9 +328,9 @@ listener provider, no CLI route provider, and no HTTP route provider.
 
 ## Exceptions
 
-| Class                        | Extends                         | Thrown when                                            |
-| :--------------------------- | :------------------------------ | :----------------------------------------------------- |
-| `EventInvalidEventException` | `EventInvalidArgumentException` | `dispatchById()` resolves a value that is not an event |
+| Class                        | Extends                         | Thrown when                                                       |
+| :--------------------------- | :------------------------------ | :---------------------------------------------------------------- |
+| `EventInvalidEventException` | `EventInvalidArgumentException` | A dispatch by id resolves a value that is not the event of the id |
 
 `EventInvalidEventException` keeps the id on a `readonly` property, so a caller
 reads which id failed.

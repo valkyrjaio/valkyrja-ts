@@ -259,6 +259,19 @@ describe('EventDispatcher', () => {
         expect(() => dispatcher.dispatchById('Not.An.Event')).toThrow(EventInvalidEventException);
     });
 
+    it.each([
+        ['dispatchById', (d: EventDispatcher, id: string): unknown => d.dispatchById(id)],
+        ['dispatchByIdIfHasListeners', (d: EventDispatcher, id: string): unknown => d.dispatchByIdIfHasListeners(id)],
+    ])('%s throws when the container resolves an event with another id', (_operation, dispatch) => {
+        const container = new Container();
+
+        container.bind('Another.Event', () => new EventFixture());
+
+        expect(() => dispatch(new EventDispatcher(new ListenerCollection(), container), 'Another.Event')).toThrow(
+            new EventInvalidEventException('Another.Event'),
+        );
+    });
+
     it('dispatchByIdIfHasListeners runs the listeners only when the event id has some', () => {
         const collection = new ListenerCollection();
         const dispatcher = new EventDispatcher(collection, makeContainer());

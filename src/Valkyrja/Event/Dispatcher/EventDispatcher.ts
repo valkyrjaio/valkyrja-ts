@@ -80,7 +80,7 @@ export class EventDispatcher implements EventDispatcherContract {
     protected getEventFromId(eventId: string, args: unknown[]): EventContract {
         const resolved: unknown = this.container.get(eventId, args);
 
-        if (!EventContract.instanceOf(resolved)) {
+        if (!EventContract.instanceOf(resolved) || resolved.getEventId() !== eventId) {
             throw new EventInvalidEventException(eventId);
         }
 
