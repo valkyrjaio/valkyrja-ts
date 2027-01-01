@@ -7,7 +7,16 @@
  */
 
 import { access, copyFile, rename, unlink } from 'node:fs/promises';
-import { createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import {
+    createWriteStream,
+    existsSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    rmSync,
+    statSync,
+    writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -19,6 +28,7 @@ import { UploadedFileAlreadyMovedException } from '../../../../../../src/Valkyrj
 import { UploadedFileInvalidDirectoryException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileInvalidDirectoryException.ts';
 import { UploadedFileInvalidUploadedFileException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileInvalidUploadedFileException.ts';
 import { UploadedFileMoveFailureException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileMoveFailureException.ts';
+import { UploadedFileUnableToReadFileException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileUnableToReadFileException.ts';
 import { UploadedFileUnableToWriteFileException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileUnableToWriteFileException.ts';
 import { UploadError } from '../../../../../../src/Valkyrja/Http/Message/File/Enum/UploadError.ts';
 import { UploadedFileUploadErrorException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileUploadErrorException.ts';
@@ -63,13 +73,8 @@ function fakeWriter(failOnWrite = false): unknown {
 
             return this;
         },
-        write(): void {
-            if (failOnWrite) {
-                listeners['error']?.();
-            }
-        },
         end(): void {
-            listeners['finish']?.();
+            listeners[failOnWrite ? 'error' : 'finish']?.();
         },
     };
 }
@@ -111,10 +116,37 @@ describe('UploadedFile', () => {
         expect(file.getClientMediaType()).toBe('image/png');
     });
 
-    it('lazily builds a stream from the file and returns a provided stream', () => {
-        const fromFile = new UploadedFile('/tmp/upload');
-        expect(fromFile.getStream()).toBeInstanceOf(Stream);
+    it('streams the bytes of the file', () => {
+        const directory = mkdtempSync(join(tmpdir(), 'valkyrja-upload-'));
+        const path = join(directory, 'upload');
+        const bytes = Buffer.from([0x89, 0x50, 0xff, 0x00, 0x0a]);
 
+        try {
+            writeFileSync(path, bytes);
+            const file = new UploadedFile(path);
+            const stream = file.getStream();
+
+            expect(file.getStream()).toBe(stream);
+            expect(stream.getSize()).toBe(5);
+            expect(stream.detach()).toStrictEqual(bytes);
+        } finally {
+            rmSync(directory, { recursive: true });
+        }
+    });
+
+    it('throws when the file cannot be read', () => {
+        expect(() => new UploadedFile('/missing/upload').getStream()).toThrow(
+            new UploadedFileUnableToReadFileException('The uploaded file `/missing/upload` cannot be read'),
+        );
+    });
+
+    it('gives the cause of a file that cannot be read', () => {
+        expect(() => new UploadedFile('/missing/upload').getStream()).toThrow(
+            expect.objectContaining({ cause: expect.objectContaining({ code: 'ENOENT' }) as unknown }),
+        );
+    });
+
+    it('returns a provided stream', () => {
         const provided = new Stream('data');
         expect(new UploadedFile(null, provided).getStream()).toBe(provided);
     });
@@ -186,6 +218,39 @@ describe('UploadedFile', () => {
 
         expect(createWriteStreamMock).toHaveBeenCalledWith('/tmp/target/file.txt');
         expect(renameMock).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['bytes that are not text', Buffer.from([0x89, 0x50, 0xff, 0x00, 0x0a])],
+        ['long text with wide characters', Buffer.from(`a${'é'.repeat(3000)}`)],
+    ])('writes the same bytes that the stream holds: %s', async (_case, bytes) => {
+        const end = vi.fn();
+        const writer = fakeWriter() as { end: () => void };
+        const finish = writer.end.bind(writer);
+        writer.end = end.mockImplementation(finish);
+        createWriteStreamMock.mockReturnValue(writer as never);
+
+        await new UploadedFile(null, new Stream(bytes)).moveTo('/tmp/target/file.png');
+
+        expect(end).toHaveBeenCalledExactlyOnceWith(bytes);
+    });
+
+    it('throws when the stream gives no content', async () => {
+        const stream = new Stream('data');
+        vi.spyOn(stream, 'detach').mockReturnValue(null);
+
+        await expect(new UploadedFile(null, stream).moveTo('/tmp/target/file.txt')).rejects.toThrow(
+            UploadedFileUnableToReadFileException,
+        );
+    });
+
+    it('keeps the stream for a retry when a write fails', async () => {
+        createWriteStreamMock.mockReturnValueOnce(fakeWriter(true) as never);
+        const file = new UploadedFile(null, new Stream('hello world'));
+
+        await expect(file.moveTo('/tmp/target/file.txt')).rejects.toThrow(UploadedFileUnableToWriteFileException);
+
+        expect(file.getStream().toString()).toBe('hello world');
     });
 
     it('rejects when the write stream errors', async () => {

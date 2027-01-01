@@ -42,6 +42,12 @@ function runStreamVector(input: unknown): unknown[] {
 }
 
 describe('Stream', () => {
+    it('holds the bytes of a buffer', () => {
+        const bytes = Buffer.from([0x89, 0x50, 0xff, 0x00]);
+
+        expect(new Stream(bytes).detach()).toStrictEqual(bytes);
+    });
+
     it('reads its contents and reports its size', () => {
         const stream = new Stream('hello');
 
