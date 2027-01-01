@@ -17,7 +17,7 @@ export class UploadedFileCollection implements UploadedFileCollectionContract {
 
     constructor(files: Record<string, UploadedFileContract[]> = {}) {
         this.validateFiles(files);
-        this.files = files;
+        this.files = this.copyLists(files);
     }
 
     has(key: string): boolean {
@@ -37,21 +37,21 @@ export class UploadedFileCollection implements UploadedFileCollectionContract {
     }
 
     getAll(): Record<string, UploadedFileContract[]> {
-        return { ...this.files };
+        return this.copyLists(this.files);
     }
 
     getOnly(...keys: string[]): Record<string, UploadedFileContract[]> {
-        return Object.fromEntries(Object.entries(this.files).filter(([name]) => keys.includes(name)));
+        return Object.fromEntries(Object.entries(this.getAll()).filter(([name]) => keys.includes(name)));
     }
 
     getAllExcept(...keys: string[]): Record<string, UploadedFileContract[]> {
-        return Object.fromEntries(Object.entries(this.files).filter(([name]) => !keys.includes(name)));
+        return Object.fromEntries(Object.entries(this.getAll()).filter(([name]) => !keys.includes(name)));
     }
 
     with(collection: Record<string, UploadedFileContract[]>): this {
         this.validateFiles(collection);
         const clone = ObjectFactory.clone(this);
-        clone.files = collection;
+        clone.files = this.copyLists(collection);
         return clone;
     }
 
@@ -75,5 +75,12 @@ export class UploadedFileCollection implements UploadedFileCollectionContract {
 
     protected isUploadedFile(file: unknown): boolean {
         return file !== null && typeof file === 'object' && 'getStream' in file;
+    }
+
+    /**
+     * Copy each list, so that a caller cannot change the values of a collection.
+     */
+    protected copyLists(lists: Record<string, UploadedFileContract[]>): Record<string, UploadedFileContract[]> {
+        return Object.fromEntries(Object.entries(lists).map(([name, list]) => [name, [...list]]));
     }
 }

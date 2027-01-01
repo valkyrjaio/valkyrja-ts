@@ -117,6 +117,21 @@ describe('UploadedFileCollection', () => {
         expect(collection.getAll()).toStrictEqual({ avatar: [avatar] });
     });
 
+    it('keeps its files when a caller changes a list', () => {
+        const files = { files: [avatar] };
+        const collection = new UploadedFileCollection(files);
+        const replaced = collection.with(files);
+
+        files.files.pop();
+        collection.getValues('files').pop();
+        collection.getAll()['files']?.pop();
+        collection.getOnly('files')['files']?.pop();
+        collection.getAllExcept('name')['files']?.pop();
+
+        expect(collection.getValues('files')).toStrictEqual([avatar]);
+        expect(replaced.getValues('files')).toStrictEqual([avatar]);
+    });
+
     it('keeps every file of a name', () => {
         const collection = new UploadedFileCollection({ files: [avatar] }).withAdded({ files: [banner] });
 
