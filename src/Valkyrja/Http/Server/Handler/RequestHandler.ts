@@ -33,7 +33,7 @@ import type { RequestHandlerContract } from './Contract/RequestHandlerContract.t
 export class RequestHandler implements RequestHandlerContract {
     constructor(
         protected container: ContainerContract = new Container(),
-        protected router: RouterContract = new Router(),
+        protected router: RouterContract = new Router(container),
         protected requestReceivedHandler: RequestReceivedHandlerContract = new RequestReceivedHandler(),
         protected throwableCaughtHandler: ThrowableCaughtHandlerContract = new ThrowableCaughtHandler(),
         protected sendingResponseHandler: SendingResponseHandlerContract = new SendingResponseHandler(),

@@ -13,6 +13,7 @@ import { Header } from '../../../../../../src/Valkyrja/Http/Message/Header/Heade
 import { HeaderCollection } from '../../../../../../src/Valkyrja/Http/Message/Header/Collection/HeaderCollection.ts';
 import { Response } from '../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
 import { HttpResponseException } from '../../../../../../src/Valkyrja/Http/Message/Throwable/Exception/HttpResponseException.ts';
+import { Route } from '../../../../../../src/Valkyrja/Http/Routing/Data/Route.ts';
 import { RequestHandler } from '../../../../../../src/Valkyrja/Http/Server/Handler/RequestHandler.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 
@@ -110,6 +111,23 @@ describe('RequestHandler', () => {
         expect(response.getStatusCode()).toBe(StatusCode.NOT_FOUND);
         expect(container.getSingleton(Response.name)).toBe(response);
         expect(throwableCaught).toHaveBeenCalledTimes(1);
+    });
+
+    it('gives the default router its own container', () => {
+        class DefaultRouterHandler extends RequestHandler {
+            dispatchRoute(route: Route): ResponseContract {
+                return this.router.dispatchRoute(request, route);
+            }
+        }
+
+        const container = new Container();
+        const routeHandler = vi.fn((): ResponseContract => new Response());
+        const route = new Route('/', 'name', routeHandler);
+
+        new DefaultRouterHandler(container).dispatchRoute(route);
+
+        expect(routeHandler).toHaveBeenCalledWith(container, route);
+        expect(container.getSingleton('RouteContract')).toBe(route);
     });
 
     it('wraps a non-Error throwable in an Error', () => {
