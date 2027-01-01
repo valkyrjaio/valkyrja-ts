@@ -18,5 +18,6 @@ describe('QuestionContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(QuestionContract.instanceOf(null)).toBe(false);
         expect(QuestionContract.instanceOf({})).toBe(false);
+        expect(QuestionContract.instanceOf('ask')).toBe(false);
     });
 });

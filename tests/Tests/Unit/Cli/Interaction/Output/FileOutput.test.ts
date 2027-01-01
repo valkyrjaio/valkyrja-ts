@@ -26,6 +26,10 @@ afterAll(() => {
 });
 
 describe('FileOutput', () => {
+    it('is interactive by default', () => {
+        expect(new FileOutput('/tmp/out.log').isInteractive()).toBe(true);
+    });
+
     it('exposes and clones its filepath', () => {
         const output = new FileOutput('/tmp/out.log');
 
@@ -57,6 +61,17 @@ describe('FileOutput', () => {
         const output = new FileOutput(filepath);
 
         expect(() => output.writeMessage(new Message('hello'))).toThrow(CliInteractionFileWriteException);
+    });
+
+    it('names the file and keeps the cause when a write fails', () => {
+        const filepath = join(directory, 'missing', 'out.log');
+
+        expect(() => new FileOutput(filepath).writeMessage(new Message('hello'))).toThrow(
+            expect.objectContaining({
+                message: expect.stringContaining(filepath) as string,
+                cause: expect.objectContaining({ code: 'ENOENT' }) as unknown,
+            }),
+        );
     });
 
     it('gives a copy made by withFilepath its own written list', () => {

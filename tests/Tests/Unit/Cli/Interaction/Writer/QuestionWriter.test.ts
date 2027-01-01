@@ -54,6 +54,16 @@ describe('QuestionWriter', () => {
         );
     });
 
+    it('writes the question, the allowed responses, the default and the answer', () => {
+        const answer = new Answer('yes', null, false, 'You answered: `%s`', null, ['no']);
+
+        new QuestionWriter().write(new Output(false), stubQuestion({ answer, callable: (output) => output }));
+
+        expect(stdoutSpy.mock.calls.map(([text]) => String(text)).join('')).toBe(
+            'Continue? (`no` or `yes`) [default: "\u001b[33myes\u001b[39m"]:\n> You answered: `yes`\n',
+        );
+    });
+
     it('uses the default answer when the output is not interactive', () => {
         const callable = vi.fn((output: OutputContract) => output);
         const answer = new Answer('yes');

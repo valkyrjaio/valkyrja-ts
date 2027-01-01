@@ -19,6 +19,10 @@ const stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation(() => tru
 afterEach(() => stdoutSpy.mockClear());
 
 describe('StreamOutput', () => {
+    it('is interactive by default', () => {
+        expect(new StreamOutput(new PassThrough()).isInteractive()).toBe(true);
+    });
+
     it('exposes and clones its stream', () => {
         const stream = new PassThrough();
         const output = new StreamOutput(stream);

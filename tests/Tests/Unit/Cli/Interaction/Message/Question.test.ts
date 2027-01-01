@@ -84,6 +84,21 @@ describe('Question', () => {
         expect(new Question('Name?', callable, new Answer('default')).ask().getUserResponse()).toBe('né 日本 🎉');
     });
 
+    it('ask reads one line, and leaves the next one for the next question', () => {
+        feedStdin('first\nsecond\n');
+
+        const question = new Question('Name?', callable, new Answer('default'));
+
+        expect(question.ask().getUserResponse()).toBe('first');
+        expect(question.ask().getUserResponse()).toBe('second');
+    });
+
+    it('ask drops the whitespace around the response', () => {
+        feedStdin('  hello \r\n');
+
+        expect(new Question('Name?', callable, new Answer('default')).ask().getUserResponse()).toBe('hello');
+    });
+
     it('ask returns the original answer for an empty response', () => {
         feedStdin('\n');
 

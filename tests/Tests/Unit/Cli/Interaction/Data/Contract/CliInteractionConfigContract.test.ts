@@ -18,5 +18,6 @@ describe('CliInteractionConfigContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(CliInteractionConfigContract.instanceOf(null)).toBe(false);
         expect(CliInteractionConfigContract.instanceOf({})).toBe(false);
+        expect(CliInteractionConfigContract.instanceOf('isQuiet')).toBe(false);
     });
 });
