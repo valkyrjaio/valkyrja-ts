@@ -230,6 +230,25 @@ const jsonRequest = request.withParsedJson(new ParsedJsonParamCollection(data));
 const params = jsonRequest.getParsedJson();
 ```
 
+#### `UriFactory.fromString()` keeps the path as it is written
+
+In version 26 `UriFactory.fromString()` resolved a dot segment, such as the one in `/a/../b`,
+and it changed a backslash to a slash. It now keeps the dot segment, and it percent-encodes
+the backslash. The uri of a request comes from the same method. A uri with no path, such as
+`http://example.com`, now has an empty path, and in version 26 its path was `/`.
+
+This change affects an application that compares the path of a uri, for example in a
+middleware that protects `/admin`. It also affects a route that opens a file whose name is a
+part of the path. Resolve the path first:
+
+```ts
+// Before
+const path = request.getUri().getPath();
+
+// After
+const path = new URL('http://localhost' + request.getUri().getPath()).pathname;
+```
+
 ### Cli
 
 #### The route stages of the middleware move to `Cli/Routing/Middleware`
