@@ -45,9 +45,11 @@ export class Validator implements ValidatorContract {
         try {
             rule.validate();
         } catch (e) {
-            if (e instanceof ValidationRuleFailureException) {
-                this.errorMessages[subject] = `${subject}: ${e.message}`;
+            if (!(e instanceof ValidationRuleFailureException)) {
+                throw e;
             }
+
+            this.errorMessages[subject] = `${subject}: ${e.message}`;
         }
     }
 }
