@@ -65,7 +65,8 @@ This change affects an application with a route parameter that uses `Regex.VLID`
 `Regex.UUID` or the pattern of one UUID version. Such a route no longer matches these
 values, and the request gets a 404 when no other route matches the path:
 
-- A UUID with a fourth group that does not start with `8`, `9`, `a` or `b`.
+- A UUID with a fourth group that does not start with `8`, `9`, `a` or `b`, in
+  either case.
 - For `Regex.UUID`, a UUID with a version digit outside `1` to `8`. The nil UUID and the
   max UUID are two of them.
 - For `Regex.VLID`, a value with a length that does not belong to its version. Version 1
