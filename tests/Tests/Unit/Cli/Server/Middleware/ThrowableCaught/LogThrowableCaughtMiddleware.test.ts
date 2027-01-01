@@ -22,27 +22,21 @@ const handler = {
 } as unknown as ThrowableCaughtHandlerContract;
 
 describe('LogThrowableCaughtMiddleware', () => {
-    it('logs Errors and non-Errors then continues the chain', () => {
-        const logger = { throwable: vi.fn() } as unknown as LoggerContract;
-        const middleware = new LogThrowableCaughtMiddleware(logger);
-
-        middleware.throwableCaught(new Input('cli', 'build'), new Output(), new Error('boom'), handler);
-        middleware.throwableCaught(new Input('cli', 'build'), new Output(), 'oops', handler);
-
-        expect(logger.throwable).toHaveBeenCalledTimes(2);
-    });
-
-    it('logs the throwable with the name of the command', () => {
+    it.each([
+        ['an error', new Error('boom'), 'boom'],
+        ['a value that is not an error', 'oops', 'oops'],
+    ])('logs %s with the name of the command, then continues the chain', (_kind, throwable, message) => {
         const logger = { throwable: vi.fn() };
-        const throwable = new Error('boom');
+        const output = new Output();
 
-        new LogThrowableCaughtMiddleware(logger as unknown as LoggerContract).throwableCaught(
+        const result = new LogThrowableCaughtMiddleware(logger as unknown as LoggerContract).throwableCaught(
             new Input('cli', 'build'),
-            new Output(),
+            output,
             throwable,
             handler,
         );
 
-        expect(logger.throwable).toHaveBeenCalledWith(throwable, expect.stringContaining('build'));
+        expect(logger.throwable).toHaveBeenCalledExactlyOnceWith(new Error(message), 'Cli Server Error\nUrl: build');
+        expect(result).toBe(output);
     });
 });
