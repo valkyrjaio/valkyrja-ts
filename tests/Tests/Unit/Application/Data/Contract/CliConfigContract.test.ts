@@ -18,5 +18,6 @@ describe('CliConfigContract', () => {
     it('instanceOf is false for non-configs', () => {
         expect(CliConfigContract.instanceOf(null)).toBe(false);
         expect(CliConfigContract.instanceOf({})).toBe(false);
+        expect(CliConfigContract.instanceOf('applicationName')).toBe(false);
     });
 });

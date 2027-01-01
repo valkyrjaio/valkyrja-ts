@@ -18,5 +18,6 @@ describe('PublishableComponentProviderContract', () => {
     it('instanceOf is false for non-providers', () => {
         expect(PublishableComponentProviderContract.instanceOf(null)).toBe(false);
         expect(PublishableComponentProviderContract.instanceOf({})).toBe(false);
+        expect(PublishableComponentProviderContract.instanceOf('publish')).toBe(false);
     });
 });

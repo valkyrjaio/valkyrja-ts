@@ -18,5 +18,6 @@ describe('ConfigContract', () => {
     it('instanceOf is false for non-configs', () => {
         expect(ConfigContract.instanceOf(null)).toBe(false);
         expect(ConfigContract.instanceOf({})).toBe(false);
+        expect(ConfigContract.instanceOf('namespace')).toBe(false);
     });
 });

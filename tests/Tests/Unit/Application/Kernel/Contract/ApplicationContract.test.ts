@@ -18,5 +18,6 @@ describe('ApplicationContract', () => {
     it('instanceOf is false for non-applications', () => {
         expect(ApplicationContract.instanceOf(null)).toBe(false);
         expect(ApplicationContract.instanceOf({})).toBe(false);
+        expect(ApplicationContract.instanceOf('getContainer')).toBe(false);
     });
 });

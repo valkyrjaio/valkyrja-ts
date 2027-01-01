@@ -14,4 +14,11 @@ describe('HttpConfig', () => {
     it('has no default key', () => {
         expect(new HttpConfig().key).toBe('');
     });
+
+    it('writes the generated data below the provider directory of the application', () => {
+        const config = new HttpConfig();
+
+        expect(config.dataPath).toBe('App/Provider/Data');
+        expect(config.dataNamespace).toBe('App/Provider/Data');
+    });
 });
