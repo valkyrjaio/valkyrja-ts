@@ -17,5 +17,6 @@ describe('ContainerInvalidReferenceException', () => {
         const exception = new ContainerInvalidReferenceException(id);
 
         expect(exception.message).toBe(`Service with \`${id}\` not found`);
+        expect(exception.name).toBe('ContainerInvalidReferenceException');
     });
 });

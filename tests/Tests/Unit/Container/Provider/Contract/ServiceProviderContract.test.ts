@@ -18,5 +18,7 @@ describe('ServiceProviderContract', () => {
     it('instanceOf is false for non-providers', () => {
         expect(ServiceProviderContract.instanceOf(null)).toBe(false);
         expect(ServiceProviderContract.instanceOf({})).toBe(false);
+        expect(ServiceProviderContract.instanceOf('publishers')).toBe(false);
+        expect(ServiceProviderContract.instanceOf(undefined)).toBe(false);
     });
 });
