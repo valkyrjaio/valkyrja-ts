@@ -62,8 +62,9 @@ import type { RouteMatchedMiddlewareContract } from '@valkyrjaio/valkyrja/Http/R
 #### The UUID and VLID route patterns reject a value that no version generates
 
 This change affects an application with a route parameter that uses `Regex.VLID`,
-`Regex.UUID` or the pattern of one UUID version. Such a route no longer matches these
-values, and the request gets a 404 when no other route matches the path:
+`Regex.UUID` or the pattern of one UUID version, `Regex.UUID_V4` included. Such a
+route no longer matches these values, and the request gets a 404 when no other route
+matches the path:
 
 - A UUID with a fourth group that does not start with `8`, `9`, `a` or `b`, in
   either case.
