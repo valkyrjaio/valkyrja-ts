@@ -85,6 +85,19 @@ describe('JsonServerRequest', () => {
         expect(() => jsonRequest(body)).toThrow(new HttpRequestInvalidJsonBodyException(message));
     });
 
+    it.each([
+        ['[', ']'],
+        ['{"a":', '}'],
+    ])('rejects a body that nests %s more than 512 times', (open, close) => {
+        const nest = (levels: number): string => open.repeat(levels) + '1' + close.repeat(levels);
+
+        expect(jsonRequest(nest(512)).getParsedJson().getAll()).not.toStrictEqual({});
+        expect(() => jsonRequest(nest(513))).toThrow(
+            new HttpRequestInvalidJsonBodyException('The body is not valid JSON'),
+        );
+        expect(() => jsonRequest(nest(100_000))).toThrow(HttpRequestInvalidJsonBodyException);
+    });
+
     it('gives a nested collection for an object and for an array', () => {
         const json = jsonRequest('{"user":{"name":"a"},"ids":[1,2]}').getParsedJson();
         const user = json.get('user') as ParsedJsonParamCollection;

@@ -34,6 +34,9 @@ import { Uri } from '../Uri/Uri.ts';
 import { ObjectFactory } from '../../../Type/Object/Factory/ObjectFactory.ts';
 
 export class JsonServerRequest extends ServerRequest implements JsonServerRequestContract {
+    // A deeper body can exceed the call stack of the code that reads it
+    protected static readonly MAX_DEPTH: number = 512;
+
     protected parsedJson: ParsedJsonParamCollectionContract;
 
     constructor(
@@ -80,7 +83,22 @@ export class JsonServerRequest extends ServerRequest implements JsonServerReques
             throw new HttpRequestInvalidJsonBodyException('The JSON body must be an object or an array');
         }
 
+        if (this.isTooDeep(parsed, (this.constructor as typeof JsonServerRequest).MAX_DEPTH)) {
+            throw new HttpRequestInvalidJsonBodyException('The body is not valid JSON');
+        }
+
         return parsed;
+    }
+
+    /**
+     * Determine whether a parsed value nests more objects and arrays than a given number of levels.
+     */
+    protected isTooDeep(value: unknown, levels: number): boolean {
+        if (typeof value !== 'object' || value === null) {
+            return false;
+        }
+
+        return levels === 0 || Object.values(value).some((child) => this.isTooDeep(child, levels - 1));
     }
 
     getParsedJson(): ParsedJsonParamCollectionContract {
