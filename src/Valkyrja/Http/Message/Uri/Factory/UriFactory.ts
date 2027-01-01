@@ -18,23 +18,31 @@ import { Uri } from '../Uri.ts';
 
 export abstract class UriFactory {
     static fromString(uri: string): UriContract {
-        if (uri !== '' && !uri.startsWith('/') && !uri.startsWith(Scheme.HTTP) && !uri.startsWith(Scheme.HTTPS)) {
+        if (uri !== '' && !/^(?:\/|https?:)/i.test(uri)) {
             uri = '//' + uri;
         }
-        let parsed: URL;
-        try {
-            parsed = new URL(uri, 'http://placeholder');
-        } catch {
+
+        const [reference, fragment] = this.splitAtFirst(uri, '#');
+        const [hierarchy, query] = this.splitAtFirst(reference, '?');
+        const relative = hierarchy.replace(/^https?:/i, '');
+        const scheme = this.filterScheme(hierarchy.slice(0, hierarchy.length - relative.length));
+
+        if (relative === hierarchy && !relative.startsWith('//')) {
+            return new Uri(Scheme.EMPTY, '', '', '', 0, relative, query, fragment);
+        }
+
+        // A browser reads `https:/host` as a uri with a host, so a scheme with no authority is rejected below
+        const [authority] = relative.startsWith('//') ? this.splitAtFirst(relative.slice(2), '/') : [''];
+        const path = relative.slice(2 + authority.length);
+        const hostStart = authority.lastIndexOf('@') + 1;
+        const [username, password] = this.splitAtFirst(authority.slice(0, Math.max(hostStart - 1, 0)), ':');
+        const host = authority.slice(hostStart).replace(/:\d*$/, '');
+        const port = Number(authority.slice(hostStart + host.length + 1));
+
+        // An IP literal is not encoded later, so only the characters that RFC 3986 allows in one pass
+        if (!/^(?:\[[\w!$&'()*+,.:;=~-]+\]|[^:[\]]+)$/.test(host) || port > Port.MAX) {
             throw new HttpUriInvalidFromStringException(`Invalid uri \`${uri}\` provided`);
         }
-        const scheme = UriFactory.filterScheme(uri.startsWith('//') ? '' : parsed.protocol.replace(/:$/, ''));
-        const username = parsed.username;
-        const password = parsed.password;
-        const host = parsed.hostname;
-        const port = parsed.port !== '' ? parseInt(parsed.port, 10) : 0;
-        const path = parsed.pathname === '/' && !uri.includes('/') ? '' : parsed.pathname;
-        const query = parsed.search.replace(/^\?/, '');
-        const fragment = parsed.hash.replace(/^#/, '');
 
         return new Uri(scheme, username, password, host, port, path, query, fragment);
     }
@@ -186,6 +194,15 @@ export abstract class UriFactory {
     static getFragmentStringPart(uri: UriContract): string {
         const fragment = uri.getFragment();
         return fragment !== '' ? '#' + fragment : '';
+    }
+
+    /**
+     * Split a value into the part before the first delimiter and the part after it.
+     */
+    protected static splitAtFirst(value: string, delimiter: string): [string, string] {
+        const index = value.indexOf(delimiter);
+
+        return index === -1 ? [value, ''] : [value.slice(0, index), value.slice(index + delimiter.length)];
     }
 
     /**

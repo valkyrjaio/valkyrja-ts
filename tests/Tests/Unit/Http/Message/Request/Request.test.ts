@@ -57,6 +57,14 @@ function vectorRequestProjection(request: Request): Record<string, string> {
 }
 
 describe('Request', () => {
+    it.each([
+        ['http://example.com', '/'],
+        ['http://example.com?a=1', '/?a=1'],
+        ['http://example.com/path?a=1', '/path?a=1'],
+    ])('builds the request target of %s', (uri, requestTarget) => {
+        expect(new Request(UriFactory.fromString(uri)).getRequestTarget()).toBe(requestTarget);
+    });
+
     it('defaults to a GET request and adds a host header from the uri', () => {
         const request = new Request(new Uri(Scheme.HTTP, '', '', 'example.com', 8080, '/path'));
 

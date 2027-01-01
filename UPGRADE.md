@@ -230,6 +230,39 @@ const jsonRequest = request.withParsedJson(new ParsedJsonParamCollection(data));
 const params = jsonRequest.getParsedJson();
 ```
 
+#### `UriFactory.fromString()` keeps the path as it is written
+
+In version 26 `UriFactory.fromString()` resolved a dot segment, such as the one in `/a/../b`,
+and it changed a backslash to a slash. It now keeps the dot segment, and it percent-encodes
+the backslash. The uri of a request comes from the same method. A uri with no path, such as
+`http://example.com`, now has an empty path, and in version 26 its path was `/`.
+
+This change affects an application that decides from the path of a request, for example in a
+middleware that protects `/admin`, and a route whose parameter can hold `..`.
+
+1. Resolve the path in a `RequestReceived` middleware, as the example below shows. Put it
+   before every other middleware of that stage. The router and each later middleware then
+   read the resolved path.
+2. Check the final path of a file in a route that opens one. An encoded slash is not
+   resolved, so `..%2Fsecret` reaches the handler as `../secret`, in both versions.
+
+```ts
+export class ResolvePathMiddleware implements RequestReceivedMiddlewareContract {
+    requestReceived(
+        request: ServerRequestContract,
+        handler: RequestReceivedHandlerContract,
+    ): ServerRequestContract | ResponseContract {
+        const uri = request.getUri();
+        const path = new URL('http://localhost' + uri.getPath()).pathname;
+
+        return handler.requestReceived(request.withUri(uri.withPath(path), true));
+    }
+}
+```
+
+Warning: do not resolve the path for a check alone. The router then reads another path than
+the check, and a request such as `/admin/..` reaches a route of `/admin` without the check.
+
 ### Cli
 
 #### The route stages of the middleware move to `Cli/Routing/Middleware`

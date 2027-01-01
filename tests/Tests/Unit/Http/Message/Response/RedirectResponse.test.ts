@@ -148,6 +148,15 @@ describe('RedirectResponse', () => {
         expect(response.getUri().getHost()).toBe('');
     });
 
+    it.each(['https:/example.com', 'https://example.com:99999/', '//'])(
+        'redirects back to the root when the referer is %s',
+        (referer) => {
+            const response = new RedirectResponse().back(requestWith('example.com', referer));
+
+            expect(response.getUri().toString()).toBe('/');
+        },
+    );
+
     it('redirects back to an internal referer when the host matches', () => {
         const response = new RedirectResponse().back(requestWith('example.com', 'http://example.com/dashboard'));
 

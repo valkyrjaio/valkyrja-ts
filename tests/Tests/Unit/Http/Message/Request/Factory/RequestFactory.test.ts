@@ -89,14 +89,44 @@ describe('RequestFactory', () => {
         expect(request.getQueryParams().get('q')).toBe('1');
     });
 
-    it.each(['http:///admin/x', 'http://\\admin/x'])('rejects the address %s, which has no host', (url) => {
-        expect(() => RequestFactory.fromNodeRequest(nodeRequest({ url }))).toThrow(HttpUriInvalidFromStringException);
+    it.each(['http:///admin/x', 'http://\\admin/x', 'http://\\@admin/x', 'http://a\\b/x', 'http://user\\@admin/x'])(
+        'rejects the address %s, which has no valid host',
+        (url) => {
+            expect(() => RequestFactory.fromNodeRequest(nodeRequest({ url }))).toThrow(
+                HttpUriInvalidFromStringException,
+            );
+        },
+    );
+
+    it.each(['a/../b', 'a?b', 'a#b', 'a\\b', 'user@a', 'a b', 'a|b', 'a%zz', '::1', 'a:b', 'a:99999'])(
+        'rejects the host header %s',
+        (host) => {
+            expect(() => RequestFactory.fromNodeRequest(nodeRequest({ headers: { host } }))).toThrow(
+                HttpUriInvalidFromStringException,
+            );
+        },
+    );
+
+    it.each(['1.2.3.999', 'a%41', 'my_host:8080', 'example.com:'])('accepts the host header %s', (host) => {
+        const request = RequestFactory.fromNodeRequest(nodeRequest({ headers: { host } }));
+
+        expect(request.getUri().getPath()).toBe('/path');
+        expect(request.getQueryParams().get('single')).toBe('x');
     });
 
-    it.each(['a/../b', 'a?b', 'a#b', 'a\\b', 'user@a'])('rejects the host header %s', (host) => {
-        expect(() => RequestFactory.fromNodeRequest(nodeRequest({ headers: { host } }))).toThrow(
-            HttpUriInvalidFromStringException,
+    it.each([
+        ['/a/../b', '/a/../b'],
+        ['/a\\b', '/a%5Cb'],
+    ])('keeps the path of the request line %s', (url, path) => {
+        expect(RequestFactory.fromNodeRequest(nodeRequest({ url })).getUri().getPath()).toBe(path);
+    });
+
+    it('decodes the query parameters once', () => {
+        const request = RequestFactory.fromNodeRequest(
+            nodeRequest({ url: '/?a=b+c%20d&e%5B%5D=%2526&caf%C3%A9=100%' }),
         );
+
+        expect(request.getQueryParams().getAll()).toStrictEqual({ a: 'b c d', 'e[]': '%26', café: '100%' });
     });
 
     it('accepts an IPv6 address with a port as the host header', () => {

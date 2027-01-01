@@ -44,9 +44,58 @@ describe('UriFactory', () => {
         expect(uri.getPath()).toBe('/path/to/thing');
     });
 
-    it('throws on an unparseable uri', () => {
-        expect(() => UriFactory.fromString('http://[')).toThrow(
-            new HttpUriInvalidFromStringException('Invalid uri `http://[` provided'),
+    it.each([
+        ['', ['', '', '', '', 0, '', '', '']],
+        ['/', ['', '', '', '', 0, '/', '', '']],
+        ['/a:b?next=//c#d?e#f', ['', '', '', '', 0, '/a:b', 'next=//c', 'd?e%23f']],
+        ['//example.com', ['', '', '', 'example.com', 0, '', '', '']],
+        ['//example.com:80', ['', '', '', 'example.com', 80, '', '', '']],
+        ['//example.com/a//b', ['', '', '', 'example.com', 0, '/a//b', '', '']],
+        ['http://example.com', ['http', '', '', 'example.com', 0, '', '', '']],
+        ['http://example.com?q=1', ['http', '', '', 'example.com', 0, '', 'q=1', '']],
+        ['http://example.com#frag', ['http', '', '', 'example.com', 0, '', '', 'frag']],
+        ['HTTPS://EXAMPLE.com:65535/', ['https', '', '', 'example.com', 65535, '/', '', '']],
+        ['http://example.com:/', ['http', '', '', 'example.com', 0, '/', '', '']],
+        ['http://user@example.com', ['http', 'user', '', 'example.com', 0, '', '', '']],
+        ['http://user:a:b@c@example.com:81', ['http', 'user', 'a:b@c', 'example.com', 81, '', '', '']],
+        ['http://[2001:DB8::1]:8080/x', ['http', '', '', '[2001:db8::1]', 8080, '/x', '', '']],
+        ['http://café.com/', ['http', '', '', 'caf%C3%A9.com', 0, '/', '', '']],
+        ['httpbin.org', ['', '', '', 'httpbin.org', 0, '', '', '']],
+        ['example.com:8080/path', ['', '', '', 'example.com', 8080, '/path', '', '']],
+    ])('parses %j', (string, expected) => {
+        const uri = UriFactory.fromString(string);
+
+        expect([
+            uri.getScheme(),
+            uri.getUsername(),
+            uri.getPassword(),
+            uri.getHost(),
+            uri.getPort(),
+            uri.getPath(),
+            uri.getQuery(),
+            uri.getFragment(),
+        ]).toStrictEqual(expected);
+    });
+
+    it.each([
+        '//',
+        'https:',
+        'https:example.com',
+        'https:/example.com',
+        'http:///path',
+        'http://user@',
+        'http://:80',
+        'http://[',
+        'http://[]',
+        'http://[::1',
+        'http://::1]',
+        'http://[::1\r\n]',
+        'http://a[::1]',
+        'http://example.com:x',
+        'http://example.com:65536',
+    ])('rejects %j', (string) => {
+        expect(() => UriFactory.fromString(string)).toThrow(
+            new HttpUriInvalidFromStringException(`Invalid uri \`${string}\` provided`),
         );
     });
 
