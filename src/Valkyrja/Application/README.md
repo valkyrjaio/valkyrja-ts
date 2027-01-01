@@ -325,29 +325,25 @@ export interface ComponentProviderContract {
 ### Loading order
 
 `getProviders()` walks the tree depth first. A child provider lands in the list
-before its parent:
+before its parent, so a component that another component depends on registers
+first.
+
+The walk adds a provider each time the tree names it, and it never removes a
+repeat. Two components that name one provider add it twice. Each of the four typed
+lists keeps its repeats too. A later registration replaces an earlier one.
+
+A cycle throws `ApplicationProviderCycleException`. A cycle is a provider that
+names itself, directly or through its dependencies. The walk compares classes,
+because a provider list constructs a new instance each time it runs:
 
 ```ts
-protected collectProviders(provider: ComponentProviderContract): void {
-    for (const subProvider of provider.getComponentProviders(this)) {
-        this.collectProviders(subProvider);
+class BillingComponentProvider extends ApplicationComponentProvider {
+    // InvoiceComponentProvider names BillingComponentProvider, so this throws.
+    override getComponentProviders(): ComponentProviderContract[] {
+        return [new InvoiceComponentProvider()];
     }
-
-    this.providers.push(provider);
 }
 ```
-
-A component that another component depends on therefore registers first.
-
-Each of the four typed lists is flattened and deduplicated:
-
-```ts
-this.serviceProviders = [...new Set(providers.flat())];
-```
-
-Warning: the `Set` removes a duplicate object reference, and it does not remove
-two separate instances of one provider class. Two providers that each return
-`new ContainerComponentProvider()` produce two entries.
 
 ### The built-in component providers
 
@@ -479,6 +475,6 @@ them.
 ## Exceptions
 
 `ApplicationRuntimeException` and `ApplicationInvalidArgumentException` are the
-abstract bases. Both implement `ApplicationThrowable`. This port declares no
-concrete application exception. See [Throwable](../Throwable/README.md) for the
-hierarchy.
+abstract bases. Both implement `ApplicationThrowable`.
+`ApplicationProviderCycleException` extends `ApplicationInvalidArgumentException`.
+See [Throwable](../Throwable/README.md) for the hierarchy.

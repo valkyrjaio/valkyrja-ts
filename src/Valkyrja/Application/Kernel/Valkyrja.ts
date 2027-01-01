@@ -6,6 +6,8 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { ApplicationProviderCycleException } from '../Throwable/Exception/ApplicationProviderCycleException.ts';
+
 import type { ApplicationContract } from './Contract/ApplicationContract.ts';
 import type { ConfigContract } from '../Data/Contract/ConfigContract.ts';
 import type { ComponentProviderContract } from '../Provider/Contract/ComponentProviderContract.ts';
@@ -21,6 +23,9 @@ export class Valkyrja implements ApplicationContract {
     protected eventProviders: ListenerProviderContract[] = [];
     protected cliRouteProviders: CliRouteProviderContract[] = [];
     protected httpRouteProviders: HttpRouteProviderContract[] = [];
+
+    // The classes of the providers from the config to the provider that the walk reads.
+    protected readonly providerPath = new Set<object & { name: string }>();
 
     constructor(
         protected readonly container: ContainerContract,
@@ -44,16 +49,39 @@ export class Valkyrja implements ApplicationContract {
             return this.providers;
         }
 
-        for (const provider of this.config.providers) {
-            this.collectProviders(provider);
+        try {
+            for (const provider of this.config.providers) {
+                this.collectProviders(provider);
+            }
+        } catch (error) {
+            // A failed walk caches no partial list, so the next call walks again.
+            this.providers = [];
+
+            throw error;
         }
 
         return this.providers;
     }
 
     protected collectProviders(provider: ComponentProviderContract): void {
-        for (const subProvider of provider.getComponentProviders(this)) {
-            this.collectProviders(subProvider);
+        // A provider list constructs new instances each time it runs, so the path compares classes.
+        const providerClass = provider.constructor;
+
+        if (this.providerPath.has(providerClass)) {
+            throw new ApplicationProviderCycleException(
+                providerClass.name,
+                [...this.providerPath].map((pathClass) => pathClass.name),
+            );
+        }
+
+        this.providerPath.add(providerClass);
+
+        try {
+            for (const subProvider of provider.getComponentProviders(this)) {
+                this.collectProviders(subProvider);
+            }
+        } finally {
+            this.providerPath.delete(providerClass);
         }
 
         this.providers.push(provider);
@@ -70,7 +98,7 @@ export class Valkyrja implements ApplicationContract {
             providers.push(provider.getContainerProviders(this));
         }
 
-        this.serviceProviders = [...new Set(providers.flat())];
+        this.serviceProviders = providers.flat();
 
         return this.serviceProviders;
     }
@@ -86,7 +114,7 @@ export class Valkyrja implements ApplicationContract {
             providers.push(provider.getEventProviders(this));
         }
 
-        this.eventProviders = [...new Set(providers.flat())];
+        this.eventProviders = providers.flat();
 
         return this.eventProviders;
     }
@@ -102,7 +130,7 @@ export class Valkyrja implements ApplicationContract {
             providers.push(provider.getCliProviders(this));
         }
 
-        this.cliRouteProviders = [...new Set(providers.flat())];
+        this.cliRouteProviders = providers.flat();
 
         return this.cliRouteProviders;
     }
@@ -118,7 +146,7 @@ export class Valkyrja implements ApplicationContract {
             providers.push(provider.getHttpProviders(this));
         }
 
-        this.httpRouteProviders = [...new Set(providers.flat())];
+        this.httpRouteProviders = providers.flat();
 
         return this.httpRouteProviders;
     }
