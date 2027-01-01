@@ -107,8 +107,8 @@ export class AppHttp extends Http {
 }
 ```
 
-`createServer()` and `listen()` are runtime seams. A test substitutes a double
-for each one, so no test opens a socket.
+`createServer()` and `listen()` are runtime seams. A test can substitute a double
+for each one, so it opens no socket.
 
 ## Configuration
 
