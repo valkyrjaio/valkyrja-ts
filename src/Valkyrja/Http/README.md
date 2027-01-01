@@ -327,6 +327,21 @@ query.withAdded({ id: ['44'] }).getValues('id'); // ['42', '43', '44']
 empty list. A struct of the query or of the parsed body reads the first value of
 each field.
 
+The server parameters, the attributes, and the parsed JSON hold one value for
+each name. Parsed JSON keeps its tree: `get()` returns a nested collection for an
+object or an array, and `getValues()` returns the elements of an array:
+
+```ts
+// {"user": {"name": "a"}, "ids": [1, 2]}
+const json = request.getParsedJson();
+
+(json.get('user') as ParsedJsonParamCollection).get('name'); // 'a'
+json.getValues('ids'); // [1, 2]
+```
+
+A JSON body throws `HttpRequestInvalidJsonBodyException` when it is not valid JSON,
+when it is not an object or an array, and when it nests more than 512 levels.
+
 A client can send the full address in the request line, as in
 `GET http://example.com/users`. The uri of the request then takes its host from
 that address, and not from the `Host` header. It keeps the scheme of the
@@ -616,7 +631,7 @@ root ship those two and no concrete exception. The rest add their own:
 | :----------------- | :------------------------------------------------------------------------------------- |
 | `Message`          | The three response exceptions above, an invalid param, and an invalid protocol version |
 | `Message/Header`   | An invalid name, an invalid value, and an unsupported call                             |
-| `Message/Request`  | An invalid method and an invalid request target                                        |
+| `Message/Request`  | An invalid method, request target, or JSON body                                        |
 | `Message/Response` | An invalid JSON callback and an invalid redirect status                                |
 | `Message/Stream`   | A read, a seek, a tell, and a write failure                                            |
 | `Message/Uri`      | An invalid path, port, or query                                                        |
