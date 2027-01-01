@@ -98,6 +98,16 @@ describe('App', () => {
         }).not.toThrow();
     });
 
+    it('loads the container data that is already a singleton', () => {
+        const service = {};
+        const container = new Container();
+        container.setSingleton(ContainerServiceId.Data, new ContainerData({ services: { service: () => service } }));
+
+        App.loadContainerData(container);
+
+        expect(container.get('service')).toBe(service);
+    });
+
     it('skips publishing container data when it is already a singleton', () => {
         const container = new Container();
         container.setSingleton(ContainerServiceId.Data, new ContainerData());

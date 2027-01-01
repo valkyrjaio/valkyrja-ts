@@ -14,6 +14,7 @@ import { Config } from '../../../../../src/Valkyrja/Application/Data/Config.ts';
 import { Http } from '../../../../../src/Valkyrja/Application/Entry/Http.ts';
 import { ServerRequest } from '../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
 import { HttpServerServiceId } from '../../../../../src/Valkyrja/Http/Server/Constant/HttpServerServiceId.ts';
+import { ThrowableServiceId } from '../../../../../src/Valkyrja/Throwable/Constant/ThrowableServiceId.ts';
 import { Container } from '../../../../../src/Valkyrja/Container/Manager/Container.ts';
 import { NodeServerRequestFixture } from '../../../Fixtures/Application/Entry/NodeServerRequestFixture.ts';
 import { NodeServerResponseFixture } from '../../../Fixtures/Application/Entry/NodeServerResponseFixture.ts';
@@ -86,6 +87,39 @@ describe('Http', () => {
         );
 
         expect(requestHandler.run).toHaveBeenCalledTimes(1);
+    });
+
+    it('handle registers the throwable handler in debug mode', () => {
+        const container = new Container();
+        container.setSingleton(HttpServerServiceId.RequestHandlerContract, { run: vi.fn() });
+        const app = { getContainer: () => container, getDebugMode: () => true } as unknown as ApplicationContract;
+        vi.spyOn(Http, 'start').mockReturnValue(app);
+
+        Http.handle(
+            new Config() as unknown as HttpConfigContract,
+            nodeRequest,
+            new NodeServerResponseFixture().asServerResponse(),
+        );
+
+        expect(container.isSingleton(ThrowableServiceId.HandlerContract)).toBe(true);
+    });
+
+    it('createServer creates a server that passes each request to the handler', () => {
+        const handler = vi.fn();
+        const response = new NodeServerResponseFixture().asServerResponse();
+
+        Http.createServer(handler).emit('request', nodeRequest, response);
+
+        expect(handler).toHaveBeenCalledExactlyOnceWith(nodeRequest, response);
+    });
+
+    it('listen binds the server to the given port', () => {
+        const server = new Server();
+        const listen = vi.spyOn(server, 'listen').mockReturnValue(server);
+
+        Http.listen(server, 8080);
+
+        expect(listen).toHaveBeenCalledExactlyOnceWith(8080);
     });
 
     it('answers 400 to a request with an invalid host and starts no application', () => {
