@@ -15,7 +15,7 @@ export abstract class ListParamCollection implements ListParamCollectionContract
 
     constructor(params: Record<string, string[]> = {}) {
         this.validateParams(params);
-        this.params = params;
+        this.params = this.copyLists(params);
     }
 
     has(key: string): boolean {
@@ -31,21 +31,21 @@ export abstract class ListParamCollection implements ListParamCollectionContract
     }
 
     getAll(): Record<string, string[]> {
-        return { ...this.params };
+        return this.copyLists(this.params);
     }
 
     getOnly(...keys: string[]): Record<string, string[]> {
-        return Object.fromEntries(Object.entries(this.params).filter(([name]) => keys.includes(name)));
+        return Object.fromEntries(Object.entries(this.getAll()).filter(([name]) => keys.includes(name)));
     }
 
     getAllExcept(...keys: string[]): Record<string, string[]> {
-        return Object.fromEntries(Object.entries(this.params).filter(([name]) => !keys.includes(name)));
+        return Object.fromEntries(Object.entries(this.getAll()).filter(([name]) => !keys.includes(name)));
     }
 
     with(params: Record<string, string[]>): this {
         this.validateParams(params);
         const clone = ObjectFactory.clone(this);
-        clone.params = params;
+        clone.params = this.copyLists(params);
         return clone;
     }
 
@@ -65,5 +65,12 @@ export abstract class ListParamCollection implements ListParamCollectionContract
                 );
             }
         }
+    }
+
+    /**
+     * Copy each list, so that a caller cannot change the values of a collection.
+     */
+    protected copyLists(lists: Record<string, string[]>): Record<string, string[]> {
+        return Object.fromEntries(Object.entries(lists).map(([name, list]) => [name, [...list]]));
     }
 }

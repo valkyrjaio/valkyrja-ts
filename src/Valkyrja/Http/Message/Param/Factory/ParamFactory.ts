@@ -14,7 +14,13 @@ export abstract class ParamFactory {
         const params = new Map<string, string[]>();
 
         for (const [name, value] of pairs) {
-            params.set(name, [...(params.get(name) ?? []), value]);
+            const values = params.get(name);
+
+            if (values === undefined) {
+                params.set(name, [value]);
+            } else {
+                values.push(value);
+            }
         }
 
         // fromEntries makes `__proto__` a plain name, and an assignment does not

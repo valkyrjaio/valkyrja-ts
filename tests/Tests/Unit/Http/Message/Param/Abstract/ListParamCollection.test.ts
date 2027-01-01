@@ -30,11 +30,18 @@ describe('ListParamCollection', () => {
         expect(() => collection.withAdded(params)).toThrow(error);
     });
 
-    it('keeps its values when a caller changes a returned list', () => {
-        const collection = new ConcreteListParamCollection({ id: ['1'] });
+    it('keeps its values when a caller changes a list', () => {
+        const params = { id: ['1'] };
+        const collection = new ConcreteListParamCollection(params);
+        const replaced = collection.with(params);
 
+        params.id.push('2');
         collection.getValues('id').push('2');
+        collection.getAll()['id']?.push('2');
+        collection.getOnly('id')['id']?.push('2');
+        collection.getAllExcept('name')['id']?.push('2');
 
         expect(collection.getValues('id')).toStrictEqual(['1']);
+        expect(replaced.getValues('id')).toStrictEqual(['1']);
     });
 });
