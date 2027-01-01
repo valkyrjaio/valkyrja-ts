@@ -35,7 +35,8 @@ export class Answer extends Message implements AnswerContract {
     }
 
     override getText(): string {
-        return this.text.replace('%s', this.userResponse);
+        // A replacement string expands tokens such as `$&`, and a response can hold one.
+        return this.text.replace('%s', () => this.userResponse);
     }
 
     getDefaultResponse(): string {
