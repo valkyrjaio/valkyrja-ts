@@ -248,6 +248,9 @@ collection.setListenersForEventById(eventId, listener);
 collection.addListener(listener.withEventId(eventId));
 ```
 
+Give a listener a name of its own for each event. A listener that two events share by name
+is also removed from the other event.
+
 ### Validation
 
 #### The `Email` rule moves to the rules for text
