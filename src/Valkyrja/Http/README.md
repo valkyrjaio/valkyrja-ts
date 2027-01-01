@@ -310,6 +310,9 @@ that address, and not from the `Host` header. It keeps the scheme of the
 connection. An address without a host throws
 `HttpUriInvalidFromStringException`.
 
+A `Host` header that holds `/`, `?`, `#`, `\` or `@` throws the same exception. An
+empty `Host` header counts as a missing one, and the host is then `localhost`.
+
 Warning: the factory throws `HttpRequestInvalidMethodException` for a request
 method that `RequestMethod` does not hold, and for `ANY`, which stands for each
 method in a lookup. A method is case-sensitive, so `get` is not `GET`.

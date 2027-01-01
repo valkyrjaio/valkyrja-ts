@@ -93,6 +93,44 @@ describe('RequestFactory', () => {
         expect(() => RequestFactory.fromNodeRequest(nodeRequest({ url }))).toThrow(HttpUriInvalidFromStringException);
     });
 
+    it.each(['a/../b', 'a?b', 'a#b', 'a\\b', 'user@a'])('rejects the host header %s', (host) => {
+        expect(() => RequestFactory.fromNodeRequest(nodeRequest({ headers: { host } }))).toThrow(
+            HttpUriInvalidFromStringException,
+        );
+    });
+
+    it('accepts an IPv6 address with a port as the host header', () => {
+        const request = RequestFactory.fromNodeRequest(nodeRequest({ headers: { host: '[::1]:8080' } }));
+
+        expect(String(request.getUri())).toBe('http://[::1]:8080/path?q=1&q=2&q=3&single=x');
+    });
+
+    it('keeps the path when the host header is empty', () => {
+        const request = RequestFactory.fromNodeRequest(nodeRequest({ headers: { host: '' } }));
+
+        expect(String(request.getUri())).toBe('http://localhost/path?q=1&q=2&q=3&single=x');
+    });
+
+    it('uses each step that a subclass replaces', () => {
+        class TrustedHostRequestFactory extends RequestFactory {
+            protected static override getRequestAddress(): string {
+                return 'https://trusted.example/fixed';
+            }
+
+            protected static override getProtocolVersion(): ProtocolVersion {
+                return ProtocolVersion.V3;
+            }
+        }
+
+        for (const request of [
+            TrustedHostRequestFactory.fromNodeRequest(nodeRequest()),
+            TrustedHostRequestFactory.jsonFromNodeRequest(nodeRequest()),
+        ]) {
+            expect(request.getUri().toString()).toBe('https://trusted.example/fixed');
+            expect(request.getProtocolVersion()).toBe(ProtocolVersion.V3);
+        }
+    });
+
     it('defaults the host and url when missing', () => {
         const request = RequestFactory.fromNodeRequest(nodeRequest({ headers: {}, url: undefined, method: undefined }));
 
