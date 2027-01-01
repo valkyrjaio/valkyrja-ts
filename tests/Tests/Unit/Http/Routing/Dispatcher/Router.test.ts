@@ -139,6 +139,7 @@ describe('Router', () => {
         class Caught {}
         class Sending {}
         class Sent {}
+        class Shared {}
 
         const calls: unknown[][] = [];
         const stage = (name: string): { add: (...middleware: unknown[]) => void } => ({
@@ -147,11 +148,11 @@ describe('Router', () => {
             },
         });
         const route = new Route('/x', 'x', () => new Response(), [RequestMethod.GET])
-            .withRouteMatchedMiddleware(Matched as never)
-            .withRouteDispatchedMiddleware(Dispatched as never)
-            .withThrowableCaughtMiddleware(Caught as never)
-            .withSendingResponseMiddleware(Sending as never)
-            .withResponseSentMiddleware(Sent as never);
+            .withRouteMatchedMiddleware(Matched as never, Shared as never, Matched as never)
+            .withRouteDispatchedMiddleware(Dispatched as never, Shared as never, Dispatched as never)
+            .withThrowableCaughtMiddleware(Caught as never, Shared as never, Caught as never)
+            .withSendingResponseMiddleware(Sending as never, Shared as never, Sending as never)
+            .withResponseSentMiddleware(Sent as never, Shared as never, Sent as never);
         const router = new Router(
             new Container(),
             undefined,
@@ -178,14 +179,15 @@ describe('Router', () => {
         router.dispatchRoute(request('/x', RequestMethod.GET), route);
 
         expect(calls.pop()).toStrictEqual(['the first stage runs']);
+        expect(calls).toHaveLength(5);
         // The order between the stages has no effect, because each one has its own handler.
         expect(new Map(calls.map(([name, ...middleware]) => [name, middleware]))).toStrictEqual(
             new Map<unknown, unknown[]>([
-                ['route matched', [Matched]],
-                ['route dispatched', [Dispatched]],
-                ['throwable caught', [Caught]],
-                ['sending response', [Sending]],
-                ['response sent', [Sent]],
+                ['route matched', [Matched, Shared, Matched]],
+                ['route dispatched', [Dispatched, Shared, Dispatched]],
+                ['throwable caught', [Caught, Shared, Caught]],
+                ['sending response', [Sending, Shared, Sending]],
+                ['response sent', [Sent, Shared, Sent]],
             ]),
         );
     });
