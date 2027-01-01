@@ -12,7 +12,6 @@ import { dirname } from 'node:path';
 import type { UploadedFileContract } from './Contract/UploadedFileContract.ts';
 import type { StreamContract } from '../Stream/Contract/StreamContract.ts';
 import { Stream } from '../Stream/Stream.ts';
-import { ObjectFactory } from '../../../Type/Object/Factory/ObjectFactory.ts';
 import { UploadedFileAlreadyMovedException } from './Throwable/Exception/UploadedFileAlreadyMovedException.ts';
 import { UploadedFileInvalidDirectoryException } from './Throwable/Exception/UploadedFileInvalidDirectoryException.ts';
 import { UploadedFileInvalidUploadedFileException } from './Throwable/Exception/UploadedFileInvalidUploadedFileException.ts';
