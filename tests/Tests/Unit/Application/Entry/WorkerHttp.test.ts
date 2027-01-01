@@ -18,6 +18,7 @@ import { Valkyrja } from '../../../../../src/Valkyrja/Application/Kernel/Valkyrj
 import { ContainerServiceId } from '../../../../../src/Valkyrja/Container/Constant/ContainerServiceId.ts';
 import { ContainerData } from '../../../../../src/Valkyrja/Container/Data/ContainerData.ts';
 import { ChildContainer } from '../../../../../src/Valkyrja/Container/Manager/ChildContainer.ts';
+import { ThrowableServiceId } from '../../../../../src/Valkyrja/Throwable/Constant/ThrowableServiceId.ts';
 import { Container } from '../../../../../src/Valkyrja/Container/Manager/Container.ts';
 import { ServerRequest } from '../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
 import { RouteCollection } from '../../../../../src/Valkyrja/Http/Routing/Collection/RouteCollection.ts';
@@ -27,6 +28,7 @@ import { NodeServerRequestFixture } from '../../../Fixtures/Application/Entry/No
 import { NodeServerResponseFixture } from '../../../Fixtures/Application/Entry/NodeServerResponseFixture.ts';
 
 import type { ApplicationContract } from '../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
+import type { ContainerContract } from '../../../../../src/Valkyrja/Container/Manager/Contract/ContainerContract.ts';
 import type { HttpConfigContract } from '../../../../../src/Valkyrja/Application/Data/Contract/HttpConfigContract.ts';
 
 const nodeRequest = NodeServerRequestFixture.make();
@@ -126,10 +128,57 @@ describe('WorkerHttp', () => {
         expect(requestHandler.run).toHaveBeenCalledTimes(1);
     });
 
-    it('bootstrapParentServices warms the route collection', () => {
-        expect(() => {
-            WorkerHttp.bootstrapParentServices(app);
-        }).not.toThrow();
+    it('handle gives the request handler the child scope of the request', () => {
+        const publish = vi.fn((container: ContainerContract) => {
+            container.setSingleton(HttpServerServiceId.RequestHandlerContract, requestHandler);
+        });
+        const data = new ContainerData({
+            deferredCallback: { [HttpServerServiceId.RequestHandlerContract]: publish },
+        });
+
+        WorkerHttp.handle(new Valkyrja(new Container(), new Config()), data, nodeRequest, nodeResponse);
+
+        const container = publish.mock.calls[0]?.[0];
+        expect(container).toBeInstanceOf(ChildContainer);
+        expect(container?.getSingleton(ContainerServiceId.Contract)).toBe(container);
+        expect(container?.getSingleton(ApplicationServiceId.ApplicationContract)).toBeInstanceOf(ChildApplication);
+    });
+
+    it('createServer creates a server that passes each request to the handler', () => {
+        const handler = vi.fn();
+
+        WorkerHttp.createServer(handler).emit('request', nodeRequest, nodeResponse);
+
+        expect(handler).toHaveBeenCalledExactlyOnceWith(nodeRequest, nodeResponse);
+    });
+
+    it('listen binds the server to the given port', () => {
+        const server = new Server();
+        const listen = vi.spyOn(server, 'listen').mockReturnValue(server);
+
+        WorkerHttp.listen(server, 8080);
+
+        expect(listen).toHaveBeenCalledExactlyOnceWith(8080);
+    });
+
+    it('bootstrap resolves the route collection in the parent, before the first request', () => {
+        const container = new Container();
+        const getCollection = vi.fn(() => new RouteCollection());
+        container.bindSingleton(HttpRoutingServiceId.RouteCollectionContract, getCollection);
+        vi.spyOn(WorkerHttp, 'start').mockReturnValue(new Valkyrja(container, new Config()));
+
+        WorkerHttp.bootstrap(new Config() as unknown as HttpConfigContract);
+
+        expect(getCollection).toHaveBeenCalledTimes(1);
+    });
+
+    it('bootstrap registers the throwable handler in debug mode', () => {
+        vi.spyOn(WorkerHttp, 'start').mockReturnValue(app);
+        vi.spyOn(app, 'getDebugMode').mockReturnValue(true);
+
+        WorkerHttp.bootstrap(new Config() as unknown as HttpConfigContract);
+
+        expect(parentContainer.isSingleton(ThrowableServiceId.HandlerContract)).toBe(true);
     });
 
     it('bootstrap starts the application and warms parent services', () => {

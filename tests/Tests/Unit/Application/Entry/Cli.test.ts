@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CliConfig } from '../../../../../src/Valkyrja/Application/Data/CliConfig.ts';
 import { Cli } from '../../../../../src/Valkyrja/Application/Entry/Cli.ts';
 import { CliServerServiceId } from '../../../../../src/Valkyrja/Cli/Server/Constant/CliServerServiceId.ts';
+import { ThrowableServiceId } from '../../../../../src/Valkyrja/Throwable/Constant/ThrowableServiceId.ts';
 import { Container } from '../../../../../src/Valkyrja/Container/Manager/Container.ts';
 
 import type { ApplicationContract } from '../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
@@ -43,6 +44,17 @@ describe('Cli', () => {
         Cli.run(new CliConfig());
 
         expect(inputHandler.run).toHaveBeenCalledTimes(1);
+    });
+
+    it('run registers the throwable handler in debug mode', () => {
+        const container = new Container();
+        container.setSingleton(CliServerServiceId.InputHandlerContract, { run: vi.fn() });
+        const app = { getContainer: () => container, getDebugMode: () => true } as unknown as ApplicationContract;
+        vi.spyOn(Cli, 'start').mockReturnValue(app);
+
+        Cli.run(new CliConfig());
+
+        expect(container.isSingleton(ThrowableServiceId.HandlerContract)).toBe(true);
     });
 
     it('getInput uses the config defaults when no args are passed', () => {
