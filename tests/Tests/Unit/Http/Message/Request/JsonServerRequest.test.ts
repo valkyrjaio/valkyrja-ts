@@ -68,6 +68,10 @@ describe('JsonServerRequest', () => {
         expect(jsonRequest('{"a":1}').getParsedJson().get('a')).toBe(1);
     });
 
+    it('matches the JSON content type in any case', () => {
+        expect(jsonRequest('{"a":1}', 'Application/JSON; charset=UTF-8').getParsedJson().get('a')).toBe(1);
+    });
+
     it('leaves the parsed JSON empty for an empty body', () => {
         expect(jsonRequest('').getParsedJson().getAll()).toStrictEqual({});
     });
