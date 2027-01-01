@@ -7,13 +7,14 @@
  */
 
 import { access, copyFile, rename, unlink } from 'node:fs/promises';
-import { createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Stream } from '../../../../../../src/Valkyrja/Http/Message/Stream/Stream.ts';
+import { HttpStreamInvalidStreamException } from '../../../../../../src/Valkyrja/Http/Message/Stream/Throwable/Exception/HttpStreamInvalidStreamException.ts';
 import { UploadedFile } from '../../../../../../src/Valkyrja/Http/Message/File/UploadedFile.ts';
 import { UploadedFileAlreadyMovedException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileAlreadyMovedException.ts';
 import { UploadedFileInvalidDirectoryException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileInvalidDirectoryException.ts';
@@ -111,10 +112,31 @@ describe('UploadedFile', () => {
         expect(file.getClientMediaType()).toBe('image/png');
     });
 
-    it('lazily builds a stream from the file and returns a provided stream', () => {
-        const fromFile = new UploadedFile('/tmp/upload');
-        expect(fromFile.getStream()).toBeInstanceOf(Stream);
+    it('streams the bytes of the file', () => {
+        const directory = mkdtempSync(join(tmpdir(), 'valkyrja-upload-'));
+        const path = join(directory, 'upload');
+        const bytes = Buffer.from([0x89, 0x50, 0xff, 0x00, 0x0a]);
 
+        try {
+            writeFileSync(path, bytes);
+            const file = new UploadedFile(path);
+            const stream = file.getStream();
+
+            expect(file.getStream()).toBe(stream);
+            expect(stream.getSize()).toBe(5);
+            expect(stream.detach()).toStrictEqual(bytes);
+        } finally {
+            rmSync(directory, { recursive: true });
+        }
+    });
+
+    it('throws when the file cannot be read', () => {
+        expect(() => new UploadedFile('/missing/upload').getStream()).toThrow(
+            new HttpStreamInvalidStreamException('The uploaded file `/missing/upload` cannot be read'),
+        );
+    });
+
+    it('returns a provided stream', () => {
         const provided = new Stream('data');
         expect(new UploadedFile(null, provided).getStream()).toBe(provided);
     });

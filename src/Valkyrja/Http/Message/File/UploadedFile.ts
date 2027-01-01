@@ -7,11 +7,12 @@
  */
 
 import { rename, copyFile, unlink, access, constants } from 'node:fs/promises';
-import { createWriteStream } from 'node:fs';
+import { createWriteStream, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { UploadedFileContract } from './Contract/UploadedFileContract.ts';
 import type { StreamContract } from '../Stream/Contract/StreamContract.ts';
 import { Stream } from '../Stream/Stream.ts';
+import { HttpStreamInvalidStreamException } from '../Stream/Throwable/Exception/HttpStreamInvalidStreamException.ts';
 import { UploadedFileAlreadyMovedException } from './Throwable/Exception/UploadedFileAlreadyMovedException.ts';
 import { UploadedFileInvalidDirectoryException } from './Throwable/Exception/UploadedFileInvalidDirectoryException.ts';
 import { UploadedFileInvalidUploadedFileException } from './Throwable/Exception/UploadedFileInvalidUploadedFileException.ts';
@@ -46,7 +47,7 @@ export class UploadedFile implements UploadedFileContract {
             throw new UploadedFileInvalidUploadedFileException('One of file or stream are required');
         }
 
-        this.stream = new Stream(this.file);
+        this.stream = new Stream(this.readFile(this.file));
         return this.stream;
     }
 
@@ -92,6 +93,14 @@ export class UploadedFile implements UploadedFileContract {
 
     getClientMediaType(): string {
         return this.mediaType;
+    }
+
+    protected readFile(file: string): Buffer {
+        try {
+            return readFileSync(file);
+        } catch {
+            throw new HttpStreamInvalidStreamException(`The uploaded file \`${file}\` cannot be read`);
+        }
     }
 
     protected validateNoUploadError(): void {

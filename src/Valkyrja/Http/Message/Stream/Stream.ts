@@ -17,10 +17,10 @@ export class Stream implements StreamContract {
     protected closed: boolean = false;
 
     constructor(
-        protected content: string = '',
+        protected content: Buffer | string = '',
         protected mode: Mode = Mode.WRITE_READ,
     ) {
-        this.buffer = Buffer.from(content, 'utf8');
+        this.buffer = typeof content === 'string' ? Buffer.from(content, 'utf8') : content;
         if (modeIsWritable(this.mode) && !modeIsReadable(this.mode)) {
             this.position = this.buffer.length;
         }
