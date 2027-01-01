@@ -177,6 +177,28 @@ describe('EventDispatcher', () => {
         expect(withListeners.getDispatches()).toStrictEqual(['test']);
     });
 
+    it.each([
+        ['dispatchById', (d: EventDispatcher, id: string): unknown => d.dispatchById(id)],
+        ['dispatchByIdIfHasListeners', (d: EventDispatcher, id: string): unknown => d.dispatchByIdIfHasListeners(id)],
+    ])('%s gives the event no arguments when the caller passes none', (_operation, dispatch) => {
+        const received: unknown[] = [];
+        const container = new Container();
+        container.bind(ArgumentsCapableEventFixture.EVENT_ID, (_container, args) => {
+            received.push(args);
+
+            return new ArgumentsCapableEventFixture();
+        });
+
+        const event = dispatch(
+            new EventDispatcher(new ListenerCollection(), container),
+            ArgumentsCapableEventFixture.EVENT_ID,
+        );
+
+        assert.instanceOf(event, ArgumentsCapableEventFixture);
+        expect(event.getArguments()).toStrictEqual([]);
+        expect(received).toStrictEqual([[]]);
+    });
+
     it('dispatchByIdIfHasListeners fills an arguments capable event when it has no listeners', () => {
         const dispatcher = new EventDispatcher(new ListenerCollection(), makeContainer());
 
