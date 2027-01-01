@@ -18,5 +18,6 @@ describe('ComponentProviderContract', () => {
     it('instanceOf is false for non-providers', () => {
         expect(ComponentProviderContract.instanceOf(null)).toBe(false);
         expect(ComponentProviderContract.instanceOf({})).toBe(false);
+        expect(ComponentProviderContract.instanceOf('getComponentProviders')).toBe(false);
     });
 });

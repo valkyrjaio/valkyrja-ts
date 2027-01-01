@@ -18,5 +18,6 @@ describe('HttpConfigContract', () => {
     it('instanceOf is false for non-configs', () => {
         expect(HttpConfigContract.instanceOf(null)).toBe(false);
         expect(HttpConfigContract.instanceOf({})).toBe(false);
+        expect(HttpConfigContract.instanceOf('requestReceivedMiddleware')).toBe(false);
     });
 });

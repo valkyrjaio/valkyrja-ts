@@ -24,4 +24,11 @@ describe('Config', () => {
         expect(data.timezone).toBe('UTC');
         expect(data.key).toBe('');
     });
+
+    it('writes the generated data below the provider directory of the application', () => {
+        const config = new Config();
+
+        expect(config.dataPath).toBe('App/Provider/Data');
+        expect(config.dataNamespace).toBe('App/Provider/Data');
+    });
 });
