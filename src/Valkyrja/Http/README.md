@@ -386,7 +386,7 @@ Warning: `JsonRequestStruct` throws
 
 ## The middleware pipeline
 
-Seven stages run in one request. Each stage has a middleware contract and a
+These stages run in one request. Each stage has a middleware contract and a
 handler contract. `Routing/Middleware` holds `RouteMatched`, `RouteNotMatched` and
 `RouteDispatched`, and `Middleware` holds the others:
 
