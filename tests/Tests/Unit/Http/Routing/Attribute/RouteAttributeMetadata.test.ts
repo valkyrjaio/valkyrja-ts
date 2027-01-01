@@ -24,18 +24,24 @@ describe('RouteAttributeMetadata', () => {
             expect(ensureSymbolMetadata()).toBe(ensureSymbolMetadata());
         });
 
-        it('supplies the symbol that a compiled decorator falls back to when the runtime has none', () => {
-            const holder = Symbol as { metadata: symbol | undefined };
-            const original = holder.metadata;
+        // A runtime that has the symbol makes it read-only, and the fallback is then never used
+        const isNative = Object.getOwnPropertyDescriptor(Symbol, 'metadata')?.writable === false;
 
-            try {
-                holder.metadata = undefined;
+        it.skipIf(isNative)(
+            'supplies the symbol that a compiled decorator falls back to when the runtime has none',
+            () => {
+                const holder = Symbol as { metadata: symbol | undefined };
+                const original = holder.metadata;
 
-                expect(ensureSymbolMetadata()).toBe(Symbol.for('Symbol.metadata'));
-            } finally {
-                holder.metadata = original;
-            }
-        });
+                try {
+                    holder.metadata = undefined;
+
+                    expect(ensureSymbolMetadata()).toBe(Symbol.for('Symbol.metadata'));
+                } finally {
+                    holder.metadata = original;
+                }
+            },
+        );
     });
 
     describe('ensureHttpRouteMetadata', () => {
