@@ -30,21 +30,28 @@ describe('HeaderFactory', () => {
         });
     });
 
-    it('strips control characters but keeps obs-fold whitespace', () => {
-        expect(HeaderFactory.filterValue('he\x00llo')).toBe('hello');
-        expect(HeaderFactory.filterValue('line\r\n\tcont')).toBe('line\r\n\tcont');
-        // obs-fold with a space, and a bare carriage return that is not part of a fold
-        expect(HeaderFactory.filterValue('line\r\n cont')).toBe('line\r\n cont');
-        expect(HeaderFactory.filterValue('a\rb')).toBe('ab');
+    it.each([
+        ['a null character', 'he\x00llo', 'hello'],
+        ['a unit separator', 'he\x1Fllo', 'hello'],
+        ['a delete character', 'he\x7Fllo', 'hello'],
+        ['a bare carriage return', 'a\rb', 'ab'],
+        ['a bare line feed', 'a\nb', 'ab'],
+        ['a line break that starts another header', 'a\r\nX-Injected: b', 'aX-Injected: b'],
+        ['a folded line with a space', 'line\r\n cont', 'line cont'],
+        ['a folded line with a tab', 'line\r\n\tcont', 'line\tcont'],
+    ])('removes %s from a value', (_, value, expected) => {
+        expect(HeaderFactory.filterValue(value)).toBe(expected);
+        expect(HeaderFactory.isValidValue(value)).toBe(false);
+        expect(HeaderFactory.isValidValue(expected)).toBe(true);
     });
 
-    it('validates header values', () => {
-        expect(HeaderFactory.isValidValue('text/html')).toBe(true);
-        expect(HeaderFactory.isValidValue('bad\nvalue')).toBe(false);
-        expect(HeaderFactory.isValidValue('bad\x01value')).toBe(false);
+    it('asserts that a header value is valid', () => {
+        expect(() => {
+            HeaderFactory.assertValidValue('text/html');
+        }).not.toThrow();
         expect(() => {
             HeaderFactory.assertValidValue('bad\nvalue');
-        }).toThrow(HttpHeaderInvalidValueException);
+        }).toThrow(new HttpHeaderInvalidValueException('"bad\nvalue" is not valid header value'));
     });
 
     it('validates header names', () => {

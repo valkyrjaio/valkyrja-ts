@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { SameSite } from '../../../../../../../src/Valkyrja/Http/Message/Enum/SameSite.ts';
 import { Cookie } from '../../../../../../../src/Valkyrja/Http/Message/Header/Value/Cookie.ts';
+import { HttpHeaderInvalidValueException } from '../../../../../../../src/Valkyrja/Http/Message/Header/Throwable/Exception/HttpHeaderInvalidValueException.ts';
 import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
 import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
@@ -111,6 +112,23 @@ describe('Cookie', () => {
         expect(string).toContain('domain=example.com');
         expect(string).toContain('secure');
         expect(string).toContain('httponly');
+    });
+
+    it('writes an empty path with no value', () => {
+        expect(new Cookie('session', 'abc').withPath(' ').toString()).toBe('session=abc; path; httponly; samesite=lax');
+    });
+
+    it.each([
+        new Cookie('session', 'abc').withPath('/\u20ac'),
+        new Cookie('session', 'abc').withDomain('\u20ac.example'),
+    ])('rejects a character that a header value does not allow', (cookie) => {
+        expect(() => cookie.toString()).toThrow(HttpHeaderInvalidValueException);
+    });
+
+    it('removes a line break from the path and the domain', () => {
+        const cookie = new Cookie('session', 'abc').withPath('/a\r\nX-Path: 1').withDomain('b\r\nX-Domain: 1');
+
+        expect(cookie.toString()).toBe('session=abc; path=/aX-Path: 1; domain=bX-Domain: 1; httponly; samesite=lax');
     });
 
     it('renders a deletion cookie with a past expiry', () => {

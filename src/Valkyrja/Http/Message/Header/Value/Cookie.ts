@@ -8,6 +8,7 @@
 
 import type { CookieContract } from './Contract/CookieContract.ts';
 import { SameSite } from '../../Enum/SameSite.ts';
+import { Component } from './Component/Component.ts';
 import { Value } from './Value.ts';
 import { ObjectFactory } from '../../../../Type/Object/Factory/ObjectFactory.ts';
 
@@ -146,10 +147,10 @@ export class Cookie extends Value implements CookieContract {
             parts.push(`max-age=${String(maxAge)}`);
         }
 
-        parts.push(`path=${this.path}`);
+        parts.push(new Component('path', this.path).toString());
 
         if (this.domain !== '') {
-            parts.push(`domain=${this.domain}`);
+            parts.push(new Component('domain', this.domain).toString());
         }
         if (this.secure) {
             parts.push('secure');
