@@ -102,4 +102,26 @@ describe('ListCommand', () => {
     it('exposes help text', () => {
         expect(ListCommand.help().getText()).toContain('list');
     });
+
+    it.each([
+        [null, 'Commands:'],
+        ['app', 'Commands [app]:'],
+    ])(
+        'prints a heading, and the name and the description of each command, for the namespace %s',
+        (namespace, heading) => {
+            const collection = new RouteCollection().add(
+                new Route('app:test', 'Test the app', handler),
+                new Route('app:build', 'Build the app', handler),
+            );
+            const options = namespace === null ? [] : [new Option('namespace', namespace)];
+            const route = new Route('list', 'd', handler).withOptions(
+                new OptionParameter('namespace', 'ns').withOptions(...options),
+            );
+            const text = textOf(new ListCommand(new CliConfig(), route, collection, outputFactory()).run());
+
+            expect(text.slice(text.indexOf('Commands'))).toBe(
+                [heading, '  app:build', '    - Build the app', '  app:test', '    - Test the app', '', ''].join('\n'),
+            );
+        },
+    );
 });

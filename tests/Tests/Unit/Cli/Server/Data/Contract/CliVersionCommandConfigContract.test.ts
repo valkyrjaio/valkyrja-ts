@@ -20,5 +20,6 @@ describe('CliVersionCommandConfigContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(CliVersionCommandConfigContract.instanceOf(null)).toBe(false);
         expect(CliVersionCommandConfigContract.instanceOf({})).toBe(false);
+        expect(CliVersionCommandConfigContract.instanceOf('versionCommandName')).toBe(false);
     });
 });

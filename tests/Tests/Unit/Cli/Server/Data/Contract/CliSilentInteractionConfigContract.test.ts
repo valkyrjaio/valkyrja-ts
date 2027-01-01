@@ -20,5 +20,6 @@ describe('CliSilentInteractionConfigContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(CliSilentInteractionConfigContract.instanceOf(null)).toBe(false);
         expect(CliSilentInteractionConfigContract.instanceOf({})).toBe(false);
+        expect(CliSilentInteractionConfigContract.instanceOf('silentOptionName')).toBe(false);
     });
 });

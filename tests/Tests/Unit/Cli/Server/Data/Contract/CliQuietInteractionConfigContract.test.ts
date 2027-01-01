@@ -20,5 +20,6 @@ describe('CliQuietInteractionConfigContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(CliQuietInteractionConfigContract.instanceOf(null)).toBe(false);
         expect(CliQuietInteractionConfigContract.instanceOf({})).toBe(false);
+        expect(CliQuietInteractionConfigContract.instanceOf('quietOptionName')).toBe(false);
     });
 });

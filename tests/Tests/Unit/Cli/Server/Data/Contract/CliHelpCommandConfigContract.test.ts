@@ -18,5 +18,6 @@ describe('CliHelpCommandConfigContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(CliHelpCommandConfigContract.instanceOf(null)).toBe(false);
         expect(CliHelpCommandConfigContract.instanceOf({})).toBe(false);
+        expect(CliHelpCommandConfigContract.instanceOf('helpCommandName')).toBe(false);
     });
 });

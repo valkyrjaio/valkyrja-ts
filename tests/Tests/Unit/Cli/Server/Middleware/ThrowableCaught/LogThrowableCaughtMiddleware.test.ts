@@ -12,23 +12,29 @@ import { Input } from '../../../../../../../src/Valkyrja/Cli/Interaction/Input/I
 import { Output } from '../../../../../../../src/Valkyrja/Cli/Interaction/Output/Output.ts';
 import { LogThrowableCaughtMiddleware } from '../../../../../../../src/Valkyrja/Cli/Server/Middleware/ThrowableCaught/LogThrowableCaughtMiddleware.ts';
 
-import type { InputContract } from '../../../../../../../src/Valkyrja/Cli/Interaction/Input/Contract/InputContract.ts';
-import type { OutputContract } from '../../../../../../../src/Valkyrja/Cli/Interaction/Output/Contract/OutputContract.ts';
 import type { ThrowableCaughtHandlerContract } from '../../../../../../../src/Valkyrja/Cli/Middleware/Handler/Contract/ThrowableCaughtHandlerContract.ts';
 import type { LoggerContract } from '../../../../../../../src/Valkyrja/Log/Logger/Contract/LoggerContract.ts';
 
-const handler = {
-    throwableCaught: (_input: InputContract, output: OutputContract): OutputContract => output,
-} as unknown as ThrowableCaughtHandlerContract;
-
 describe('LogThrowableCaughtMiddleware', () => {
-    it('logs Errors and non-Errors then continues the chain', () => {
-        const logger = { throwable: vi.fn() } as unknown as LoggerContract;
-        const middleware = new LogThrowableCaughtMiddleware(logger);
+    it.each([
+        ['an error', new Error('boom'), 'boom'],
+        ['a value that is not an error', 'oops', 'oops'],
+    ])('logs %s with the name of the command, then continues the chain', (_kind, throwable, message) => {
+        const logger = { throwable: vi.fn() };
+        const input = new Input('cli', 'build');
+        const output = new Output();
+        const handled = new Output();
+        const handler = { throwableCaught: vi.fn(() => handled) };
 
-        middleware.throwableCaught(new Input('cli', 'build'), new Output(), new Error('boom'), handler);
-        middleware.throwableCaught(new Input('cli', 'build'), new Output(), 'oops', handler);
+        const result = new LogThrowableCaughtMiddleware(logger as unknown as LoggerContract).throwableCaught(
+            input,
+            output,
+            throwable,
+            handler as unknown as ThrowableCaughtHandlerContract,
+        );
 
-        expect(logger.throwable).toHaveBeenCalledTimes(2);
+        expect(logger.throwable).toHaveBeenCalledExactlyOnceWith(new Error(message), 'Cli Server Error\nUrl: build');
+        expect(handler.throwableCaught).toHaveBeenCalledExactlyOnceWith(input, output, throwable);
+        expect(result).toBe(handled);
     });
 });

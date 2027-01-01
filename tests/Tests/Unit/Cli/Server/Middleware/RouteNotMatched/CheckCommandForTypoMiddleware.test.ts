@@ -65,7 +65,7 @@ afterEach(() => {
 });
 
 describe('CheckCommandForTypoMiddleware', () => {
-    it('returns the output unchanged when no command is similar', () => {
+    it('asks nothing and returns the output unchanged when no command is similar', () => {
         const collection = new RouteCollection().add(new Route('build', 'desc', handler));
         const router = { dispatch: vi.fn() } as unknown as RouterContract;
         const middleware = new CheckCommandForTypoMiddleware(router, collection);
@@ -75,6 +75,7 @@ describe('CheckCommandForTypoMiddleware', () => {
 
         expect(result).toBe(output);
         expect(router.dispatch).not.toHaveBeenCalled();
+        expect(stdoutSpy).not.toHaveBeenCalled();
     });
 
     it('keeps the default answer when the user declines a suggestion', () => {
@@ -148,5 +149,24 @@ describe('CheckCommandForTypoMiddleware', () => {
 
         expect(middleware.matched([buildRoute], 'build')).toBe(buildRoute);
         expect(middleware.matched([buildRoute], 'unknown')).toBeNull();
+    });
+
+    it('asks which command to run, and answers no by default', () => {
+        feedStdin('\n');
+        const collection = new RouteCollection().add(new Route('build', 'desc', handler));
+        const router = { dispatch: vi.fn() } as unknown as RouterContract;
+
+        new CheckCommandForTypoMiddleware(router, collection).routeNotMatched(
+            new Input('cli', 'biuld'),
+            new Output(),
+            passthroughHandler,
+        );
+
+        const text = stdoutSpy.mock.calls.map(([written]) => String(written)).join('');
+
+        expect(text).toContain('Did you mean to run one of the following commands?');
+        expect(text).toContain('(`build` or `no`)');
+        expect(text).toContain('You answered: `no`');
+        expect(router.dispatch).not.toHaveBeenCalled();
     });
 });
