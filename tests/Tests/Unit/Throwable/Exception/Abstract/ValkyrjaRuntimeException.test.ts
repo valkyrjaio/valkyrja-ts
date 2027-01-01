@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { ValidationRuleFailureException } from '../../../../../src/Valkyrja/Validation/Throwable/Exception/ValidationRuleFailureException.ts';
+import { ValidationRuleFailureException } from '../../../../../../src/Valkyrja/Validation/Throwable/Exception/ValidationRuleFailureException.ts';
 
 describe('ValkyrjaRuntimeException', () => {
     it('produces a stable hex trace code for a concrete subclass', () => {
