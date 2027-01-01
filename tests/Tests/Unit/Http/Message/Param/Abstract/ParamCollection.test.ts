@@ -62,6 +62,15 @@ describe('ParamCollection', () => {
         expect(collection.with({ list: replaced }).getValues('list')).toStrictEqual([replaced]);
     });
 
+    it('takes an array with an added name for a map, and with an added position for an array', () => {
+        const collection = ConcreteParamCollection.fromArray({ list: ['a'] });
+        const list = collection.get('list') as ParamCollection;
+        const named = list.withAdded({ name: 'b' });
+
+        expect(collection.with({ list: named }).getValues('list')).toStrictEqual([named]);
+        expect(collection.with({ list: list.withAdded({ 1: 'b' }) }).getValues('list')).toStrictEqual(['a', 'b']);
+    });
+
     it('filters a name of an object member as a plain name', () => {
         const data = JSON.parse('{"__proto__":1,"id":2}') as Record<string, unknown>;
         const collection = new ConcreteParamCollection(data);

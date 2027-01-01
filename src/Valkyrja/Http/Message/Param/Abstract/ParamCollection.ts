@@ -75,6 +75,7 @@ export abstract class ParamCollection<V = unknown> implements ParamCollectionCon
     withAdded(params: Record<string, V>): this {
         const clone = ObjectFactory.clone(this);
         clone.params = { ...this.params, ...params };
+        clone.list = this.list && Object.keys(clone.params).every((name, position) => name === String(position));
         return clone;
     }
 }
