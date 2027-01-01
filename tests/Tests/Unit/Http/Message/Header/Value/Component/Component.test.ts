@@ -8,6 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { HttpHeaderInvalidValueException } from '../../../../../../../../src/Valkyrja/Http/Message/Header/Throwable/Exception/HttpHeaderInvalidValueException.ts';
 import { Component } from '../../../../../../../../src/Valkyrja/Http/Message/Header/Value/Component/Component.ts';
 import { VectorAssertFixture } from '../../../../../../Fixtures/Vector/VectorAssertFixture.ts';
 import { VectorLoaderFixture } from '../../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
@@ -57,6 +58,20 @@ describe('Component', () => {
 
     it('parses a bare token component', () => {
         expect(Component.fromValue('flag').getToken()).toBe('flag');
+    });
+
+    it('removes a line break from the token and the text', () => {
+        const component = new Component('\r\n to\nken', ' te\r\n xt\n');
+
+        expect(component.getToken()).toBe('token');
+        expect(component.getText()).toBe('te xt');
+        expect(component.withToken('a\nb ').getToken()).toBe('ab');
+        expect(component.withText('c\r\nd ').getText()).toBe('cd');
+    });
+
+    it('rejects a token or a text that no header can hold', () => {
+        expect(() => new Component('\u0100')).toThrow(HttpHeaderInvalidValueException);
+        expect(() => new Component('token', '\u0100')).toThrow(HttpHeaderInvalidValueException);
     });
 
     it('updates the token and text immutably', () => {

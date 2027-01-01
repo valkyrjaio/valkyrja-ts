@@ -7,6 +7,7 @@
  */
 
 import type { ComponentContract } from './Contract/ComponentContract.ts';
+import { HeaderFactory } from '../../Factory/HeaderFactory.ts';
 import { ObjectFactory } from '../../../../../Type/Object/Factory/ObjectFactory.ts';
 
 export class Component implements ComponentContract {
@@ -14,8 +15,8 @@ export class Component implements ComponentContract {
         protected token: string,
         protected text: string = '',
     ) {
-        this.token = token.trim();
-        this.text = text.trim();
+        this.token = this.filterPart(token);
+        this.text = this.filterPart(text);
     }
 
     static fromValue(value: string): Component {
@@ -33,7 +34,7 @@ export class Component implements ComponentContract {
 
     withToken(token: string): this {
         const clone = ObjectFactory.clone(this);
-        clone.token = token.trim();
+        clone.token = this.filterPart(token);
         return clone;
     }
 
@@ -43,11 +44,22 @@ export class Component implements ComponentContract {
 
     withText(text: string): this {
         const clone = ObjectFactory.clone(this);
-        clone.text = text.trim();
+        clone.text = this.filterPart(text);
         return clone;
     }
 
     toString(): string {
         return this.token !== '' && this.text !== '' ? `${this.token}=${this.text}` : this.token;
+    }
+
+    /**
+     * Filter a part of the component.
+     */
+    protected filterPart(part: string): string {
+        const filtered = HeaderFactory.filterValue(part);
+
+        HeaderFactory.assertValidValue(filtered);
+
+        return filtered.trim();
     }
 }

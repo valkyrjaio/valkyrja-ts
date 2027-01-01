@@ -29,15 +29,6 @@ export abstract class HeaderFactory {
         let result = '';
         for (let i = 0; i < value.length; i++) {
             const ascii = value.charCodeAt(i);
-            if (ascii === 13) {
-                const lf = value.charCodeAt(i + 1);
-                const ws = value.charCodeAt(i + 2);
-                if (lf === 10 && (ws === 9 || ws === 32)) {
-                    result += value.charAt(i) + value.charAt(i + 1);
-                    i++;
-                }
-                continue;
-            }
             if (!HeaderFactory.isInvalidValueAscii(ascii)) {
                 result += value.charAt(i);
             }
@@ -52,14 +43,8 @@ export abstract class HeaderFactory {
     }
 
     static isValidValue(value: string): boolean {
-        if (/(?:(?:(?<!\r)\n)|(?:\r(?!\n))|(?:\r\n(?![ \t])))/.test(value)) {
-            return false;
-        }
         // eslint-disable-next-line no-control-regex
-        if (/[^\x09\x0a\x0d\x20-\x7E\x80-\xFE]/.test(value)) {
-            return false;
-        }
-        return true;
+        return !/[^\x09\x20-\x7E\x80-\xFE]/.test(value);
     }
 
     static assertValidName(name: string): void {
@@ -73,6 +58,6 @@ export abstract class HeaderFactory {
     }
 
     protected static isInvalidValueAscii(ascii: number): boolean {
-        return (ascii < 32 && ascii !== 9 && ascii !== 10 && ascii !== 13) || ascii === 127 || ascii === 255;
+        return (ascii < 32 && ascii !== 9) || ascii === 127 || ascii === 255;
     }
 }

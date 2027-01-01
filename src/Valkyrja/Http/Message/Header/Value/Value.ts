@@ -8,6 +8,7 @@
 
 import type { ComponentContract } from './Component/Contract/ComponentContract.ts';
 import type { ValueContract } from './Contract/ValueContract.ts';
+import { HeaderFactory } from '../Factory/HeaderFactory.ts';
 import { ObjectFactory } from '../../../../Type/Object/Factory/ObjectFactory.ts';
 
 export class Value implements ValueContract {
@@ -47,9 +48,14 @@ export class Value implements ValueContract {
     }
 
     protected filterComponents(...components: Array<ComponentContract | string>): Array<ComponentContract | string> {
-        return components.filter((c) => {
-            const str = typeof c === 'string' ? c : c.toString();
-            return str !== '';
-        });
+        return components
+            .map((c) => {
+                if (typeof c === 'string') {
+                    c = HeaderFactory.filterValue(c);
+                    HeaderFactory.assertValidValue(c);
+                }
+                return c;
+            })
+            .filter((c) => c.toString() !== '');
     }
 }

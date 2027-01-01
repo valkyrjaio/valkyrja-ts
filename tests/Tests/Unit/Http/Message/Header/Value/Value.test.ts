@@ -8,6 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { HttpHeaderInvalidValueException } from '../../../../../../../src/Valkyrja/Http/Message/Header/Throwable/Exception/HttpHeaderInvalidValueException.ts';
 import { Component } from '../../../../../../../src/Valkyrja/Http/Message/Header/Value/Component/Component.ts';
 import { Value } from '../../../../../../../src/Valkyrja/Http/Message/Header/Value/Value.ts';
 import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
@@ -62,6 +63,18 @@ describe('Value', () => {
 
         expect(value.withComponents('b').getComponents()).toStrictEqual(['b']);
         expect(value.withAddedComponents('b', 'c').getComponents()).toStrictEqual(['a', 'b', 'c']);
+    });
+
+    it('removes a line break from every string component', () => {
+        const value = new Value('a\r\nX-Injected: 1', '\n');
+
+        expect(value.getComponents()).toStrictEqual(['aX-Injected: 1']);
+        expect(value.withComponents('b\r\n c').getComponents()).toStrictEqual(['b c']);
+        expect(value.withAddedComponents('d\ne').getComponents()).toStrictEqual(['aX-Injected: 1', 'de']);
+    });
+
+    it('rejects a string component that no header can hold', () => {
+        expect(() => new Value('\u0100')).toThrow(HttpHeaderInvalidValueException);
     });
 
     it('stringifies component objects', () => {
