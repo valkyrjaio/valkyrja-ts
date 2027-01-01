@@ -125,14 +125,15 @@ export interface ConfigContract {
 | `environment`   | `'production'`            | The environment name                        |
 | `debugMode`     | `false`                   | Rebuild the data, and enable the handler    |
 | `timezone`      | `'UTC'`                   | The value written to `process.env.TZ`       |
-| `key`           | `'some_secret_app_key'`   | The application key                         |
+| `key`           | `''`                      | The application key, which has no default   |
 | `dataPath`      | `'App/Provider/Data'`     | Where the generated data lives              |
 | `dataNamespace` | `'App/Provider/Data'`     | The namespace of the generated data         |
 | `providers`     | One component provider    | The root of the provider tree               |
 | `callbacks`     | `[]`                      | Functions the application runs at bootstrap |
 
-Warning: `key` has a default, and that default is not a secret. Set it in the
-application config.
+Warning: `key` has no default. A default key is a published key, because every installation
+of the framework carries the same one. Set `key` to a secret of your own where the
+application uses it.
 
 ### The three config classes
 
