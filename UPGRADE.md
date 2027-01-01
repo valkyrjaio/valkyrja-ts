@@ -313,15 +313,17 @@ const avatar = files.getAll().avatar?.[0];
 
 #### `StreamContract` reads and writes bytes
 
-This change affects an application that has its own implementation of `StreamContract`.
+This change affects an application that has its own implementation of `StreamContract`,
+that sends content that is not text, or that sends a response itself.
 
 The contract declares `getBytes()` and `writeBytes()`. A `string` holds characters and not
 bytes, so the methods of version 26 damage content that is not text, such as an image.
 
-Add both methods. `getBytes()` gives a copy of the bytes from the position to the end, and
-moves the position to the end. `writeBytes()` writes where `write()` writes, moves the
-position to the end of the written bytes, and gives their number. `getBytes()` throws where
-`getContents()` throws, and `writeBytes()` throws where `write()` throws.
+1. Add both methods to your own implementation. `getBytes()` gives a copy of the bytes
+   from the position to the end, and moves the position to the end. `writeBytes()` writes
+   where `write()` writes, moves the position to the end of the written bytes, and gives
+   their number. `getBytes()` throws where `getContents()` throws, and `writeBytes()`
+   throws where `write()` throws.
 
 ```ts
 // Before: the class has no getBytes() and no writeBytes().
@@ -338,6 +340,28 @@ class AppStream implements StreamContract {
         /* ... */
     }
 }
+```
+
+2. Write content that is not text to a response with `writeBytes()`. `write()` still
+   damages such content.
+
+```ts
+// Before
+body.write(image.toString('utf8'));
+
+// After
+body.writeBytes(image);
+```
+
+3. Send the bytes of the body where your own code sends a response, such as an override of
+   `send()` of the request handler.
+
+```ts
+// Before
+nodeResponse.end(body.getContents());
+
+// After
+nodeResponse.end(body.getBytes());
 ```
 
 ### Cli

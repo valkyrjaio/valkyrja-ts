@@ -79,7 +79,7 @@ export class RequestHandler implements RequestHandlerContract {
 
         const body = response.getBody();
         body.rewind();
-        nodeResponse.end(body.getContents());
+        nodeResponse.end(body.getBytes());
 
         return this;
     }

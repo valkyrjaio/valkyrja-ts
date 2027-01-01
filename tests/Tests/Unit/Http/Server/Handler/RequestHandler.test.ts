@@ -153,7 +153,7 @@ describe('RequestHandler', () => {
 
         handler.run(request, nodeResponse as never);
 
-        expect(nodeResponse.end).toHaveBeenCalledWith('the whole body');
+        expect(nodeResponse.end).toHaveBeenCalledWith(new TextEncoder().encode('the whole body'));
     });
 
     it('gives the default router its own container', () => {
@@ -240,6 +240,25 @@ describe('RequestHandler', () => {
         expect(nodeResponse.statusCode).toBe(StatusCode.OK);
         expect(nodeResponse.setHeader).toHaveBeenCalledWith('X-Test', 'value');
         expect(nodeResponse.end).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends every byte of a body that is not text', async () => {
+        const { handler } = build({});
+        const bytes = Uint8Array.of(0x89, 0x50, 0xff, 0x00, 0x0a);
+        const body = new Stream();
+        body.writeBytes(bytes);
+        const server = createServer((_request, nodeResponse) => {
+            handler.send(new Response(body), nodeResponse);
+        });
+        await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+
+        try {
+            const response = await fetch(`http://127.0.0.1:${String((server.address() as AddressInfo).port)}/`);
+
+            expect(new Uint8Array(await response.arrayBuffer())).toStrictEqual(bytes);
+        } finally {
+            server.close();
+        }
     });
 
     it('sends each cookie on a line of its own', async () => {

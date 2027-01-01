@@ -31,8 +31,8 @@ export class NodeServerResponseFixture {
         Object.assign(this.headers, headers);
     }
 
-    end(body: string = ''): void {
-        this.body = body;
+    end(body: Uint8Array = new Uint8Array()): void {
+        this.body = Buffer.from(body).toString('utf8');
         this.ended = true;
     }
 
