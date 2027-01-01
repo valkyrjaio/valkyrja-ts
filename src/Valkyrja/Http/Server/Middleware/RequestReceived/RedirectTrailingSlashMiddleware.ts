@@ -7,6 +7,8 @@
  */
 
 import { RedirectResponse } from '../../../Message/Response/RedirectResponse.ts';
+import { Scheme } from '../../../Message/Uri/Enum/Scheme.ts';
+import { Uri } from '../../../Message/Uri/Uri.ts';
 
 import type { ServerRequestContract } from '../../../Message/Request/Contract/ServerRequestContract.ts';
 import type { ResponseContract } from '../../../Message/Response/Contract/ResponseContract.ts';
@@ -37,7 +39,9 @@ export class RedirectTrailingSlashMiddleware implements RequestReceivedMiddlewar
 
     protected createBeforeRedirectUri(uri: UriContract): UriContract {
         const path = '/' + uri.getPath().replace(/^\/+|\/+$/g, '');
-        return uri.withPath(path);
+
+        // Behind a proxy the scheme and the host can differ from the ones that the client used
+        return new Uri(Scheme.EMPTY, '', '', '', 0, path, uri.getQuery(), uri.getFragment());
     }
 
     protected createBeforeRedirectResponse(uri: UriContract): RedirectResponseContract {
