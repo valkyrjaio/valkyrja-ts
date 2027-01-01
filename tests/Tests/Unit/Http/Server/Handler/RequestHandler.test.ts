@@ -6,10 +6,15 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { once } from 'node:events';
+import { createServer, get, type IncomingMessage, type ServerResponse } from 'node:http';
+import type { AddressInfo } from 'node:net';
+
 import { describe, expect, it, vi } from 'vitest';
 
 import { StatusCode } from '../../../../../../src/Valkyrja/Http/Message/Enum/StatusCode.ts';
 import { Header } from '../../../../../../src/Valkyrja/Http/Message/Header/Header.ts';
+import { Cookie } from '../../../../../../src/Valkyrja/Http/Message/Header/Value/Cookie.ts';
 import { HeaderCollection } from '../../../../../../src/Valkyrja/Http/Message/Header/Collection/HeaderCollection.ts';
 import { Response } from '../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
 import { Stream } from '../../../../../../src/Valkyrja/Http/Message/Stream/Stream.ts';
@@ -19,9 +24,9 @@ import { RequestHandler } from '../../../../../../src/Valkyrja/Http/Server/Handl
 import { HttpMessageServiceId } from '../../../../../../src/Valkyrja/Http/Message/Constant/HttpMessageServiceId.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 
-import type { ServerResponse } from 'node:http';
 import type { Mock } from 'vitest';
 
+import type { HeaderContract } from '../../../../../../src/Valkyrja/Http/Message/Header/Contract/HeaderContract.ts';
 import type { ServerRequestContract } from '../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
 import type { ResponseContract } from '../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
 import type { RequestReceivedHandlerContract } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/Contract/RequestReceivedHandlerContract.ts';
@@ -235,6 +240,59 @@ describe('RequestHandler', () => {
         expect(nodeResponse.statusCode).toBe(StatusCode.OK);
         expect(nodeResponse.setHeader).toHaveBeenCalledWith('X-Test', 'value');
         expect(nodeResponse.end).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends each cookie on a line of its own', async () => {
+        const { handler } = build({});
+        const response = new Response(
+            undefined,
+            StatusCode.OK,
+            new HeaderCollection(
+                new Header('Cache-Control', 'no-cache', 'no-store'),
+                new Header('SET-COOKIE', '', 'c=3'),
+            ),
+        )
+            .withCookie(new Cookie('a', '1'))
+            .withCookie(new Cookie('b', '2'));
+        const server = createServer((_request, nodeResponse) => {
+            handler.send(response, nodeResponse);
+        });
+        await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+
+        try {
+            const request = get({ host: '127.0.0.1', port: (server.address() as AddressInfo).port, agent: false });
+            const [sent] = (await once(request, 'response')) as [IncomingMessage];
+            sent.resume();
+
+            expect(sent.headersDistinct['set-cookie']).toStrictEqual([
+                'c=3',
+                'a=1; path=/; httponly; samesite=lax',
+                'b=2; path=/; httponly; samesite=lax',
+            ]);
+            expect(sent.headersDistinct['cache-control']).toStrictEqual(['no-cache, no-store']);
+        } finally {
+            server.close();
+        }
+    });
+
+    it('lets a subclass replace each step that sends the headers', () => {
+        const sent: string[] = [];
+        class StepHandler extends RequestHandler {
+            protected override sendHeader(header: HeaderContract): void {
+                sent.push(`${header.getName()}: ${this.getHeaderLines(header).join(' | ')}`);
+            }
+
+            protected override getHeaderLines(header: HeaderContract): string[] {
+                return [...super.getHeaderLines(header), 'extra'];
+            }
+        }
+        const headers = new HeaderCollection(new Header('X-Test', 'a'), new Header('Set-Cookie', 'a=1', 'b=2'));
+
+        new StepHandler().send(new Response(undefined, StatusCode.OK, headers), {
+            end: vi.fn(),
+        } as unknown as ServerResponse);
+
+        expect(sent).toStrictEqual(['X-Test: a | extra', 'Set-Cookie: a=1 | b=2 | extra']);
     });
 
     it('runs the full request lifecycle', () => {

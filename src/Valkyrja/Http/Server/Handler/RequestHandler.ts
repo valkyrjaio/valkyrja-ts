@@ -21,6 +21,7 @@ import { ThrowableCaughtHandler } from '../../Middleware/Handler/ThrowableCaught
 import { Router } from '../../Routing/Dispatcher/Router.ts';
 
 import type { ContainerContract } from '../../../Container/Manager/Contract/ContainerContract.ts';
+import type { HeaderContract } from '../../Message/Header/Contract/HeaderContract.ts';
 import type { ServerRequestContract } from '../../Message/Request/Contract/ServerRequestContract.ts';
 import type { ResponseContract } from '../../Message/Response/Contract/ResponseContract.ts';
 import type { RequestReceivedHandlerContract } from '../../Middleware/Handler/Contract/RequestReceivedHandlerContract.ts';
@@ -74,11 +75,7 @@ export class RequestHandler implements RequestHandlerContract {
         nodeResponse.statusCode = statusCode;
         nodeResponse.statusMessage = response.getReasonPhrase();
 
-        const headers = response.getHeaders().getAll();
-
-        for (const header of Object.values(headers)) {
-            nodeResponse.setHeader(header.getName(), header.getHeaderLine());
-        }
+        this.sendHeaders(response, nodeResponse);
 
         const body = response.getBody();
         body.rewind();
@@ -100,6 +97,40 @@ export class RequestHandler implements RequestHandlerContract {
 
         this.send(response, nodeResponse);
         this.terminate(request, response);
+    }
+
+    /**
+     * Send the headers of a response.
+     */
+    protected sendHeaders(response: ResponseContract, nodeResponse: ServerResponse): void {
+        for (const header of Object.values(response.getHeaders().getAll())) {
+            this.sendHeader(header, nodeResponse);
+        }
+    }
+
+    /**
+     * Send one header.
+     */
+    protected sendHeader(header: HeaderContract, nodeResponse: ServerResponse): void {
+        const lines = this.getHeaderLines(header);
+
+        // Node writes one line for each value of a list; one line stays a string for a later getHeader()
+        nodeResponse.setHeader(header.getName(), lines.length === 1 ? String(lines[0]) : lines);
+    }
+
+    /**
+     * Get the value of each line that sends a header.
+     */
+    protected getHeaderLines(header: HeaderContract): string[] {
+        // A browser does not split a Set-Cookie line, so each cookie needs its own
+        if (header.getNormalizedName() === 'set-cookie') {
+            return header
+                .getValues()
+                .map((value) => header.withValues(value).getHeaderLine())
+                .filter((line) => line !== '');
+        }
+
+        return [header.getHeaderLine()];
     }
 
     /**

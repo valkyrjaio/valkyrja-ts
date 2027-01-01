@@ -68,6 +68,11 @@ run(request: ServerRequestContract, nodeResponse: ServerResponse): void {
 | `terminate()` | Run the `ResponseSent` stage                                 |
 | `run()`       | Call each of the three, in order                             |
 
+`send()` gives each header to `sendHeader()`, which writes the lines of
+`getHeaderLines()`. A header is one line, but each cookie gets a line of its
+own, because a browser does not split a `Set-Cookie` line. Override one of the
+two to change what a header sends.
+
 `handle()` registers the request under
 `HttpMessageServiceId.ServerRequestContract`, so a route handler resolves it
 from the container. A `RequestReceived` middleware can return another request.
