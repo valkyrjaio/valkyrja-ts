@@ -59,7 +59,8 @@ the validator now throws such an error to its caller.
 
 This change affects an application that gives `Regex` a pattern that JavaScript
 cannot read. Correct the pattern, because the `SyntaxError` of the rule now
-reaches the caller.
+reaches the caller. The error occurs only for a subject that is text and not empty,
+so test each pattern with such a value.
 
 It also affects an application with a rule of its own that can throw another error.
 Make the rule return `false` for a subject that it cannot check:

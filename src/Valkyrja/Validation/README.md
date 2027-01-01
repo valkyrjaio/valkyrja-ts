@@ -174,8 +174,11 @@ under that key. It returns `true` when no key holds a message.
 The validator catches a `ValidationRuleFailureException` only. Any other error that
 a rule throws reaches the caller of `isValid()`. A rule that reads a property off a
 `null` subject throws a `TypeError`, so guard the subject's type in the `isValid()`
-of the rule, the way each rule above does. `Regex` throws a `SyntaxError` for a
-pattern that JavaScript cannot read.
+of the rule, the way each rule above does.
+
+`Regex` throws a `SyntaxError` for a pattern that JavaScript cannot read. It reads
+the pattern only when the subject is text that is not empty. Any other subject fails
+the rule.
 
 Warning: `getErrorMessages()` returns one message for each key, and not a list.
 A second failing rule for the same key overwrites the message of the first. Read
