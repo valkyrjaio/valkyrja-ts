@@ -48,38 +48,26 @@ export class Question extends Message implements QuestionContract {
 
     ask(): AnswerContract {
         const answer = this.answer;
-        const buf = Buffer.alloc(1024);
+        const buffer = Buffer.alloc(1024);
 
-        let line = '';
+        let length = 0;
 
         try {
-            let bytesRead = 0;
+            while (length < buffer.length) {
+                const bytesRead = readSync(0, buffer, length, 1, null);
 
-            for (;;) {
-                const n = readSync(0, buf, 0, 1, null);
-
-                if (n === 0) {
+                if (bytesRead === 0 || buffer[length] === 0x0a) {
                     break;
                 }
 
-                const char = buf.toString('utf8', 0, n);
-
-                if (char === '\n') {
-                    break;
-                }
-
-                line += char;
-                bytesRead += n;
-
-                if (bytesRead >= 1024) {
-                    break;
-                }
+                length += bytesRead;
             }
         } catch {
             return answer;
         }
 
-        const response = line.trim();
+        // A character can take several bytes, so decode the line as a whole
+        const response = buffer.toString('utf8', 0, length).trim();
 
         if (response === '') {
             return answer;
