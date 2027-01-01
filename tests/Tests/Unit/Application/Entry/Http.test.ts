@@ -88,7 +88,8 @@ describe('Http', () => {
         expect(requestHandler.run).toHaveBeenCalledTimes(1);
     });
 
-    it('answers 400 to a request with an invalid host', () => {
+    it('answers 400 to a request with an invalid host and starts no application', () => {
+        const start = vi.spyOn(Http, 'start');
         const response = new NodeServerResponseFixture();
 
         Http.handle(
@@ -97,6 +98,7 @@ describe('Http', () => {
             response.asServerResponse(),
         );
 
+        expect(start).not.toHaveBeenCalled();
         expect(response.statusCode).toBe(400);
         expect(response.headers).toStrictEqual({ connection: 'close' });
         expect(response.ended).toBe(true);
