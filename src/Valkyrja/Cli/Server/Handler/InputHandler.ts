@@ -50,12 +50,14 @@ export class InputHandler implements InputHandlerContract {
         try {
             output = this.dispatchRouter(input);
         } catch (throwable) {
+            const dispatched = this.getDispatchedInput(input);
+
             try {
                 // A middleware runs here, so the dispatch belongs under a guard of its own.
-                output = this.getOutputFromThrowable(input, throwable);
-                output = this.throwableCaughtHandler.throwableCaught(input, output, throwable);
+                output = this.getOutputFromThrowable(dispatched, throwable);
+                output = this.throwableCaughtHandler.throwableCaught(dispatched, output, throwable);
             } catch (recoveryThrowable) {
-                output = this.getRecoveryOutput(input, throwable, recoveryThrowable);
+                output = this.getRecoveryOutput(dispatched, throwable, recoveryThrowable);
             }
         }
 
@@ -65,24 +67,25 @@ export class InputHandler implements InputHandlerContract {
     }
 
     exit(input: InputContract, output: OutputContract): void {
-        this.processExitingHandler.processExiting(input, output);
+        this.processExitingHandler.processExiting(this.getDispatchedInput(input), output);
     }
 
     run(input: InputContract): void {
         let output = this.handle(input);
+        const dispatched = this.getDispatchedInput(input);
 
         try {
             output = output.writeMessages();
         } catch (throwable) {
             try {
                 // A middleware runs here, so the dispatch belongs under the same guard as the write.
-                output = this.getOutputFromThrowable(input, throwable);
-                output = this.throwableCaughtHandler.throwableCaught(input, output, throwable);
+                output = this.getOutputFromThrowable(dispatched, throwable);
+                output = this.throwableCaughtHandler.throwableCaught(dispatched, output, throwable);
                 output = output.writeMessages();
             } catch (recoveryThrowable) {
                 // The dispatch or the recovery write failed. A middleware can throw, or it can
                 // return an output whose destination is the one that failed.
-                output = this.getRecoveryOutput(input, throwable, recoveryThrowable);
+                output = this.getRecoveryOutput(dispatched, throwable, recoveryThrowable);
 
                 try {
                     output = output.writeMessages();
@@ -95,22 +98,22 @@ export class InputHandler implements InputHandlerContract {
         this.container.setSingleton<OutputContract>(CliInteractionServiceId.OutputContract, output);
 
         try {
-            this.exit(input, output);
+            this.exit(dispatched, output);
         } catch (exitThrowable) {
             try {
                 // A middleware runs here, and the command's code still reaches the shell, so this
                 // report is the only trace the failure leaves.
-                this.getOutputFromThrowable(input, exitThrowable).writeMessages();
+                this.getOutputFromThrowable(dispatched, exitThrowable).writeMessages();
             } catch (reportThrowable) {
                 try {
-                    this.getRecoveryOutput(input, exitThrowable, reportThrowable).writeMessages();
+                    this.getRecoveryOutput(dispatched, exitThrowable, reportThrowable).writeMessages();
                 } catch {
                     // The report is the last write, so a failure here leaves no trace to write.
                 }
             }
         }
 
-        this.signalExitCode(this.getExitCode(input, output));
+        this.signalExitCode(this.getExitCode(dispatched, output));
     }
 
     /**
@@ -176,6 +179,16 @@ export class InputHandler implements InputHandlerContract {
      */
     protected signalExitCode(code: ExitCode | number): void {
         Exiter.setExitCode(code);
+    }
+
+    /**
+     * Get the input that was dispatched.
+     */
+    protected getDispatchedInput(input: InputContract): InputContract {
+        // InputReceived middleware can replace the input, and the container holds the one the router got.
+        return this.container.isSingleton(CliInteractionServiceId.InputContract)
+            ? this.container.getSingleton<InputContract>(CliInteractionServiceId.InputContract)
+            : input;
     }
 
     protected dispatchRouter(input: InputContract): OutputContract {
