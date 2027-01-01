@@ -130,7 +130,7 @@ code when its message holds another value:
 export abstract class ThrowableHandler implements ThrowableHandlerContract {
     static getTraceCode(error: Error): string {
         return createHash('md5')
-            .update(error.constructor.name + ThrowableHandler.getTrace(error))
+            .update(error.constructor.name + this.getTrace(error))
             .digest('hex');
     }
 

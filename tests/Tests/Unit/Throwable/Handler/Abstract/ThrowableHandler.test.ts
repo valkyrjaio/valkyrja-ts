@@ -9,6 +9,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ThrowableHandler } from '../../../../../../src/Valkyrja/Throwable/Handler/Abstract/ThrowableHandler.ts';
+import { FixedTraceThrowableHandlerFixture } from '../../../../Fixtures/Throwable/Handler/FixedTraceThrowableHandlerFixture.ts';
 
 describe('ThrowableHandler', () => {
     it('builds a trace code from an error with a stack', () => {
@@ -69,5 +70,14 @@ describe('ThrowableHandler', () => {
         const [one, two] = [Error, TypeError].map((type) => ThrowableHandler.getTraceCode(new type('Failure')));
 
         expect(one).not.toBe(two);
+    });
+
+    it('uses the trace of a subclass', () => {
+        const one = new Error('Failure');
+        const two = new Error('Failure');
+
+        expect(FixedTraceThrowableHandlerFixture.getTraceCode(one)).toBe(
+            FixedTraceThrowableHandlerFixture.getTraceCode(two),
+        );
     });
 });
