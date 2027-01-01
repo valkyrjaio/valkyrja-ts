@@ -30,7 +30,7 @@ contract, and gives each added property a default:
 
 | Property                    | Default                                                                                                        |
 | :-------------------------- | :------------------------------------------------------------------------------------------------------------- |
-| `applicationName`           | `'valkyrja'`, the name that the help output prints                                                             |
+| `applicationName`           | `'valkyrja'`, the caller of the input when the argument vector is empty                                        |
 | `defaultCommandName`        | `CliCommandName.LIST`, the command that runs when the input names none                                         |
 | `inputReceivedMiddleware`   | `CheckForHelpOptionsMiddleware`, `CheckForVersionOptionsMiddleware`, `CheckGlobalInteractionOptionsMiddleware` |
 | `routeMatchedMiddleware`    | Empty                                                                                                          |

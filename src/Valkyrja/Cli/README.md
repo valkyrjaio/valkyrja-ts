@@ -6,7 +6,7 @@ The Cli component runs a command-line application. It parses the argument
 vector, matches a command, runs the command's handler, and writes the messages
 that the handler returned.
 
-The component holds six sub-components:
+The component holds these sub-components:
 
 | Sub-component | Holds                                                                       |
 | :------------ | :-------------------------------------------------------------------------- |
@@ -15,7 +15,6 @@ The component holds six sub-components:
 | `Middleware`  | The other middleware stages and their handlers                              |
 | `Server`      | The input handler and the built-in commands                                 |
 | `Application` | The CLI application, its config, its component provider and its entry point |
-| `Http`        | The contracts for a command that reads the HTTP routes                      |
 
 ## Entry point
 

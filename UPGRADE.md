@@ -261,7 +261,7 @@ This change affects two applications:
 - A CLI application that lists `HttpApplicationComponentProvider` to get the `http:list`
   command. The provider no longer names `HttpRoutingCliComponentProvider`, so add that
   provider to the list. An application that lists `CliWithHttpApplicationComponentProvider`
-  changes nothing.
+  does not add it.
 - An application that lists both `HttpApplicationComponentProvider` and
   `EventComponentProvider`. The first one now names the Event component, so remove the
   second one.
@@ -723,14 +723,17 @@ static override bindConfig(config: ConfigContract, container: ContainerContract)
 
 #### `http:list` needs its component provider in the config
 
-This change affects a CLI application that uses the `http:list` command and keeps the
-default `providers` of `CliConfig`. The default is now `CliApplicationComponentProvider`,
-which registers no HTTP component.
+This change affects two CLI applications:
 
-Warning: the application gets no error at boot. The command is absent.
+- An application that keeps the default `providers` of `CliConfig`. The default is now
+  `CliApplicationComponentProvider`, which registers no HTTP component, so the `http:list`
+  command is absent. In version 26 the command was listed, and it failed because no HTTP
+  routing component was registered.
+- An application that lists `CliWithHttpApplicationComponentProvider` beside HTTP
+  components. The provider now also names the HTTP message, middleware, routing and server
+  components, so remove each one that you list beside it.
 
-List `CliWithHttpApplicationComponentProvider`. It now also names the HTTP message,
-middleware, routing and server components, so remove each one that you list beside it:
+An application that wants the command lists `CliWithHttpApplicationComponentProvider`:
 
 ```ts
 // Before
