@@ -96,7 +96,7 @@ describe('RequestFactory', () => {
         expect(request.getProtocolVersion()).toBe(protocol);
     });
 
-    it.each(['PROPFIND', 'PURGE', 'get', ''])('rejects the request method `%s`', (method) => {
+    it.each(['PROPFIND', 'PURGE', 'get', '', 'ANY'])('rejects the request method `%s`', (method) => {
         expect(() => RequestFactory.fromNodeRequest(nodeRequest({ method }))).toThrow(
             HttpRequestInvalidMethodException,
         );

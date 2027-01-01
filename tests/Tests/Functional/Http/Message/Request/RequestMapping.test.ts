@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 
 import { HeaderName } from '../../../../../../src/Valkyrja/Http/Message/Constant/HeaderName.ts';
 import { ProtocolVersion } from '../../../../../../src/Valkyrja/Http/Message/Enum/ProtocolVersion.ts';
-import { RequestMethod } from '../../../../../../src/Valkyrja/Http/Message/Enum/RequestMethod.ts';
+import { allRequestMethods, RequestMethod } from '../../../../../../src/Valkyrja/Http/Message/Enum/RequestMethod.ts';
 import { HeaderCollection } from '../../../../../../src/Valkyrja/Http/Message/Header/Collection/HeaderCollection.ts';
 import { Header } from '../../../../../../src/Valkyrja/Http/Message/Header/Header.ts';
 import { CookieParamCollection } from '../../../../../../src/Valkyrja/Http/Message/Param/CookieParamCollection.ts';
@@ -54,7 +54,7 @@ const requestTargets: Array<[string, string]> = [
  * routing.
  */
 describe('Request mapping (functional)', () => {
-    it.each(requestMethods)('maps the %s method from the raw request', (method) => {
+    it.each(allRequestMethods())('maps the %s method from the raw request', (method) => {
         const request = RequestFactory.fromNodeRequest(NodeRequestFixture.make({ method }));
 
         expect(request.getMethod()).toBe(method);

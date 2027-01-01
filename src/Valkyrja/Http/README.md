@@ -305,8 +305,8 @@ socket's `encrypted` flag, parses the cookie header, and reads the query from a
 `URL`.
 
 Warning: the factory throws `HttpRequestInvalidMethodException` for a request
-method that `RequestMethod` does not hold. A method is case-sensitive, so `get`
-is not `GET`.
+method that `RequestMethod` does not hold, and for `ANY`, which stands for each
+method in a lookup. A method is case-sensitive, so `get` is not `GET`.
 
 `RequestMethod` holds `GET`, `HEAD`, `POST`, `PUT`, `DELETE`, `CONNECT`,
 `OPTIONS`, `TRACE`, `PATCH`, and `ANY`. `allRequestMethods()` returns the nine
