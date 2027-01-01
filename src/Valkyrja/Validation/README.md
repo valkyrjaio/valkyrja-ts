@@ -154,8 +154,8 @@ export class StrongPassword extends Rule {
 
 ```ts
 export interface ValidatorContract {
-    validateRules(): boolean;
     setRules(rules: Record<string, RuleContract[]>): void;
+    isValid(): boolean;
     getErrorMessages(): Record<string, string>;
     hasFirstErrorMessage(): boolean;
     getFirstErrorMessage(): string;
@@ -168,20 +168,21 @@ The `Validator` constructor also takes the rules, so `setRules()` is optional:
 constructor(protected rules: Record<string, RuleContract[]> = {}) {}
 ```
 
-`validateRules()` runs every rule for every key. It stores the message under
-that key. It returns `true` when no key holds a message.
+`isValid()` of the validator runs every rule for every key. It stores the message
+under that key. It returns `true` when no key holds a message.
 
-Warning: `validateRules()` catches every throwable, and it records a message for
+Warning: the validator catches every throwable, and it records a message for
 a `ValidationRuleFailureException` only. A rule that throws any other error
 leaves no message, so the validator then reports the value as valid. A rule that
 reads a property off a `null` subject throws a `TypeError`, and that failure is
-silent. Guard the subject's type in `isValid()`, the way each rule above does.
+silent. Guard the subject's type in the `isValid()` of the rule, the way each rule
+above does.
 
 Warning: `getErrorMessages()` returns one message for each key, and not a list.
 A second failing rule for the same key overwrites the message of the first. Read
-the messages after one `validateRules()` call.
+the messages after one call to `isValid()` of the validator.
 
-Warning: `validateRules()` does not clear the messages from an earlier call. A
+Warning: the validator does not clear the messages from an earlier call. A
 `Validator` runs once. Build a new `Validator` for a second set of values.
 
 Each stored message carries the key as a prefix:
@@ -220,7 +221,7 @@ const validator = new Validator({
     ],
 });
 
-if (!validator.validateRules()) {
+if (!validator.isValid()) {
     const errors = validator.getErrorMessages();
     // { email: 'email: Must be a valid email address.' }
 }

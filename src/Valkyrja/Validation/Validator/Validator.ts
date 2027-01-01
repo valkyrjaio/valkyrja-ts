@@ -15,7 +15,11 @@ export class Validator implements ValidatorContract {
 
     constructor(protected rules: Record<string, RuleContract[]> = {}) {}
 
-    validateRules(): boolean {
+    setRules(rules: Record<string, RuleContract[]>): void {
+        this.rules = rules;
+    }
+
+    isValid(): boolean {
         for (const [subject, subjectRules] of Object.entries(this.rules)) {
             for (const rule of subjectRules) {
                 this.validateRule(rule, subject);
@@ -23,10 +27,6 @@ export class Validator implements ValidatorContract {
         }
 
         return Object.keys(this.errorMessages).length === 0;
-    }
-
-    setRules(rules: Record<string, RuleContract[]>): void {
-        this.rules = rules;
     }
 
     getErrorMessages(): Record<string, string> {
