@@ -6,6 +6,7 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 import { requestMethodFrom } from '../../../../../../src/Valkyrja/Http/Message/Enum/RequestMethod.ts';
 import { Response } from '../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
 import { RouteCollection } from '../../../../../../src/Valkyrja/Http/Routing/Collection/RouteCollection.ts';
@@ -15,6 +16,7 @@ import { Parameter } from '../../../../../../src/Valkyrja/Http/Routing/Data/Para
 import { Route } from '../../../../../../src/Valkyrja/Http/Routing/Data/Route.ts';
 import { Processor } from '../../../../../../src/Valkyrja/Http/Routing/Processor/Processor.ts';
 import { Cast } from '../../../../../../src/Valkyrja/Type/Data/Cast.ts';
+import { IntTypeFixture } from '../../../Type/IntTypeFixture.ts';
 import { VectorAssertFixture } from '../../../Vector/VectorAssertFixture.ts';
 import { VectorConsumerExceptionFixture } from '../../../Vector/VectorConsumerExceptionFixture.ts';
 import { FirstMiddlewareFixture } from './FirstMiddlewareFixture.ts';
@@ -89,6 +91,41 @@ export class RouteVectorFixture {
         }
 
         return collection;
+    }
+
+    /**
+     * Create a container, which holds the cast types unless a vector leaves them out.
+     */
+    static createContainer(castTypesBound = true): Container {
+        const container = new Container();
+
+        if (castTypesBound) {
+            container.bind(IntTypeFixture.ID, IntTypeFixture.make);
+        }
+
+        return container;
+    }
+
+    /**
+     * Get the name and the parameter values of a matched route, or null when no route matched.
+     */
+    static getMatch(route: RouteContract | null): Record<string, unknown> | null {
+        if (route === null) {
+            return null;
+        }
+
+        const parameters = route instanceof DynamicRoute ? route.getParameters() : [];
+
+        return {
+            name: route.getName(),
+            parameters: Object.fromEntries(
+                parameters.map((parameter) => {
+                    const value = parameter.getValue();
+
+                    return [parameter.getName(), value instanceof IntTypeFixture ? { type: value.asValue() } : value];
+                }),
+            ),
+        };
     }
 
     /**

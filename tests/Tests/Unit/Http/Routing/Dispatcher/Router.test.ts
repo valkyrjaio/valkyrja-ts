@@ -23,10 +23,16 @@ import { Router } from '../../../../../../src/Valkyrja/Http/Routing/Dispatcher/R
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 import { RouterFixture } from '../../../../Fixtures/Http/Routing/Dispatcher/RouterFixture.ts';
 import { TypeFixture } from '../../../../Fixtures/Type/TypeFixture.ts';
+import { RouteVectorFixture } from '../../../../Fixtures/Http/Routing/Vector/RouteVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+import { ServerRequest } from '../../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
+import { UriFactory } from '../../../../../../src/Valkyrja/Http/Message/Uri/Factory/UriFactory.ts';
 
 import type { ResponseContract } from '../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
 import type { ServerRequestContract } from '../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
 import type { RouteContract } from '../../../../../../src/Valkyrja/Http/Routing/Data/Contract/RouteContract.ts';
+import type { RouteVectorContract } from '../../../../Fixtures/Http/Routing/Vector/Contract/RouteVectorContract.ts';
 
 function request(path: string, method: RequestMethod): ServerRequestContract {
     return {
@@ -215,4 +221,31 @@ describe('Router', () => {
 
         expect(new RouterFixture(container).getMatcher()).toStrictEqual(new Matcher(new RouteCollection(), container));
     });
+
+    it.for(VectorLoaderFixture.provide('http.routing.dispatcher.router.dispatch'))(
+        'dispatch: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { routes, method, path } = input as {
+                    routes: RouteVectorContract[];
+                    method: RequestMethod;
+                    path: string;
+                };
+                const container = RouteVectorFixture.createContainer();
+                const router = new Router(
+                    container,
+                    new Matcher(RouteVectorFixture.createCollection(routes), container),
+                );
+                const response = router.dispatch(new ServerRequest(UriFactory.fromString(path), method));
+
+                return {
+                    status: response.getStatusCode(),
+                    route: container.has('RouteContract')
+                        ? container.getSingleton<RouteContract>('RouteContract').getName()
+                        : null,
+                    hasAllowHeader: response.getHeaders().has(HeaderName.ALLOW),
+                };
+            });
+        },
+    );
 });
