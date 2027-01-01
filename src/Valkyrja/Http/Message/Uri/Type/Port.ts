@@ -12,7 +12,7 @@ export class Port {
     protected subject: number;
 
     constructor(subject: number) {
-        if (subject >= 1 && subject <= 65535) {
+        if (Number.isInteger(subject) && subject >= 1 && subject <= 65535) {
             this.subject = subject;
             return;
         }

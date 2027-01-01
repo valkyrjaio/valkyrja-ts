@@ -71,6 +71,19 @@ describe('Uri', () => {
         expect(portless.withScheme(Scheme.HTTPS).isSecure()).toBe(true);
     });
 
+    it.each([
+        [Scheme.HTTP, 0, Scheme.HTTPS, 'https://example.com'],
+        [Scheme.HTTP, 80, Scheme.HTTPS, 'https://example.com'],
+        [Scheme.HTTPS, 443, Scheme.HTTP, 'http://example.com'],
+        [Scheme.HTTPS, 0, Scheme.EMPTY, '//example.com'],
+        [Scheme.HTTP, 8080, Scheme.HTTPS, 'https://example.com:8080'],
+        [Scheme.EMPTY, 80, Scheme.HTTPS, 'https://example.com:80'],
+    ])('changes the scheme %j with the port %d to %j', (scheme, port, newScheme, expected) => {
+        const uri = new Uri(scheme, '', '', 'example.com', port).withScheme(newScheme);
+
+        expect(uri.toString()).toBe(expected);
+    });
+
     it('manages user info immutably and clears the password without a user', () => {
         const uri = new Uri(Scheme.HTTP, 'user', 'pass', 'example.com');
 
