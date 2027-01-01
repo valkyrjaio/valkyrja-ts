@@ -125,15 +125,16 @@ describe('Validator', () => {
         expect(validator.getErrorMessages()).toStrictEqual({});
     });
 
-    it('does not record an error when a rule throws a non-validation exception', () => {
+    it('rethrows an error that is not a rule failure', () => {
+        const error = new Error('unexpected');
         const throwingRule = {
             validate: (): void => {
-                throw new Error('unexpected');
+                throw error;
             },
         } as unknown as Required;
         const validator = new Validator({ field: [throwingRule] });
 
-        expect(validator.isValid()).toBe(true);
+        expect(() => validator.isValid()).toThrow(error);
         expect(validator.getErrorMessages()).toStrictEqual({});
     });
 });

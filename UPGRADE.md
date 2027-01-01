@@ -50,3 +50,32 @@ if (!validator.isValid()) {
 
 Warning: an override with the old name never runs. TypeScript reports it only when
 the method has the `override` modifier.
+
+#### The validator no longer hides an unexpected error
+
+The validator dropped every error that was not a `ValidationRuleFailureException`.
+It then ignored the rule that threw the error, and it reported the value as valid
+when no other rule failed. `isValid()` of the validator now throws such an error to
+its caller.
+
+This change affects an application that gives `Regex` a pattern that JavaScript
+cannot read. Correct the pattern, because the `SyntaxError` of the rule now
+reaches the caller. The error occurs only for a subject that is text and not empty,
+so test each pattern with such a value.
+
+It also affects an application with a rule of its own that can throw another error.
+Where the error has another cause than the subject, catch it around the call to
+`isValid()` of the validator. Make the rule return `false` for a subject that it
+cannot check:
+
+```ts
+// Before
+isValid(): boolean {
+    return (this.subject as string).length >= 12;
+}
+
+// After
+isValid(): boolean {
+    return typeof this.subject === 'string' && this.subject.length >= 12;
+}
+```
