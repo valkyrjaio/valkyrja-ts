@@ -92,6 +92,25 @@ describe('Router', () => {
         expect(response.getHeaders().getHeaderLine(HeaderName.ALLOW)).toBe('GET, DELETE, PATCH');
     });
 
+    it.each([RequestMethod.GET, RequestMethod.POST])(
+        'returns a 404 for the literal path of a dynamic route on %s',
+        (method) => {
+            const handler = vi.fn((): ResponseContract => new Response());
+            const { router } = routerWith(
+                new Processor().route(
+                    new DynamicRoute('/users/{id}', 'users.show', '', [new Parameter('id', Regex.NUM)], handler, [
+                        RequestMethod.GET,
+                    ]),
+                ),
+            );
+
+            const response = router.dispatch(request('/users/{id}', method));
+
+            expect(response.getStatusCode()).toBe(StatusCode.NOT_FOUND);
+            expect(handler).not.toHaveBeenCalled();
+        },
+    );
+
     it('returns early when route-matched middleware produces a response', () => {
         const earlyResponse = new Response();
         const routeMatchedHandler = {

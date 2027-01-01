@@ -252,6 +252,29 @@ describe('Matcher', () => {
         expect(matcher.match('/other', RequestMethod.GET)?.getName()).toBe('any-name');
     });
 
+    it('matches a dynamic route by its pattern and never by its literal path', () => {
+        const collection = new RouteCollection();
+        collection.add(processed('/users/{id}', 'user', [new Parameter('id', Regex.NUM)]));
+        collection.add(processed('/tags/{tag}', 'tag', [new Parameter('tag', Regex.ANY)]));
+        const matcher = new Matcher(collection, new Container());
+
+        expect(matcher.match('/users/{id}', RequestMethod.GET)).toBeNull();
+        expect(matcher.match('/users/{id}', RequestMethod.ANY)).toBeNull();
+
+        const tag = matcher.match('/tags/{tag}', RequestMethod.GET) as DynamicRouteContract;
+
+        expect(paramValue(tag, 'tag')).toBe('{tag}');
+    });
+
+    it('matches a dynamic route without a placeholder by its path', () => {
+        const collection = new RouteCollection();
+        collection.add(processed('/reports', 'reports', [new Parameter('id', Regex.NUM)]));
+        const matcher = new Matcher(collection, new Container());
+
+        expect(matcher.match('/reports', RequestMethod.GET)?.getName()).toBe('reports');
+        expect(matcher.match('/reports', RequestMethod.ANY)?.getName()).toBe('reports');
+    });
+
     it('extracts multiple parameters', () => {
         const collection = new RouteCollection();
         collection.add(
