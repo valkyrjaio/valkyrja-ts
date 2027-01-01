@@ -145,6 +145,14 @@ describe('UploadedFile', () => {
         expect(renameMock).toHaveBeenCalledWith('/tmp/upload', '/tmp/target/file.png');
     });
 
+    it('does not move a file that has an upload error', async () => {
+        const error = new Error('upload failed');
+        const file = new UploadedFile('/tmp/upload', null, error);
+
+        await expect(file.moveTo('/tmp/target/file.png')).rejects.toBe(error);
+        expect(renameMock).not.toHaveBeenCalled();
+    });
+
     it('falls back to copy + unlink when rename fails', async () => {
         renameMock.mockRejectedValueOnce(new Error('cross-device'));
         const file = new UploadedFile('/tmp/upload');
@@ -171,6 +179,15 @@ describe('UploadedFile', () => {
         expect(createWriteStreamMock).toHaveBeenCalledWith('/tmp/target/file.txt');
     });
 
+    it('writes out the stream of a file with an empty path', async () => {
+        const file = new UploadedFile('', new Stream('hello world'));
+
+        await file.moveTo('/tmp/target/file.txt');
+
+        expect(createWriteStreamMock).toHaveBeenCalledWith('/tmp/target/file.txt');
+        expect(renameMock).not.toHaveBeenCalled();
+    });
+
     it('rejects when the write stream errors', async () => {
         createWriteStreamMock.mockReturnValue(fakeWriter(true) as never);
         const file = new UploadedFile(null, new Stream('hello world'));
@@ -182,7 +199,11 @@ describe('UploadedFile', () => {
         accessMock.mockRejectedValueOnce(new Error('no access'));
         const file = new UploadedFile('/tmp/upload');
 
-        await expect(file.moveTo('/tmp/target/file.png')).rejects.toThrow(UploadedFileInvalidDirectoryException);
+        await expect(file.moveTo('/tmp/target/file.png')).rejects.toThrow(
+            new UploadedFileInvalidDirectoryException(
+                'The target directory `/tmp/target` does not exist or is not writable',
+            ),
+        );
     });
 
     it('cannot be moved or read twice', async () => {

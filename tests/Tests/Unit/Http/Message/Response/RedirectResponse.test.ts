@@ -99,8 +99,24 @@ describe('RedirectResponse', () => {
 
     it('rejects a non-redirect status code', () => {
         expect(() => new RedirectResponse(undefined, StatusCode.OK)).toThrow(
-            HttpRequestInvalidRedirectStatusCodeException,
+            new HttpRequestInvalidRedirectStatusCodeException('Invalid redirect status code 200 used.'),
         );
+    });
+
+    it('replaces a location header that the caller gives', () => {
+        const headers = new HeaderCollection(new Header('Location', '/caller'), new Header('X-Test', 'value'));
+        const response = new RedirectResponse(new Uri(Scheme.EMPTY, '', '', '', 0, '/uri'), undefined, headers);
+
+        expect(response.getHeaders().getHeaderLine('Location')).toBe('/uri');
+        expect(response.getHeaders().getHeaderLine('X-Test')).toBe('value');
+    });
+
+    it.each([
+        ['the constructor', new RedirectResponse()],
+        ['createFromUri', RedirectResponse.createFromUri()],
+    ])('gives the default uri of %s no user info', (_, response) => {
+        expect(response.getUri().getUsername()).toBe('');
+        expect(response.getUri().getPassword()).toBe('');
     });
 
     it('exposes and replaces the uri immutably', () => {
@@ -146,7 +162,7 @@ describe('RedirectResponse', () => {
     it('falls back to the root path when the uri stringifies to empty', () => {
         const response = new RedirectResponse().withUri(new Uri(Scheme.EMPTY, '', '', '', 0, ''));
 
-        expect(response.getHeaders().has('Location')).toBe(true);
+        expect(response.getHeaders().getHeaderLine('Location')).toBe('/');
     });
 
     it.for(VectorLoaderFixture.provide('http.message.response.redirect-response.construct'))(

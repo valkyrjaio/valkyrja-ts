@@ -45,7 +45,9 @@ describe('UriFactory', () => {
     });
 
     it('throws on an unparseable uri', () => {
-        expect(() => UriFactory.fromString('http://[')).toThrow(HttpUriInvalidFromStringException);
+        expect(() => UriFactory.fromString('http://[')).toThrow(
+            new HttpUriInvalidFromStringException('Invalid uri `http://[` provided'),
+        );
     });
 
     it('serializes a uri with an empty path component', () => {
@@ -63,15 +65,19 @@ describe('UriFactory', () => {
     it('validates ports', () => {
         expect(() => {
             UriFactory.validatePort(0);
-        }).toThrow(HttpUriInvalidPortException);
+        }).toThrow(new HttpUriInvalidPortException('Invalid port `0` specified; must be a valid TCP/UDP port'));
         expect(() => {
             UriFactory.validatePort(80);
         }).not.toThrow();
     });
 
     it('rejects paths containing a query or fragment', () => {
-        expect(() => UriFactory.filterPath('/path?x=1')).toThrow(HttpUriInvalidPathException);
-        expect(() => UriFactory.filterPath('/path#frag')).toThrow(HttpUriInvalidPathException);
+        expect(() => UriFactory.filterPath('/path?x=1')).toThrow(
+            new HttpUriInvalidPathException('Invalid path of `/path?x=1` provided; must not contain a query string'),
+        );
+        expect(() => UriFactory.filterPath('/path#frag')).toThrow(
+            new HttpUriInvalidPathException('Invalid path of `/path#frag` provided; must not contain a URI fragment'),
+        );
     });
 
     it('collapses leading slashes in a path', () => {
@@ -80,7 +86,11 @@ describe('UriFactory', () => {
     });
 
     it('rejects queries containing a fragment', () => {
-        expect(() => UriFactory.filterQuery('a=1#frag')).toThrow(HttpUriInvalidQueryException);
+        expect(() => UriFactory.filterQuery('a=1#frag')).toThrow(
+            new HttpUriInvalidQueryException(
+                'Invalid query string of `a=1#frag` provided; must not contain a URI fragment',
+            ),
+        );
     });
 
     it.each([
@@ -188,6 +198,7 @@ describe('UriFactory', () => {
         expect(UriFactory.isStandardPort(Scheme.HTTP, 'example.com', 8080)).toBe(false);
         expect(UriFactory.isStandardPort(Scheme.EMPTY, 'example.com', 0)).toBe(true);
         expect(UriFactory.isStandardPort(Scheme.HTTP, '', 0)).toBe(true);
+        expect(UriFactory.isStandardPort(Scheme.HTTP, '', 8080)).toBe(true);
     });
 
     it('uses an empty scheme for a protocol-relative uri', () => {

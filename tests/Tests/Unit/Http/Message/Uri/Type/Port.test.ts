@@ -31,7 +31,9 @@ describe('Port', () => {
     });
 
     it('rejects non-numeric values', () => {
-        expect(() => Port.fromValue('80')).toThrow(HttpUriInvalidPortException);
+        expect(() => Port.fromValue('80')).toThrow(
+            new HttpUriInvalidPortException('Int expected value of type `string` provided'),
+        );
     });
 });
 
