@@ -47,21 +47,23 @@ export class JsonResponse extends Response implements JsonResponseContract {
     }
 
     getBodyAsJson(): Record<string, unknown> {
-        return JSON.parse(this.stream.getContents()) as Record<string, unknown>;
+        return JSON.parse(this.stream.toString()) as Record<string, unknown>;
     }
 
     withJsonAsBody(data: Record<string, unknown>): this {
         const body = new Stream();
         body.write(JSON.stringify(data));
         body.rewind();
-        return this.withBody(body);
+        const clone = this.withBody(body);
+        clone.data = data;
+        return clone;
     }
 
     withCallback(callback: string): this {
         this.verifyCallback(callback);
         const clone = this.withHeaders(this.headers.withHeader(new ContentType(ContentTypeValue.TEXT_JAVASCRIPT)));
         clone.stream = new Stream();
-        clone.stream.write(`/**/${callback}(${this.stream.getContents()});`);
+        clone.stream.write(`/**/${callback}(${this.stream.toString()});`);
         clone.stream.rewind();
         return clone;
     }
