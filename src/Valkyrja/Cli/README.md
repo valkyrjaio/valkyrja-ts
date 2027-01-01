@@ -381,9 +381,11 @@ filepath under a directory that does not exist fails the write. A failed write
 throws `CliInteractionFileWriteException`. `FileOutput` never truncates, so the
 file keeps the messages of each earlier run and the caller owns truncation.
 
-`StreamOutput` writes the formatted text to the stream. A Node writable reports
-a failed write on an `error` event rather than to the caller. The application
-attaches that listener before it hands the stream over.
+`StreamOutput` writes the formatted text to the stream. A stream that is closed or
+ended throws `CliInteractionUnwritableStreamException`. A stream that throws during the
+write throws `CliInteractionStreamWriteException`. A Node writable reports a write that
+fails later on an `error` event rather than to the caller. The application attaches
+that listener before it hands the stream over.
 
 Warning: a factory-built `FileOutput` or `StreamOutput` copies the interaction
 flags. A flag therefore suppresses a file write and a stream write, and not
@@ -658,6 +660,8 @@ debug mode it loads the cached `CliRoutingData`.
 | `CliInteractionExpectedQuestionOutputException` | The output for a question is the wrong kind  |
 | `CliInteractionNoValidationCallableException`   | A question has no validation callable        |
 | `CliInteractionFileWriteException`              | A file write fails                           |
+| `CliInteractionStreamWriteException`            | A stream throws during a write               |
+| `CliInteractionUnwritableStreamException`       | A stream is closed before a write            |
 
 `Routing` throws:
 

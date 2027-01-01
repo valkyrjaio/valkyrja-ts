@@ -13,6 +13,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Message } from '../../../../../../src/Valkyrja/Cli/Interaction/Message/Message.ts';
 import { SuccessMessage } from '../../../../../../src/Valkyrja/Cli/Interaction/Message/SuccessMessage.ts';
 import { StreamOutput } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/StreamOutput.ts';
+import { CliInteractionStreamWriteException } from '../../../../../../src/Valkyrja/Cli/Interaction/Throwable/Exception/CliInteractionStreamWriteException.ts';
+import { CliInteractionUnwritableStreamException } from '../../../../../../src/Valkyrja/Cli/Interaction/Throwable/Exception/CliInteractionUnwritableStreamException.ts';
 
 import { InteractionVectorFixture } from '../../../../Fixtures/Cli/Vector/InteractionVectorFixture.ts';
 import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
@@ -65,6 +67,27 @@ describe('StreamOutput', () => {
         output.writeMessage(new Message('second'));
 
         expect((stream.read() as Buffer).toString()).toBe('firstsecond');
+    });
+
+    it('refuses a stream that has ended', () => {
+        const stream = new PassThrough();
+        stream.end();
+
+        expect(() => new StreamOutput(stream).writeMessage(new Message('late'))).toThrow(
+            new CliInteractionUnwritableStreamException('The stream is closed'),
+        );
+    });
+
+    it('reports a throwable of the stream with its cause', () => {
+        const cause = new Error('The disk is full');
+        const stream = new PassThrough();
+        vi.spyOn(stream, 'write').mockImplementation(() => {
+            throw cause;
+        });
+
+        expect(() => new StreamOutput(stream).writeMessage(new Message('hello'))).toThrow(
+            new CliInteractionStreamWriteException('Unable to write to the stream', { cause }),
+        );
     });
 
     it.for(VectorLoaderFixture.provide('cli.interaction.output.stream-output.write-messages'))(
