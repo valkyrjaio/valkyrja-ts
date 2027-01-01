@@ -280,6 +280,11 @@ long name only, so pass the long name and not a short name.
 
 The three `inputReceivedMiddleware` defaults read these options.
 
+An option of your own command must not take a short name that a global option has in your
+config, because that short name must mean the same thing on every command. Your config must
+not give a global option a short name that a command has already, such as `-n` of `list` or
+`-p` of `version`. A short name is case-sensitive, so your command can use `-n`, but not `-N`.
+
 Note that `OptionName` and `OptionShortName` also declare `TOKEN` and `t`.
 Nothing in this port reads either constant.
 
