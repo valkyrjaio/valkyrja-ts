@@ -87,4 +87,33 @@ describe('Http', () => {
 
         expect(requestHandler.run).toHaveBeenCalledTimes(1);
     });
+
+    it('answers 400 to a request with an invalid host', () => {
+        const response = new NodeServerResponseFixture();
+
+        Http.handle(
+            new Config() as unknown as HttpConfigContract,
+            NodeServerRequestFixture.make('/', 'GET', { host: 'a b' }),
+            response.asServerResponse(),
+        );
+
+        expect(response.statusCode).toBe(400);
+        expect(response.headers).toStrictEqual({ connection: 'close' });
+        expect(response.ended).toBe(true);
+    });
+
+    it('throws an error that is not about the request', () => {
+        const error = new Error('Failure');
+        vi.spyOn(Http, 'getRequest').mockImplementation(() => {
+            throw error;
+        });
+
+        expect(() => {
+            Http.handle(
+                new Config() as unknown as HttpConfigContract,
+                nodeRequest,
+                new NodeServerResponseFixture().asServerResponse(),
+            );
+        }).toThrow(error);
+    });
 });

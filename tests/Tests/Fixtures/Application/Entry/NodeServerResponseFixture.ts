@@ -26,6 +26,11 @@ export class NodeServerResponseFixture {
         this.headers[name] = value;
     }
 
+    writeHead(statusCode: number, headers: Record<string, string>): void {
+        this.statusCode = statusCode;
+        Object.assign(this.headers, headers);
+    }
+
     end(body: string = ''): void {
         this.body = body;
         this.ended = true;
