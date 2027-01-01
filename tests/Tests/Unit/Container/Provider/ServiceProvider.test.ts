@@ -14,6 +14,8 @@ import { Container } from '../../../../../src/Valkyrja/Container/Manager/Contain
 import { ContainerServiceProvider } from '../../../../../src/Valkyrja/Container/Provider/ContainerServiceProvider.ts';
 
 import { ProviderFixture } from '../../../Fixtures/Container/Provider/ProviderFixture.ts';
+import { VectorAssertFixture } from '../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { ApplicationContract } from '../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
 
@@ -44,4 +46,15 @@ describe('ContainerServiceProvider', () => {
 
         expect(container.isDeferred(ProviderFixture.PROVIDED_ID)).toBe(true);
     });
+
+    it.for(VectorLoaderFixture.provide('container.provider.container-service-provider.publishers'))(
+        'publishers: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, () =>
+                Object.keys(new ContainerServiceProvider().publishers()).map(
+                    (binding): string => binding.split('.').pop() ?? binding,
+                ),
+            );
+        },
+    );
 });
