@@ -323,6 +323,37 @@ class AppHeaderCollection implements HeaderCollectionContract {
 }
 ```
 
+#### `DynamicRouteContract` declares `getParameter()` and `hasParameter()`
+
+This change affects an application that has its own implementation of
+`DynamicRouteContract`. A class that extends `DynamicRoute` needs no change.
+
+Add both methods. `getParameter()` gives the parameter with a name, and throws when the
+route has none. `hasParameter()` gives whether the route has one.
+
+```ts
+// Before: the class has no getParameter() and no hasParameter().
+
+// After
+class AppDynamicRoute implements DynamicRouteContract {
+    // The other methods do not change.
+
+    getParameter(name: string): ParameterContract {
+        const parameter = this.getParameters().find((candidate) => candidate.getName() === name);
+
+        if (parameter === undefined) {
+            throw new HttpRoutingInvalidRouteParameterException(`No parameter has the name '${name}'`);
+        }
+
+        return parameter;
+    }
+
+    hasParameter(name: string): boolean {
+        return this.getParameters().some((parameter) => parameter.getName() === name);
+    }
+}
+```
+
 #### A collection of uploaded files holds a list for each name
 
 This change affects an application that builds an `UploadedFileCollection`, that calls
