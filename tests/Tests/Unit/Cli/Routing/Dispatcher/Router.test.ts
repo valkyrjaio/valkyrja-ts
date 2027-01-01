@@ -67,7 +67,7 @@ describe('Router', () => {
                 calls.push([name, ...middleware]);
             },
         });
-        // The first class comes twice, because the router appends and never deduplicates.
+        // The first name comes twice, because the router appends and never deduplicates.
         const route = new Route('build', 'desc', () => new Output())
             .withRouteMatchedMiddleware('matched', 'shared', 'matched')
             .withRouteDispatchedMiddleware('dispatched', 'shared', 'dispatched')
@@ -112,6 +112,7 @@ describe('Router', () => {
     it('registers the matched route for the middleware, and the route of the middleware for the handler', () => {
         const container = new Container();
         const registered: RouteContract[] = [];
+        const received: RouteContract[] = [];
         const read = (): void => {
             registered.push(container.getSingleton<RouteContract>(CliRoutingServiceId.RouteContract));
         };
@@ -122,16 +123,24 @@ describe('Router', () => {
         });
         const router = new Router(container, undefined, undefined, undefined, {
             add: (): void => {},
-            routeMatched: (): RouteContract => {
+            routeMatched: (_input: InputContract, matched: RouteContract): RouteContract => {
+                received.push(matched);
                 read();
 
                 return replacement;
             },
         });
 
-        router.dispatchRoute(new Input('cli', 'build'), new Route('build', 'desc', () => new Output()));
+        router.dispatchRoute(
+            new Input('cli', 'build').withArguments(new Argument('value')),
+            new Route('build', 'desc', () => new Output()).withArguments(new ArgumentParameter('first', 'first')),
+        );
 
-        expect(registered.map((route) => route.getName())).toStrictEqual(['build', 'replacement']);
+        expect(registered).toHaveLength(2);
+        expect(registered[0]).toBe(received[0]);
+        // The middleware gets the route with its parameters bound.
+        expect(registered[0]?.getArgument('first').getFirstValue()).toBe('value');
+        expect(registered[1]).toBe(replacement);
     });
 
     it('binds default and array arguments to their parameters', () => {
