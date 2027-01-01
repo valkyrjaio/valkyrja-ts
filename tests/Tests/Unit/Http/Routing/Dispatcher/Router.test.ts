@@ -55,6 +55,21 @@ describe('Router', () => {
         expect(handler).toHaveBeenCalledTimes(1);
     });
 
+    it.each(['/%', '/%zz', '/%FF'])('returns a 404 for the malformed escape in %s', (path) => {
+        const { router } = routerWith();
+
+        expect(router.dispatch(request(path, RequestMethod.GET)).getStatusCode()).toBe(StatusCode.NOT_FOUND);
+    });
+
+    it('matches the decoded path', () => {
+        const response = new Response();
+        const { router } = routerWith(
+            new Route('/caf\u00e9', 'cafe', (): ResponseContract => response, [RequestMethod.GET]),
+        );
+
+        expect(router.dispatch(request('/caf%C3%A9', RequestMethod.GET))).toBe(response);
+    });
+
     it('returns a 404 when no route matches', () => {
         const { router } = routerWith();
 

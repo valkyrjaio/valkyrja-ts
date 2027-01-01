@@ -243,7 +243,7 @@ See [Type](../Type/README.md) for casting.
 
 ```ts
 protected attemptToMatchRoute(request: ServerRequestContract): RouteContract | ResponseContract {
-    const requestPath = decodeURIComponent(request.getUri().getPath());
+    const requestPath = unescape(request.getUri().getPath());
     const route = this.matcher.match(requestPath, request.getMethod());
 
     if (route !== null) {

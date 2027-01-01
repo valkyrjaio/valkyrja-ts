@@ -6,6 +6,8 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { unescape } from 'node:querystring';
+
 import { Container } from '../../../Container/Manager/Container.ts';
 import { HeaderName } from '../../Message/Constant/HeaderName.ts';
 import { allRequestMethods, RequestMethod } from '../../Message/Enum/RequestMethod.ts';
@@ -79,7 +81,8 @@ export class Router implements RouterContract {
     }
 
     protected attemptToMatchRoute(request: ServerRequestContract): RouteContract | ResponseContract {
-        const requestPath = decodeURIComponent(request.getUri().getPath());
+        // decodeURIComponent throws for a malformed escape, and a client can send one
+        const requestPath = unescape(request.getUri().getPath());
         const route = this.matcher.match(requestPath, request.getMethod());
 
         if (route !== null) {
