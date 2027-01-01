@@ -230,6 +230,24 @@ import type { RouteMatchedMiddlewareContract } from '@valkyrjaio/valkyrja/Cli/Mi
 import type { RouteMatchedMiddlewareContract } from '@valkyrjaio/valkyrja/Cli/Routing/Middleware/Contract/RouteMatchedMiddlewareContract.ts';
 ```
 
+### Event
+
+#### `setListenersForEvent()` replaces the listeners of the event
+
+This change affects an application that calls `setListenersForEvent()` or `setListenersForEventById()` for an
+event that holds listeners already. Each method now removes the listeners of the event
+before it registers the new ones. In version 26 it keeps them.
+
+Call `addListener()` for each listener to keep the ones that are there:
+
+```ts
+// Before
+collection.setListenersForEventById(eventId, listener);
+
+// After
+collection.addListener(listener.withEventId(eventId));
+```
+
 ### Validation
 
 #### The `Email` rule moves to the rules for text

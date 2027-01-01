@@ -277,6 +277,29 @@ describe('ListenerCollection', () => {
         expect(collection.getEvents()).toStrictEqual([]);
     });
 
+    it('replaces the listeners of an event, and keeps those of another event', () => {
+        const collection = new ListenerCollection();
+        const event = new EventFixture();
+
+        collection.addListener(makeListener('old'));
+        collection.addListener(makeListener('other', 'Some.Other.Event'));
+        collection.setListenersForEvent(event, makeListener('first'), makeListener('second'));
+
+        expect(namesOf(collection.getListenersForEvent(event))).toStrictEqual(['first', 'second']);
+        expect(collection.hasListenerById('old')).toBe(false);
+        expect(namesOf(collection.getListenersForEventById('Some.Other.Event'))).toStrictEqual(['other']);
+    });
+
+    it('removes the event when it sets no listener', () => {
+        const collection = new ListenerCollection();
+
+        collection.addListener(makeListener('old'));
+        collection.setListenersForEventById(eventId);
+
+        expect(collection.getEvents()).toStrictEqual([]);
+        expect(collection.getListeners()).toStrictEqual([]);
+    });
+
     it('sets and removes the listeners of an event id', () => {
         const collection = new ListenerCollection();
 

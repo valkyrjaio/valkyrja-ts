@@ -106,6 +106,8 @@ export class ListenerCollection implements ListenerCollectionContract {
     }
 
     setListenersForEventById(eventId: string, ...listeners: ListenerContract[]): void {
+        this.removeListenersForEventById(eventId);
+
         for (const listener of listeners) {
             this.addListener(listener.withEventId(eventId));
         }
