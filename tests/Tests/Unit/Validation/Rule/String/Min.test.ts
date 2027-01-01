@@ -24,6 +24,8 @@ describe('Min', () => {
 
     it('is invalid for non-strings', () => {
         expect(new Min(123, 5, ErrorMessage.STRING_MIN).isValid()).toBe(false);
+        // A list has a length too, and it is not text
+        expect(new Min(['a', 'b'], 2, ErrorMessage.STRING_MIN).isValid()).toBe(false);
     });
 
     it('validate throws when too short', () => {

@@ -26,6 +26,10 @@ describe('Alpha', () => {
 
     it('is invalid for non-strings', () => {
         expect(new Alpha(123, ErrorMessage.STRING_ALPHA).isValid()).toBe(false);
+        // Each of these reads as letters once JavaScript turns it into text
+        expect(new Alpha(null, ErrorMessage.STRING_ALPHA).isValid()).toBe(false);
+        expect(new Alpha(true, ErrorMessage.STRING_ALPHA).isValid()).toBe(false);
+        expect(new Alpha(['letters'], ErrorMessage.STRING_ALPHA).isValid()).toBe(false);
     });
 
     it('validate throws for a non-alphabetic value', () => {
