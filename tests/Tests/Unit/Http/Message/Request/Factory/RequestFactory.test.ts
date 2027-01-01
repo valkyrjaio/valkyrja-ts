@@ -97,6 +97,7 @@ describe('RequestFactory', () => {
         const request = RequestFactory.fromNodeRequest(nodeRequest({ headers: {}, url: undefined, method: undefined }));
 
         expect(request.getUri().getHost()).toBe('localhost');
+        expect(request.getUri().getPath()).toBe('/');
         expect(request.getServerParams().get('method')).toBe('GET');
     });
 

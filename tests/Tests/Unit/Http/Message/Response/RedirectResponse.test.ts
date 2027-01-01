@@ -114,6 +114,7 @@ describe('RedirectResponse', () => {
     it.each([
         ['the constructor', new RedirectResponse()],
         ['createFromUri', RedirectResponse.createFromUri()],
+        ['back', new RedirectResponse().back(requestWith('example.com', 'http://other.com/elsewhere'))],
     ])('gives the default uri of %s no user info', (_, response) => {
         expect(response.getUri().getUsername()).toBe('');
         expect(response.getUri().getPassword()).toBe('');
