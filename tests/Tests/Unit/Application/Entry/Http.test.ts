@@ -93,7 +93,7 @@ describe('Http', () => {
 
         Http.handle(
             new Config() as unknown as HttpConfigContract,
-            NodeServerRequestFixture.make('/', 'GET', { host: 'a b' }),
+            NodeServerRequestFixture.make('/', 'GET', { host: 'a:99999' }),
             response.asServerResponse(),
         );
 

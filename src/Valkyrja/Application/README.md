@@ -86,7 +86,7 @@ static handle(
 ```
 
 `handleInvalidRequest()` answers 400 when the request is not valid, such as a
-request with the host `a b`. `Http` does the same.
+request with the host `a:99999`. `Http` does the same.
 
 The child container keeps request state out of the parent. See
 [Container](../Container/README.md) for the resolution order and for what the

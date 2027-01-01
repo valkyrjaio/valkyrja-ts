@@ -146,7 +146,7 @@ describe('WorkerHttp', () => {
         WorkerHttp.handle(
             app,
             new ContainerData(),
-            NodeServerRequestFixture.make('/', 'GET', { host: 'a b' }),
+            NodeServerRequestFixture.make('/', 'GET', { host: 'a:99999' }),
             response.asServerResponse(),
         );
 
