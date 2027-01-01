@@ -62,4 +62,30 @@ describe('ListCommand', () => {
     it('exposes help text', () => {
         expect(ListCommand.help().getText()).toContain('routes');
     });
+
+    it('prints the routes in the order of their paths, with a regex only when there is one', () => {
+        const collection = new RouteCollection();
+        collection.add(new Route('/users', 'users.index', httpHandler, [RequestMethod.GET]));
+        collection.add(
+            new DynamicRoute('/users/{id}', 'users.show', '/users/(\\d+)', [], httpHandler, [RequestMethod.GET]),
+        );
+        collection.add(new DynamicRoute('/posts/{id}', 'posts.show', '', [], httpHandler, [RequestMethod.GET]));
+
+        const text = textOf(new ListCommand(new CliConfig(), cliRoute, collection, outputFactory()).run());
+
+        expect(text.slice(text.indexOf('Routes:'))).toBe(
+            [
+                'Routes:',
+                '  /posts/{id}',
+                '    - Name: posts.show',
+                '  /users',
+                '    - Name: users.index',
+                '  /users/{id}',
+                '    - Name: users.show',
+                '    - Regex: /users/(\\d+)',
+                '',
+                '',
+            ].join('\n'),
+        );
+    });
 });

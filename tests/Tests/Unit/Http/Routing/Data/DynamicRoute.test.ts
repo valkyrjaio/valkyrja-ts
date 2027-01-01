@@ -8,6 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { RequestMethod } from '../../../../../../src/Valkyrja/Http/Message/Enum/RequestMethod.ts';
 import { DynamicRoute } from '../../../../../../src/Valkyrja/Http/Routing/Data/DynamicRoute.ts';
 import { Parameter } from '../../../../../../src/Valkyrja/Http/Routing/Data/Parameter.ts';
 
@@ -35,5 +36,16 @@ describe('DynamicRoute', () => {
 
         expect(route.getName()).toBe('users.show');
         expect(route.getPath()).toBe('/users/{id}');
+    });
+
+    it('defaults to HEAD and GET, without middleware', () => {
+        const route = new DynamicRoute('/users/{id}', 'users.show', '', [], handler);
+
+        expect(route.getRequestMethods()).toStrictEqual([RequestMethod.HEAD, RequestMethod.GET]);
+        expect(route.getRouteMatchedMiddleware()).toStrictEqual([]);
+        expect(route.getRouteDispatchedMiddleware()).toStrictEqual([]);
+        expect(route.getThrowableCaughtMiddleware()).toStrictEqual([]);
+        expect(route.getSendingResponseMiddleware()).toStrictEqual([]);
+        expect(route.getResponseSentMiddleware()).toStrictEqual([]);
     });
 });

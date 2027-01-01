@@ -47,4 +47,8 @@ describe('HttpRoutingCliRouteProvider', () => {
 
         expect(output.getExitCode()).toBeDefined();
     });
+
+    it('describes the list command', () => {
+        expect(new HttpRoutingCliRouteProvider().getRoutes()[0]?.getDescription()).toBe('List all routes');
+    });
 });

@@ -158,6 +158,55 @@ describe('RouteCollection', () => {
         expect(collection.hasPath('/direct', RequestMethod.ANY)).toBe(false);
         expect(collection.hasPath('/direct', RequestMethod.GET)).toBe(false);
         expect(collection.hasPath('/direct/{id}', RequestMethod.ANY)).toBe(false);
+        expect(collection.getData()).toStrictEqual(new HttpRoutingData());
+    });
+
+    it('finds a dynamic route by its path', () => {
+        const collection = collectionWithRoutes();
+
+        expect(collection.hasPath('/users/{id}', RequestMethod.GET)).toBe(true);
+        expect(collection.hasPath('/users/{id}', RequestMethod.POST)).toBe(false);
+    });
+
+    it('answers false for a name and a regex that no route has', () => {
+        const collection = collectionWithRoutes();
+
+        expect(collection.hasName('missing')).toBe(false);
+        expect(collection.hasRegex('/missing', RequestMethod.GET)).toBe(false);
+        expect(new RouteCollection().hasRegex('/users/(\\d+)', RequestMethod.GET)).toBe(false);
+    });
+
+    it('finds a route of any method, whichever method it has', () => {
+        const collection = new RouteCollection();
+        collection.add(new Route('/users', 'users.create', handler, [RequestMethod.POST]));
+        collection.add(
+            new DynamicRoute('/users/{id}', 'users.update', '/users/(\\d+)', [], handler, [RequestMethod.PATCH]),
+        );
+
+        expect(collection.getByPath('/users', RequestMethod.ANY).getName()).toBe('users.create');
+        expect(collection.getByRegex('/users/(\\d+)', RequestMethod.ANY).getName()).toBe('users.update');
+    });
+
+    it('names the path, the regex or the route in each error', () => {
+        const collection = new RouteCollection();
+        collection.setFromData(
+            new HttpRoutingData(
+                { staticName: () => new Route('/static', 'staticName', handler, [RequestMethod.GET]) },
+                { GET: { '/orphan': 'missingName' } },
+                {},
+                { GET: { '/re': 'staticName' } },
+            ),
+        );
+
+        expect(() => collection.getByPath('/missing', RequestMethod.GET)).toThrow(
+            "The path '/missing' is not a valid route for the given method 'GET'",
+        );
+        expect(() => collection.getByRegex('/missing', RequestMethod.GET)).toThrow(
+            "The regex '/missing' is not a valid route for the given method 'GET'",
+        );
+        expect(() => collection.getByName('missing')).toThrow("A route with the name 'missing' does not exist");
+        expect(() => collection.getByPath('/orphan', RequestMethod.GET)).toThrow("Invalid name 'missingName' provided");
+        expect(() => collection.getByRegex('/re', RequestMethod.GET)).toThrow('Invalid dynamic route staticName');
     });
 
     it('lists every route of any method, also when two routes share a path', () => {

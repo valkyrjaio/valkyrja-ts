@@ -192,4 +192,10 @@ describe('Processor', () => {
         expect(route).not.toBeInstanceOf(DynamicRoute);
         expect(route.getPath()).toBe('/{notDynamic}');
     });
+
+    it('names the path and the missing parameter in the error', () => {
+        expect(() => processor.route(dynamic('/users/{id}', '', [new Parameter('other', Regex.NUM)]))).toThrow(
+            '/users/{id} is missing {other}',
+        );
+    });
 });
