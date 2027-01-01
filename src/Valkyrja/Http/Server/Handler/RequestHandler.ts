@@ -53,7 +53,11 @@ export class RequestHandler implements RequestHandlerContract {
 
             try {
                 // A middleware runs here, so the stage belongs under a guard of its own.
-                response = this.throwableCaughtHandler.throwableCaught(request, response, error);
+                response = this.throwableCaughtHandler.throwableCaught(
+                    this.getDispatchedRequest(request),
+                    response,
+                    error,
+                );
             } catch {
                 // The error response stands, because the assignment above never ran.
             }
@@ -84,18 +88,28 @@ export class RequestHandler implements RequestHandlerContract {
     }
 
     terminate(request: ServerRequestContract, response: ResponseContract): void {
-        this.responseSentHandler.responseSent(request, response);
+        this.responseSentHandler.responseSent(this.getDispatchedRequest(request), response);
     }
 
     run(request: ServerRequestContract, nodeResponse: ServerResponse): void {
         let response = this.handle(request);
 
-        response = this.sendingResponseHandler.sendingResponse(request, response);
+        response = this.sendingResponseHandler.sendingResponse(this.getDispatchedRequest(request), response);
 
         this.container.setSingleton(Response.name, response);
 
         this.send(response, nodeResponse);
         this.terminate(request, response);
+    }
+
+    /**
+     * Get the request that was dispatched.
+     */
+    protected getDispatchedRequest(request: ServerRequestContract): ServerRequestContract {
+        // RequestReceived middleware can replace the request, and the container holds the one the router got.
+        return this.container.isSingleton(HttpMessageServiceId.ServerRequestContract)
+            ? this.container.getSingleton<ServerRequestContract>(HttpMessageServiceId.ServerRequestContract)
+            : request;
     }
 
     protected dispatchRouter(request: ServerRequestContract): ResponseContract {
