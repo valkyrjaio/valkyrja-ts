@@ -337,6 +337,20 @@ unknown value.
 The `Message` sub-component also holds the `Uri`, the `Header` collection, the
 `Stream` classes, the `Param` collections, and the uploaded `File` classes.
 
+The uploaded files map each name to the list of its files, because a form can send
+several files with one name:
+
+```ts
+// <input type="file" name="docs[]" multiple>
+const files = request.getUploadedFiles();
+
+files.get('docs[]'); // the first file
+files.getValues('docs[]'); // every file, in order
+```
+
+`get()` throws `UploadedFileInvalidKeyException` for a name with no file, so call
+`has()` first when a file is optional.
+
 ## Responses
 
 | Class              | Body                |

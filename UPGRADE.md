@@ -284,6 +284,33 @@ class AppHeaderCollection implements HeaderCollectionContract {
 }
 ```
 
+#### A collection of uploaded files holds a list for each name
+
+This change affects an application that builds an `UploadedFileCollection`, that calls
+`getAll()`, `getOnly()`, `getAllExcept()`, `with()` or `withAdded()` of one, or that has
+its own implementation of `UploadedFileCollectionContract`.
+
+`get()` still gives one file, which is the first file of the name. The new `getValues()`
+gives every file of the name.
+
+1. Pass a list of files for each name to the constructor, to `with()` and to
+   `withAdded()`. An empty list throws an exception.
+2. Read a list for each name from `getAll()`, `getOnly()` and `getAllExcept()`.
+3. Add `getValues()` to your own implementation, and change the types of the other
+   methods.
+
+`withAdded()` now appends the files of a name that exists. Version 26 replaced the file.
+
+```ts
+// Before
+const files = new UploadedFileCollection({ avatar: file });
+const avatar = files.getAll().avatar;
+
+// After
+const files = new UploadedFileCollection({ avatar: [file] });
+const avatar = files.getAll().avatar?.[0];
+```
+
 ### Cli
 
 #### The route stages of the middleware move to `Cli/Routing/Middleware`

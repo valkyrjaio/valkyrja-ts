@@ -27,27 +27,30 @@ interface VectorCollectionInput {
 
 /**
  * Build the files that a vector input names.
- *
- * The TS collection holds one file for each name, so a list of one file passes as that file, and a longer list
- * passes as the list, which the collection rejects.
  */
-function createVectorFiles(files: VectorFiles): Record<string, UploadedFileContract> {
+function createVectorFiles(files: VectorFiles): Record<string, UploadedFileContract[]> {
     return Object.fromEntries(
-        Object.entries(files).map(([name, list]): [string, UploadedFileContract] => {
-            const created = list.map((file) =>
+        Object.entries(files).map(([name, list]) => [
+            name,
+            list.map((file) =>
                 file === null ? null : new UploadedFile(null, new Stream(), null, 0, file.fileName),
-            );
-
-            return [name, (created.length === 1 ? created[0] : created) as UploadedFileContract];
-        }),
+            ) as UploadedFileContract[],
+        ]),
     );
 }
 
 /**
  * Project the files of a collection to a list of name and client file names.
  */
-function projectVectorFiles(files: Record<string, UploadedFileContract>): [string, string[]][] {
-    return Object.entries(files).map(([name, file]): [string, string[]] => [name, [file.getClientFilename()]]);
+function projectVectorFiles(files: Record<string, UploadedFileContract[]>): [string, string[]][] {
+    return Object.entries(files).map(([name, list]): [string, string[]] => [name, projectNames(list)]);
+}
+
+/**
+ * Project a list of files to their client file names.
+ */
+function projectNames(files: UploadedFileContract[]): string[] {
+    return files.map((file) => file.getClientFilename());
 }
 
 /**
@@ -69,7 +72,7 @@ function vectorArgs(input: unknown): string[] {
  */
 function callVectorCopy(
     input: unknown,
-    copy: (collection: UploadedFileCollection, files: Record<string, UploadedFileContract>) => UploadedFileCollection,
+    copy: (collection: UploadedFileCollection, files: Record<string, UploadedFileContract[]>) => UploadedFileCollection,
 ): { result: [string, string[]][]; original: [string, string[]][] } {
     const collection = createVectorCollection(input);
     const result = copy(collection, createVectorFiles((input as VectorCollectionInput).args[0] as VectorFiles));
@@ -85,7 +88,7 @@ const banner = new UploadedFile('/tmp/banner');
 
 describe('UploadedFileCollection', () => {
     it('looks up files by key', () => {
-        const collection = new UploadedFileCollection({ avatar, banner });
+        const collection = new UploadedFileCollection({ avatar: [avatar], banner: [banner] });
 
         expect(collection.has('avatar')).toBe(true);
         expect(collection.has('missing')).toBe(false);
@@ -96,23 +99,60 @@ describe('UploadedFileCollection', () => {
     });
 
     it('filters files with getAll, getOnly, and getAllExcept', () => {
-        const collection = new UploadedFileCollection({ avatar, banner });
+        const collection = new UploadedFileCollection({ avatar: [avatar], banner: [banner] });
 
         expect(Object.keys(collection.getAll())).toHaveLength(2);
-        expect(collection.getOnly('avatar')).toStrictEqual({ avatar });
-        expect(collection.getAllExcept('avatar')).toStrictEqual({ banner });
+        expect(collection.getOnly('avatar')).toStrictEqual({ avatar: [avatar] });
+        expect(collection.getAllExcept('avatar')).toStrictEqual({ banner: [banner] });
     });
 
     it('replaces and merges files immutably', () => {
-        const collection = new UploadedFileCollection({ avatar });
+        const collection = new UploadedFileCollection({ avatar: [avatar] });
 
-        expect(collection.with({ banner }).getAll()).toStrictEqual({ banner });
-        expect(collection.withAdded({ banner }).getAll()).toStrictEqual({ avatar, banner });
-        expect(collection.getAll()).toStrictEqual({ avatar });
+        expect(collection.with({ banner: [banner] }).getAll()).toStrictEqual({ banner: [banner] });
+        expect(collection.withAdded({ banner: [banner] }).getAll()).toStrictEqual({
+            avatar: [avatar],
+            banner: [banner],
+        });
+        expect(collection.getAll()).toStrictEqual({ avatar: [avatar] });
     });
 
-    it('rejects values that are not uploaded files', () => {
-        expect(() => new UploadedFileCollection({ bad: 'nope' as never })).toThrow(UploadedFileInvalidParamException);
+    it('keeps its files when a caller changes a list', () => {
+        const files = { files: [avatar] };
+        const collection = new UploadedFileCollection(files);
+        const replaced = collection.with(files);
+
+        files.files.pop();
+        collection.getValues('files').pop();
+        collection.getAll()['files']?.pop();
+        collection.getOnly('files')['files']?.pop();
+        collection.getAllExcept('name')['files']?.pop();
+
+        expect(collection.getValues('files')).toStrictEqual([avatar]);
+        expect(replaced.getValues('files')).toStrictEqual([avatar]);
+    });
+
+    it('keeps every file of a name', () => {
+        const collection = new UploadedFileCollection({ files: [avatar] }).withAdded({ files: [banner] });
+
+        expect(collection.get('files')).toBe(avatar);
+        expect(collection.getValues('files')).toStrictEqual([avatar, banner]);
+        expect(collection.getValues('constructor')).toStrictEqual([]);
+    });
+
+    it.each([
+        ['a string', 'nope'],
+        ['a single file', avatar],
+        ['an empty list', []],
+        ['a list with null', [avatar, null]],
+        ['a list with a string', [avatar, 'nope']],
+        ['a list with another object', [{}]],
+    ])('rejects %s as the files of a name', (_case, files) => {
+        expect(() => new UploadedFileCollection({ bad: files as never })).toThrow(
+            new UploadedFileInvalidParamException(
+                "The value of 'bad' must be a list of uploaded files that is not empty",
+            ),
+        );
     });
 
     it.for(VectorLoaderFixture.provide('http.message.file.collection.uploaded-file-collection.construct'))(
@@ -138,8 +178,8 @@ describe('UploadedFileCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.file.collection.uploaded-file-collection.get-values'))(
         'get-values: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (): never =>
-                VectorAssertFixture.unsupported('TS has no UploadedFileCollection.getValues'),
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                projectNames(createVectorCollection(input).getValues(vectorArgs(input)[0] ?? '')),
             );
         },
     );
