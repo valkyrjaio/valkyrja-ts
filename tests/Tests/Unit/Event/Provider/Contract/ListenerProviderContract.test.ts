@@ -18,5 +18,7 @@ describe('ListenerProviderContract', () => {
     it('instanceOf is false for non-providers', () => {
         expect(ListenerProviderContract.instanceOf(null)).toBe(false);
         expect(ListenerProviderContract.instanceOf({})).toBe(false);
+        expect(ListenerProviderContract.instanceOf('getListeners')).toBe(false);
+        expect(ListenerProviderContract.instanceOf(undefined)).toBe(false);
     });
 });
