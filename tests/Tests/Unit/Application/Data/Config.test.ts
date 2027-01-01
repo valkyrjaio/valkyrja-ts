@@ -22,5 +22,6 @@ describe('Config', () => {
         expect(data.providers.length).toBeGreaterThan(0);
         expect(data.providers[0]).toBeInstanceOf(ApplicationComponentProvider);
         expect(data.timezone).toBe('UTC');
+        expect(data.key).toBe('');
     });
 });

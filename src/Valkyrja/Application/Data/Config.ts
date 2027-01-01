@@ -21,7 +21,7 @@ export class Config implements ConfigContract {
         public readonly environment: string = 'production',
         public readonly debugMode: boolean = false,
         public readonly timezone: string = 'UTC',
-        public readonly key: string = 'some_secret_app_key',
+        public readonly key: string = '',
         public readonly dataPath: string = 'App/Provider/Data',
         public readonly dataNamespace: string = 'App/Provider/Data',
         public readonly providers: ComponentProviderContract[] = [new ApplicationComponentProvider()],

@@ -10,6 +10,40 @@ newest version comes first.
 Upgrade the application to the latest version 26 release first. This guide starts
 from that release.
 
+### Application
+
+#### The application key has no default
+
+This change affects an application that reads `key` of `Config`, `HttpConfig` or `CliConfig`,
+and that does not pass a `key` to the constructor. `key` is now an empty string. In
+version 26 it is `some_secret_app_key`.
+
+The default was a published key, because every installation of the framework carried the
+same one. No component of the framework reads the key.
+
+An application from the version 26 starter app passes `some_secret_app_key` itself, which is a
+published key too. Replace it.
+
+1. Pass a secret of your own as `key`. Read it from the secret store of the deployment.
+2. Encrypt or sign again each value that you protected with the published key.
+
+```ts
+// Before
+new HttpConfig();
+
+// After
+const key = process.env['APP_KEY'];
+
+if (key === undefined || key === '') {
+    throw new Error('APP_KEY is not set.');
+}
+
+new HttpConfig('App', process.cwd(), ApplicationInfo.VERSION, 'production', false, 'UTC', key);
+```
+
+Warning: the framework does not check the key. Code that encrypts or signs with an empty key
+can run without an error, so make your application fail when the key is empty.
+
 ### Http
 
 #### The route stages of the middleware move to `Http/Routing/Middleware`
