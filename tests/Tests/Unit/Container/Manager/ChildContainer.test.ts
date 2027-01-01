@@ -18,6 +18,9 @@ import { ProviderFixture } from '../../../Fixtures/Container/Provider/ProviderFi
 import { PublishingProviderFixture } from '../../../Fixtures/Container/Provider/PublishingProviderFixture.ts';
 import { ServiceFixture } from '../../../Fixtures/Container/ServiceFixture.ts';
 import { SingletonFixture } from '../../../Fixtures/Container/SingletonFixture.ts';
+import { ContainerStepRunnerFixture } from '../../../Fixtures/Container/Vector/ContainerStepRunnerFixture.ts';
+import { VectorAssertFixture } from '../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 const SERVICE_ID = 'ServiceFixture';
 const SINGLETON_ID = 'SingletonFixture';
@@ -673,6 +676,32 @@ describe('ChildContainer', () => {
             const request = new ChildContainer(booted, booted.getData());
 
             expect(() => request.get('outer')).toThrow(ContainerInvalidReferenceException);
+        });
+    });
+
+    describe.for([
+        ['bind-alias', VectorLoaderFixture.provide('container.manager.child-container.bind-alias')],
+        ['get', VectorLoaderFixture.provide('container.manager.child-container.get')],
+        ['get-aliased', VectorLoaderFixture.provide('container.manager.child-container.get-aliased')],
+        ['get-aliased-id', VectorLoaderFixture.provide('container.manager.child-container.get-aliased-id')],
+        ['get-service', VectorLoaderFixture.provide('container.manager.child-container.get-service')],
+        ['get-singleton', VectorLoaderFixture.provide('container.manager.child-container.get-singleton')],
+        ['has', VectorLoaderFixture.provide('container.manager.child-container.has')],
+        ['is-alias', VectorLoaderFixture.provide('container.manager.child-container.is-alias')],
+        ['is-published', VectorLoaderFixture.provide('container.manager.child-container.is-published')],
+        ['is-service', VectorLoaderFixture.provide('container.manager.child-container.is-service')],
+        ['is-singleton-binding', VectorLoaderFixture.provide('container.manager.child-container.is-singleton-binding')],
+        [
+            'is-singleton-instance',
+            VectorLoaderFixture.provide('container.manager.child-container.is-singleton-instance'),
+        ],
+        ['publish', VectorLoaderFixture.provide('container.manager.child-container.publish')],
+        ['set-from-data', VectorLoaderFixture.provide('container.manager.child-container.set-from-data')],
+    ] as const)('%s vectors', ([, cases]) => {
+        it.for(cases)('$id', async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                ContainerStepRunnerFixture.run(input),
+            );
         });
     });
 });
