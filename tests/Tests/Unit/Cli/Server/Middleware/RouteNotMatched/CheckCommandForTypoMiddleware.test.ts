@@ -103,6 +103,7 @@ describe('CheckCommandForTypoMiddleware', () => {
 
     it.each([
         ['list', 'tsil', 25],
+        ['list', 'sitl', 25],
         ['list', 'lsit', 75],
         ['list', 'ls', 66.67],
         ['help', 'list', 25],
