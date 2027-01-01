@@ -214,6 +214,9 @@ match(path: string, requestMethod: RequestMethod): RouteContract | null {
 }
 ```
 
+A dynamic route with a placeholder matches through its pattern only. A request for the literal path
+`/users/{id}` therefore gets a 404 when `id` must be a number.
+
 **A stored regex is a native anchored pattern.** `Regex.START` is `^` and
 `Regex.END` is `$`, with no delimiter. `Matcher` builds the pattern with
 `new RegExp(regex)`, and a `RegExp` from a string takes no delimiter. The PHP

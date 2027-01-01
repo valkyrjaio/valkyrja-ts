@@ -6,6 +6,7 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { DynamicRoute } from '../Data/DynamicRoute.ts';
 import { HttpRoutingInvalidRoutePathException } from '../Throwable/Exception/HttpRoutingInvalidRoutePathException.ts';
 
 import type { ContainerContract } from '../../../Container/Manager/Contract/ContainerContract.ts';
@@ -31,16 +32,18 @@ export class Matcher implements MatcherContract {
     }
 
     matchStatic(path: string, requestMethod: RequestMethod): RouteContract | null {
-        if (this.collection.hasPath(path, requestMethod)) {
-            return Object.assign(
-                Object.create(
-                    Object.getPrototypeOf(this.collection.getByPath(path, requestMethod)) as object | null,
-                ) as RouteContract,
-                this.collection.getByPath(path, requestMethod),
-            );
+        if (!this.collection.hasPath(path, requestMethod)) {
+            return null;
         }
 
-        return null;
+        const route = this.collection.getByPath(path, requestMethod);
+
+        // The collection finds a dynamic route by its literal path too, and that skips the pattern
+        if (route instanceof DynamicRoute && route.getPath().includes('{')) {
+            return null;
+        }
+
+        return Object.assign(Object.create(Object.getPrototypeOf(route) as object | null) as RouteContract, route);
     }
 
     matchDynamic(path: string, requestMethod: RequestMethod): RouteContract | null {
