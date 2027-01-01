@@ -20,6 +20,8 @@ export class Validator implements ValidatorContract {
     }
 
     isValid(): boolean {
+        this.errorMessages = {};
+
         for (const [subject, subjectRules] of Object.entries(this.rules)) {
             for (const rule of subjectRules) {
                 this.validateRule(rule, subject);

@@ -79,3 +79,31 @@ isValid(): boolean {
     return typeof this.subject === 'string' && this.subject.length >= 12;
 }
 ```
+
+#### Every `isValid()` call of the validator starts with no failures
+
+This change affects an application that calls `isValid()` more than one time on one
+validator, and expects the last answer or the messages to cover every call.
+
+Read the answer and the messages after each call:
+
+```ts
+// Before
+validator.setRules(accountRules);
+validator.validateRules();
+validator.setRules(addressRules);
+
+const isValid = validator.validateRules();
+
+// After
+validator.setRules(accountRules);
+
+let isValid = validator.isValid();
+
+validator.setRules(addressRules);
+
+isValid = validator.isValid() && isValid;
+```
+
+Warning: nothing reports a missed step. The last call returns `true` for valid rules,
+although an earlier call failed.
