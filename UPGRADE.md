@@ -539,6 +539,24 @@ Give a listener a name of its own for each event. When two events share a listen
 by name and you replace the listeners of one event, the other event no longer runs the old
 listener.
 
+#### `dispatchById()` rejects an event with another id
+
+This change affects an application that binds an event id to an event whose `getEventId()` returns another id.
+`dispatchById()` and `dispatchByIdIfHasListeners()` now throw `EventInvalidEventException`. In version 26
+`dispatchById()` runs the listeners of the other event.
+
+Bind the id that the event returns, and dispatch by that id:
+
+```ts
+// Before
+container.bind('app.user.created', () => new UserRegistered());
+dispatcher.dispatchById('app.user.created');
+
+// After
+container.bind('app.user.registered', () => new UserRegistered());
+dispatcher.dispatchById('app.user.registered');
+```
+
 ### Validation
 
 #### The `Email` rule moves to the rules for text
