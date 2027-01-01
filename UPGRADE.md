@@ -397,6 +397,7 @@ const query = new QueryParamCollection({ id: '1' });
 // After
 const ids = request.getQueryParams().getValues('id');
 const query = new QueryParamCollection({ id: ['1'] });
+```
 
 #### Parsed JSON gives a collection for a nested value
 
