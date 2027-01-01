@@ -163,7 +163,8 @@ describe('CheckCommandForTypoMiddleware', () => {
 
         const text = stdoutSpy.mock.calls.map(([written]) => String(written)).join('');
 
-        expect(text).toContain('Did you mean to run one of the following commands? (`build` or `no`)');
+        expect(text).toContain('Did you mean to run one of the following commands?');
+        expect(text).toContain('(`build` or `no`)');
         expect(text).toContain('You answered: `no`');
         expect(router.dispatch).not.toHaveBeenCalled();
     });

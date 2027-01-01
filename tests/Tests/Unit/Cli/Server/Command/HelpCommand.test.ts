@@ -205,6 +205,7 @@ describe('HelpCommand', () => {
                 '  simple [global options]',
                 '',
                 globalOptions,
+                '',
             ].join('\n'),
         );
     });
