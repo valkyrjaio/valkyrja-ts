@@ -10,8 +10,8 @@ export abstract class ParamFactory {
     /**
      * Group pairs by name, with the values of each name in order.
      */
-    static getGrouped(pairs: Iterable<[string, string]>): Record<string, string[]> {
-        const params = new Map<string, string[]>();
+    static getGrouped<T>(pairs: Iterable<[string, T]>): Record<string, T[]> {
+        const params = new Map<string, T[]>();
 
         for (const [name, value] of pairs) {
             const values = params.get(name);
