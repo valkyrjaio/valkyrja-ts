@@ -59,6 +59,29 @@ import type { RouteMatchedMiddlewareContract } from '@valkyrjaio/valkyrja/Http/M
 import type { RouteMatchedMiddlewareContract } from '@valkyrjaio/valkyrja/Http/Routing/Middleware/Contract/RouteMatchedMiddlewareContract.ts';
 ```
 
+#### The UUID and VLID route patterns reject a value that no version generates
+
+This change affects an application with a route parameter that uses `Regex.VLID`,
+`Regex.UUID` or the pattern of one UUID version, other than `Regex.UUID_V4`. Such a
+route no longer matches these values, and the request gets a 404:
+
+- A UUID with a fourth group that does not start with `8`, `9`, `a` or `b`.
+- For `Regex.UUID`, a UUID with a version digit outside `1` to `8`. The nil UUID and the
+  max UUID are two of them.
+- For `Regex.VLID`, a value with a length that does not belong to its version. Version 1
+  has 26 characters, version 2 has 30, version 3 has 22, and version 4 has 18.
+
+An application that generates its ids with the framework has nothing to change. Where
+a route must match one of these values, give the parameter a pattern of your own:
+
+```ts
+// Before
+new Parameter('id', Regex.UUID);
+
+// After
+new Parameter('id', '[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}');
+```
+
 ### Cli
 
 #### The route stages of the middleware move to `Cli/Routing/Middleware`
