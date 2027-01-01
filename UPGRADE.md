@@ -415,7 +415,7 @@ application that has its own implementation of `ParamCollectionContract`.
 5. Add `getValues()` to your own implementation of `ParamCollectionContract`.
 6. Catch `HttpRequestInvalidJsonBodyException` where your code catches the `SyntaxError`
    of a body that is not valid JSON. A body that is not an object or an array throws it
-   too.
+   too, and so does a body that nests more than 512 levels.
 
 ```ts
 // Before

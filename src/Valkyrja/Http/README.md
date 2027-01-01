@@ -339,6 +339,9 @@ const json = request.getParsedJson();
 json.getValues('ids'); // [1, 2]
 ```
 
+A JSON body throws `HttpRequestInvalidJsonBodyException` when it is not valid JSON,
+when it is not an object or an array, and when it nests more than 512 levels.
+
 A client can send the full address in the request line, as in
 `GET http://example.com/users`. The uri of the request then takes its host from
 that address, and not from the `Host` header. It keeps the scheme of the
