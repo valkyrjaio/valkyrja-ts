@@ -391,7 +391,7 @@ the exit code. `writeMessages()` writes each unwritten message.
 | Class          | Writes to                                          |
 | :------------- | :------------------------------------------------- |
 | `Output`       | The base class                                     |
-| `PlainOutput`  | `process.stdout`, with every `<tag>` removed       |
+| `PlainOutput`  | `process.stdout`, without the formatting           |
 | `StreamOutput` | A `NodeJS.WritableStream` that the caller supplies |
 | `FileOutput`   | A file path that the caller supplies               |
 | `EmptyOutput`  | Nothing                                            |

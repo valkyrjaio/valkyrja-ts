@@ -16,9 +16,9 @@ const stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation(() => tru
 afterEach(() => stdoutSpy.mockClear());
 
 describe('PlainOutput', () => {
-    it('writes the raw text with markup stripped', () => {
-        new PlainOutput().writeMessage(new Message('<b>hello</b> world'));
+    it('writes the text, and keeps the angle brackets', () => {
+        new PlainOutput().writeMessage(new Message('Usage: run <name> [--force]'));
 
-        expect(stdoutSpy).toHaveBeenCalledWith('hello world');
+        expect(stdoutSpy).toHaveBeenCalledWith('Usage: run <name> [--force]');
     });
 });
