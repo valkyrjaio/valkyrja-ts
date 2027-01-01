@@ -6,17 +6,14 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import { ApplicationInfo } from '../Constant/ApplicationInfo.ts';
-import { ApplicationServiceId } from '../Constant/ApplicationServiceId.ts';
+import { ApplicationInfo } from '../../../Application/Constant/ApplicationInfo.ts';
 import { HttpApplicationComponentProvider } from '../Provider/HttpApplicationComponentProvider.ts';
 
-import type { ApplicationContract } from '../Kernel/Contract/ApplicationContract.ts';
-import type { ComponentProviderContract } from '../Provider/Contract/ComponentProviderContract.ts';
+import type { ApplicationContract } from '../../../Application/Kernel/Contract/ApplicationContract.ts';
+import type { ComponentProviderContract } from '../../../Application/Provider/Contract/ComponentProviderContract.ts';
 import type { HttpConfigContract } from './Contract/HttpConfigContract.ts';
 
 export class HttpConfig implements HttpConfigContract {
-    static readonly id = ApplicationServiceId.HttpConfigContract;
-
     constructor(
         public readonly namespace: string = 'App',
         public readonly dir: string = process.cwd(),

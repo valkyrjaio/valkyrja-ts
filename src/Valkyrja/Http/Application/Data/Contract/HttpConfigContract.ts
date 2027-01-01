@@ -6,7 +6,7 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import type { ConfigContract } from './ConfigContract.ts';
+import type { ConfigContract } from '../../../../Application/Data/Contract/ConfigContract.ts';
 
 export interface HttpConfigContract extends ConfigContract {
     readonly requestReceivedMiddleware: string[];

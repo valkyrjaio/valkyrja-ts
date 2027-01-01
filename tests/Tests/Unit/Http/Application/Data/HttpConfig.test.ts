@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { HttpConfig } from '../../../../../src/Valkyrja/Application/Data/HttpConfig.ts';
+import { HttpConfig } from '../../../../../../src/Valkyrja/Http/Application/Data/HttpConfig.ts';
 
 describe('HttpConfig', () => {
     it('has no default key', () => {

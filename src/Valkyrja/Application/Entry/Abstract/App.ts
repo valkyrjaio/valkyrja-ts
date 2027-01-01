@@ -87,6 +87,19 @@ export abstract class App {
     }
 
     static bootstrapServices(app: ApplicationContract, container: ContainerContract, config: ConfigContract): void {
+        this.bindConfig(config, container);
+        container.setSingleton(ContainerServiceId.Contract, container);
+        this.bindApplication(app, container);
+
+        app.publishProviderCallbacks();
+
+        this.loadContainerData(container);
+    }
+
+    /**
+     * Bind the config to the container.
+     */
+    static bindConfig(config: ConfigContract, container: ContainerContract): void {
         container.setSingleton(ApplicationServiceId.ConfigContract, config);
         container.setSingleton(ApplicationServiceId.Config, config);
 
@@ -95,13 +108,13 @@ export abstract class App {
         if (concreteConfigId !== undefined && concreteConfigId !== ApplicationServiceId.Config) {
             container.setSingleton(concreteConfigId, config);
         }
+    }
 
-        container.setSingleton(ContainerServiceId.Contract, container);
+    /**
+     * Bind the application to the container.
+     */
+    static bindApplication(app: ApplicationContract, container: ContainerContract): void {
         container.setSingleton(ApplicationServiceId.ApplicationContract, app);
-
-        app.publishProviderCallbacks();
-
-        this.loadContainerData(container);
     }
 
     static loadContainerData(container: ContainerContract): void {

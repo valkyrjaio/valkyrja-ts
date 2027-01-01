@@ -12,16 +12,16 @@ import type { Server } from 'node:http';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { HttpConfig } from '../../../../../src/Valkyrja/Application/Data/HttpConfig.ts';
-import { Http } from '../../../../../src/Valkyrja/Application/Entry/Http.ts';
-import { WorkerHttp } from '../../../../../src/Valkyrja/Application/Entry/WorkerHttp.ts';
-import { HttpApplicationComponentProvider } from '../../../../../src/Valkyrja/Application/Provider/HttpApplicationComponentProvider.ts';
-import { RequestFactory } from '../../../../../src/Valkyrja/Http/Message/Request/Factory/RequestFactory.ts';
-import { HttpServerServiceId } from '../../../../../src/Valkyrja/Http/Server/Constant/HttpServerServiceId.ts';
+import { HttpConfig } from '../../../../../../src/Valkyrja/Http/Application/Data/HttpConfig.ts';
+import { App } from '../../../../../../src/Valkyrja/Http/Application/Entry/App.ts';
+import { NodeApp } from '../../../../../../src/Valkyrja/Http/Application/Entry/Node/NodeApp.ts';
+import { HttpApplicationComponentProvider } from '../../../../../../src/Valkyrja/Http/Application/Provider/HttpApplicationComponentProvider.ts';
+import { RequestFactory } from '../../../../../../src/Valkyrja/Http/Message/Request/Factory/RequestFactory.ts';
+import { HttpServerServiceId } from '../../../../../../src/Valkyrja/Http/Server/Constant/HttpServerServiceId.ts';
 
-import type { HttpConfigContract } from '../../../../../src/Valkyrja/Application/Data/Contract/HttpConfigContract.ts';
-import type { ApplicationContract } from '../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
-import type { ServerRequestContract } from '../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
+import type { HttpConfigContract } from '../../../../../../src/Valkyrja/Http/Application/Data/Contract/HttpConfigContract.ts';
+import type { ApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
+import type { ServerRequestContract } from '../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
 import type { ServerResponse } from 'node:http';
 
 const LIMIT = 1024;
@@ -67,8 +67,8 @@ const chunked = (...parts: Uint8Array[]): ReadableStream<Uint8Array> =>
     });
 
 describe.each([
-    ['Http', Http],
-    ['WorkerHttp', WorkerHttp],
+    ['App', App],
+    ['NodeApp', NodeApp],
 ])('the request body of %s', (_name, entry) => {
     let server: Server | undefined;
 

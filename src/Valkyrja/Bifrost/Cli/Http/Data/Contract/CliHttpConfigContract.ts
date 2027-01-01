@@ -6,7 +6,7 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import { HttpConfigContract } from '../../../../../Application/Data/Contract/HttpConfigContract.ts';
+import { HttpConfigContract } from '../../../../../Http/Application/Data/Contract/HttpConfigContract.ts';
 
 export interface CliHttpConfigContract {
     readonly httpConfig: HttpConfigContract;

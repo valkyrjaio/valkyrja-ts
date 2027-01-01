@@ -11,9 +11,10 @@ import { describe, expect, it } from 'vitest';
 import { HttpApplicationServiceId } from '../../../../../../src/Valkyrja/Http/Application/Constant/HttpApplicationServiceId.ts';
 
 describe('HttpApplicationServiceId', () => {
-    it('exposes the Http application service id', () => {
+    it('exposes the Http application service ids', () => {
         expect(HttpApplicationServiceId.ApplicationContract).toBe(
             'Valkyrja.Http.Application.Kernel.ApplicationContract',
         );
+        expect(HttpApplicationServiceId.HttpConfigContract).toBe('Valkyrja.Http.Application.Data.HttpConfigContract');
     });
 });
