@@ -13,70 +13,67 @@ import { UploadedFileInvalidParamException } from '../Throwable/Exception/Upload
 import { ObjectFactory } from '../../../../Type/Object/Factory/ObjectFactory.ts';
 
 export class UploadedFileCollection implements UploadedFileCollectionContract {
-    protected files: Record<string, UploadedFileContract>;
+    protected files: Record<string, UploadedFileContract[]>;
 
-    constructor(files: Record<string, UploadedFileContract> = {}) {
+    constructor(files: Record<string, UploadedFileContract[]> = {}) {
         this.validateFiles(files);
         this.files = files;
     }
 
     has(key: string): boolean {
-        return key in this.files;
+        return Object.hasOwn(this.files, key);
     }
 
     get(key: string): UploadedFileContract {
-        const file = this.files[key];
+        const [file] = this.getValues(key);
         if (file === undefined) {
             throw new UploadedFileInvalidKeyException(`The provided key '${key}' does not exist in the collection`);
         }
         return file;
     }
 
-    getAll(): Record<string, UploadedFileContract> {
+    getValues(key: string): UploadedFileContract[] {
+        return this.has(key) ? [...(this.files[key] as UploadedFileContract[])] : [];
+    }
+
+    getAll(): Record<string, UploadedFileContract[]> {
         return { ...this.files };
     }
 
-    getOnly(...keys: string[]): Record<string, UploadedFileContract> {
-        const result: Record<string, UploadedFileContract> = {};
-        for (const [k, v] of Object.entries(this.files)) {
-            if (keys.includes(k)) {
-                result[k] = v;
-            }
-        }
-        return result;
+    getOnly(...keys: string[]): Record<string, UploadedFileContract[]> {
+        return Object.fromEntries(Object.entries(this.files).filter(([name]) => keys.includes(name)));
     }
 
-    getAllExcept(...keys: string[]): Record<string, UploadedFileContract> {
-        const result: Record<string, UploadedFileContract> = {};
-        for (const [k, v] of Object.entries(this.files)) {
-            if (!keys.includes(k)) {
-                result[k] = v;
-            }
-        }
-        return result;
+    getAllExcept(...keys: string[]): Record<string, UploadedFileContract[]> {
+        return Object.fromEntries(Object.entries(this.files).filter(([name]) => !keys.includes(name)));
     }
 
-    with(collection: Record<string, UploadedFileContract>): this {
+    with(collection: Record<string, UploadedFileContract[]>): this {
         this.validateFiles(collection);
         const clone = ObjectFactory.clone(this);
         clone.files = collection;
         return clone;
     }
 
-    withAdded(collection: Record<string, UploadedFileContract>): this {
+    withAdded(collection: Record<string, UploadedFileContract[]>): this {
         this.validateFiles(collection);
         const clone = ObjectFactory.clone(this);
-        clone.files = { ...this.files, ...collection };
+        const added = Object.entries(collection).map(([name, files]) => [name, [...this.getValues(name), ...files]]);
+        clone.files = { ...this.files, ...(Object.fromEntries(added) as Record<string, UploadedFileContract[]>) };
         return clone;
     }
 
-    protected validateFiles(files: Record<string, unknown>): void {
-        for (const [key, file] of Object.entries(files)) {
-            if (file === null || typeof file !== 'object' || !('getStream' in file)) {
+    protected validateFiles(collection: Record<string, unknown>): void {
+        for (const [name, files] of Object.entries(collection)) {
+            if (!Array.isArray(files) || files.length === 0 || !files.every((file) => this.isUploadedFile(file))) {
                 throw new UploadedFileInvalidParamException(
-                    `Value for key '${key}' must be an UploadedFileContract instance`,
+                    `The value of '${name}' must be a list of uploaded files that is not empty`,
                 );
             }
         }
+    }
+
+    protected isUploadedFile(file: unknown): boolean {
+        return file !== null && typeof file === 'object' && 'getStream' in file;
     }
 }
