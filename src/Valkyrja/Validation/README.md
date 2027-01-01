@@ -74,14 +74,10 @@ constructor(
 | `IsString`  | —                | `typeof` the subject is `'string'`                    |
 | `IsNumeric` | —                | The subject is a number, or a string `Number()` reads |
 | `IsBool`    | —                | `typeof` the subject is `'boolean'`                   |
-| `Email`     | —                | The subject is a string, and it matches the pattern   |
 
 Note that `NotEmpty` and `IsEmpty` test three values only. A `0`, a `false`, and
 an empty array each pass `NotEmpty`. `Required` uses a truthy test instead, so
 `Required` rejects `0` and `false`.
-
-Note that `Email` lives in `Rule/Is/`, and not in `Rule/String/`. The rule tests
-the pattern `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`.
 
 **String rules** — `Rule/String/`. Each one first tests that the subject is a
 string.
@@ -97,12 +93,12 @@ string.
 | `Lowercase`  | —                | The subject equals its own `toLowerCase()`     |
 | `Uppercase`  | —                | The subject equals its own `toUpperCase()`     |
 | `Regex`      | `regex: string`  | The subject is not `''`, and the regex matches |
+| `Email`      | —                | The subject matches the pattern for an email   |
 
 Note that `Regex` takes the pattern as a string, and it builds a `RegExp` from
 that string. The string carries no delimiter and no flag.
 
-Note that `Alpha` accepts a letter only. The rule rejects a digit, and the
-error message constant `STRING_ALPHA` says "alphanumeric".
+Note that `Email` tests the pattern `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`.
 
 **Number rules** — `Rule/Int/`
 
@@ -204,9 +200,9 @@ itself. See [Container](../Container/README.md) to register one.
 ## A complete example
 
 ```ts
-import { Email } from '@valkyrjaio/valkyrja/Validation/Rule/Is/Email.ts';
 import { NotEmpty } from '@valkyrjaio/valkyrja/Validation/Rule/Is/NotEmpty.ts';
 import { Required } from '@valkyrjaio/valkyrja/Validation/Rule/Is/Required.ts';
+import { Email } from '@valkyrjaio/valkyrja/Validation/Rule/String/Email.ts';
 import { Max } from '@valkyrjaio/valkyrja/Validation/Rule/String/Max.ts';
 import { Min } from '@valkyrjaio/valkyrja/Validation/Rule/String/Min.ts';
 import { Validator } from '@valkyrjaio/valkyrja/Validation/Validator/Validator.ts';

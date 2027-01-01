@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ErrorMessage } from '../../../../../../src/Valkyrja/Validation/Constant/ErrorMessage.ts';
-import { Email } from '../../../../../../src/Valkyrja/Validation/Rule/Is/Email.ts';
+import { Email } from '../../../../../../src/Valkyrja/Validation/Rule/String/Email.ts';
 import { ValidationRuleFailureException } from '../../../../../../src/Valkyrja/Validation/Throwable/Exception/ValidationRuleFailureException.ts';
 
 describe('Email', () => {
