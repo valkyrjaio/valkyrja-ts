@@ -118,9 +118,14 @@ export class RouteCollection implements RouteCollectionContract {
     }
 
     getAll(method: RequestMethod): Record<string, RouteContract> {
-        const paths = this.getPaths(method);
+        // Two methods can have a different route on the same path, so read the names of each method
+        const paths =
+            method === RequestMethod.ANY
+                ? allRequestMethods().flatMap((m) => [this.paths[m], this.dynamicPaths[m]])
+                : [this.paths[method]];
+        const names = paths.flatMap((routes) => Object.values(routes ?? {}));
 
-        return Object.fromEntries(Object.entries(paths).map(([, name]) => [name, this.getRouteFromName(name)]));
+        return Object.fromEntries(names.map((name) => [name, this.getRouteFromName(name)]));
     }
 
     protected internalGetByPath(path: string, method: RequestMethod): RouteContract | null {

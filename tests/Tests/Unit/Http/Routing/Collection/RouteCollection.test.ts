@@ -146,4 +146,21 @@ describe('RouteCollection', () => {
         expect(collection.hasPath('/direct', RequestMethod.GET)).toBe(false);
         expect(collection.hasPath('/direct/{id}', RequestMethod.ANY)).toBe(false);
     });
+
+    it('lists every route of any method, also when two routes share a path', () => {
+        const collection = new RouteCollection();
+        collection.add(new Route('/users', 'users.index', handler, [RequestMethod.HEAD, RequestMethod.GET]));
+        collection.add(new Route('/users', 'users.create', handler, [RequestMethod.POST]));
+        collection.add(new DynamicRoute('/users/{id}', 'users.show', '/a', [], handler, [RequestMethod.GET]));
+        collection.add(new DynamicRoute('/users/{id}', 'users.delete', '/b', [], handler, [RequestMethod.DELETE]));
+
+        expect(Object.keys(collection.getAll(RequestMethod.ANY)).sort()).toStrictEqual([
+            'users.create',
+            'users.delete',
+            'users.index',
+            'users.show',
+        ]);
+        expect(Object.keys(collection.getAll(RequestMethod.GET))).toStrictEqual(['users.index']);
+        expect(collection.getAll(RequestMethod.PUT)).toStrictEqual({});
+    });
 });
