@@ -205,7 +205,7 @@ export function createHttpRouteDefinition<THandler>(
     return {
         path: options.path,
         name: options.name,
-        // A `{parameter}` placeholder auto-promotes the route to dynamic, mirroring PHP.
+        // What the decorator declares. The collector decides by the whole path, with each `@Path`.
         dynamic: dynamic || options.path.includes('{'),
         handler: options.handler ?? null,
         requestMethods: options.requestMethods ?? [],
