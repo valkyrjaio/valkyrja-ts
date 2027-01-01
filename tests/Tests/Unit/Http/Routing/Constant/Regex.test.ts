@@ -24,6 +24,20 @@ describe('Regex', () => {
         expect(Regex.ULID).toContain('[0-7]');
     });
 
+    it('limits a version 4 uuid to its version and variant', () => {
+        const pattern = new RegExp(`^${Regex.UUID_V4}$`);
+
+        for (const variant of '89abAB') {
+            expect(pattern.test(`66a39476-b630-4b95-${variant}bfb-355f3d4843c5`)).toBe(true);
+        }
+
+        for (const variant of '07cF') {
+            expect(pattern.test(`66a39476-b630-4b95-${variant}bfb-355f3d4843c5`)).toBe(false);
+        }
+
+        expect(pattern.test('66a39476-b630-7b95-8bfb-355f3d4843c5')).toBe(false);
+    });
+
     it('exposes the grouping tokens', () => {
         expect(Regex.START_CAPTURE_GROUP).toBe('(');
         expect(Regex.END_CAPTURE_GROUP).toBe(')');

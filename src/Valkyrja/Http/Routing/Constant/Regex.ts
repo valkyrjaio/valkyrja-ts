@@ -21,7 +21,8 @@ export class Regex {
     static readonly UUID = `${UUID_PART}{8}-${UUID_PART}{4}-${UUID_PART}{4}-${UUID_PART}{4}-${UUID_PART}{12}`;
     static readonly UUID_V1 = `${UUID_PART}{8}-${UUID_PART}{4}-[1]${UUID_PART}{3}-${UUID_PART}{4}-${UUID_PART}{12}`;
     static readonly UUID_V3 = `${UUID_PART}{8}-${UUID_PART}{4}-[3]${UUID_PART}{3}-${UUID_PART}{4}-${UUID_PART}{12}`;
-    static readonly UUID_V4 = `${UUID_PART}{8}-${UUID_PART}{4}-[4]${UUID_PART}{3}-${UUID_PART}{4}-${UUID_PART}{12}`;
+    // RFC 9562 sets the variant bits to 10, so the first digit of the fourth group is 8, 9, a, or b.
+    static readonly UUID_V4 = `${UUID_PART}{8}-${UUID_PART}{4}-[4]${UUID_PART}{3}-[89abAB]${UUID_PART}{3}-${UUID_PART}{12}`;
     static readonly UUID_V5 = `${UUID_PART}{8}-${UUID_PART}{4}-[5]${UUID_PART}{3}-${UUID_PART}{4}-${UUID_PART}{12}`;
     static readonly UUID_V6 = `${UUID_PART}{8}-${UUID_PART}{4}-[6]${UUID_PART}{3}-${UUID_PART}{4}-${UUID_PART}{12}`;
     static readonly UUID_V7 = `${UUID_PART}{8}-${UUID_PART}{4}-[7]${UUID_PART}{3}-${UUID_PART}{4}-${UUID_PART}{12}`;
