@@ -391,7 +391,7 @@ the exit code. `writeMessages()` writes each unwritten message.
 | Class          | Writes to                                          |
 | :------------- | :------------------------------------------------- |
 | `Output`       | The base class                                     |
-| `PlainOutput`  | `process.stdout`, with every `<tag>` removed       |
+| `PlainOutput`  | `process.stdout`, without the formatting           |
 | `StreamOutput` | A `NodeJS.WritableStream` that the caller supplies |
 | `FileOutput`   | A file path that the caller supplies               |
 | `EmptyOutput`  | Nothing                                            |
@@ -465,7 +465,8 @@ A formatter builds an ANSI escape sequence from three enums. `TextColor` and
 
 ### Exit codes
 
-`ExitCode` holds a set modeled on `sysexits.h`:
+`ExitCode` holds the exit codes. The codes from 64 to 78 have their `sysexits.h`
+values:
 
 | Case          | Value |
 | :------------ | :---- |
@@ -473,19 +474,15 @@ A formatter builds an ANSI escape sequence from three enums. `TextColor` and
 | `ERROR`       | 1     |
 | `USAGE_ERROR` | 64    |
 | `DATA_ERROR`  | 65    |
-| `NO_INPUT`    | 67    |
+| `NO_INPUT`    | 66    |
 | `AUTO_EXIT`   | 255   |
 
-The set also holds `NO_USER` (68), `UNAVAILABLE` (69), `SOFTWARE_ERROR` (70),
+The set also holds `NO_USER` (67), `UNAVAILABLE` (69), `SOFTWARE_ERROR` (70),
 `OS_ERROR` (71), `OS_FILE_ERROR` (72), `CANT_CREATE` (73), `IO_ERROR` (74),
 `TEMP_FAIL` (75), `PROTOCOL_ERROR` (76), `NO_PERMISSION` (77), and
 `CONFIG_ERROR` (78).
 
-Warning: two cases do not carry their `sysexits.h` value. `NO_INPUT` is 67, and
-`EX_NOINPUT` is 66. `NO_USER` is 68, and `EX_NOUSER` is 67. The enum also
-declares no case for `EX_NOHOST` (68). Every case from `UNAVAILABLE` (69) down
-matches `sysexits.h`. A script that reads the man page for a value therefore
-misreads these two.
+The enum declares no case for `EX_NOHOST` (68).
 
 `withExitCode()` accepts an `ExitCode` or a plain number.
 

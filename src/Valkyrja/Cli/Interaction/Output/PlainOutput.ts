@@ -12,6 +12,6 @@ import { Output } from './Output.ts';
 
 export class PlainOutput extends Output implements PlainOutputContract {
     protected override outputMessage(message: MessageContract): void {
-        process.stdout.write(message.getText().replace(/<[^>]*>/g, ''));
+        process.stdout.write(message.getText());
     }
 }

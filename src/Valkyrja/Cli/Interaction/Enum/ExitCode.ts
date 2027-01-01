@@ -12,8 +12,8 @@ export enum ExitCode {
 
     USAGE_ERROR = 64,
     DATA_ERROR = 65,
-    NO_INPUT = 67,
-    NO_USER = 68,
+    NO_INPUT = 66,
+    NO_USER = 67,
     UNAVAILABLE = 69,
     SOFTWARE_ERROR = 70,
     OS_ERROR = 71,
