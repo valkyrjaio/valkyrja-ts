@@ -89,10 +89,12 @@ describe('RouteCollection', () => {
         const collection = new RouteCollection();
         collection.add(new Route('/users', 'users.index', handler, [RequestMethod.GET]));
         collection.add(new Route('/posts', 'posts.create', handler, [RequestMethod.POST]));
+        collection.add(new DynamicRoute('/posts/{id}', 'posts.show', '/a', [], handler, [RequestMethod.GET]));
 
         expect(collection.getPaths(RequestMethod.ANY)).toStrictEqual({
             '/users': 'users.index',
             '/posts': 'posts.create',
+            '/posts/{id}': 'posts.show',
         });
     });
 
