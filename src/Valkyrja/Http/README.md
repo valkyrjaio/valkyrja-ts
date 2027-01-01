@@ -337,6 +337,22 @@ unknown value.
 The `Message` sub-component also holds the `Uri`, the `Header` collection, the
 `Stream` classes, the `Param` collections, and the uploaded `File` classes.
 
+Where `getContents` returns text that holds characters and not bytes, the contract also
+has `getBytes` and `writeBytes`, which use the byte type of the language. Call them for a
+body that is not text, such as an image:
+
+```ts
+const body = new Stream();
+body.writeBytes(image);
+body.rewind();
+
+const bytes = body.getBytes();
+```
+
+Warning: in such a port, `getContents`, `read` and the string form of the stream
+damage a body that is not text. `read` can also split a character, because it counts
+bytes.
+
 The uploaded files map each name to the list of its files, because a form can send
 several files with one name:
 
