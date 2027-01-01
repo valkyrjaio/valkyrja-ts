@@ -124,7 +124,7 @@ export interface ConfigContract {
 | `version`       | `ApplicationInfo.VERSION` | The framework version                       |
 | `environment`   | `'production'`            | The environment name                        |
 | `debugMode`     | `false`                   | Rebuild the data, and enable the handler    |
-| `timezone`      | `'UTC'`                   | The value written to `process.env.TZ`       |
+| `timezone`      | `'UTC'`                   | The default timezone, which `start()` sets  |
 | `key`           | `''`                      | The application key, which has no default   |
 | `dataPath`      | `'App/Provider/Data'`     | Where the generated data lives              |
 | `dataNamespace` | `'App/Provider/Data'`     | The namespace of the generated data         |
@@ -197,13 +197,8 @@ if (concreteConfigId !== undefined && concreteConfigId !== ApplicationServiceId.
 only.
 
 **This port reads no environment file.** There is no `env()` helper and no
-`.env` loader. The one environment write is the timezone:
-
-```ts
-protected bootstrapTimezone(): void {
-    process.env['TZ'] = this.config.timezone;
-}
-```
+`.env` loader. The one environment write is the timezone, which `App.start()`
+writes to `process.env.TZ`.
 
 ### Config callbacks
 
@@ -223,7 +218,7 @@ A callback takes the application, so it reaches the container through
 
 ## The bootstrap sequence
 
-`App.start()` runs four steps:
+`App.start()` runs five steps:
 
 ```ts
 static start(config: ConfigContract): ApplicationContract {
@@ -233,6 +228,7 @@ static start(config: ConfigContract): ApplicationContract {
 
     this.appStart();
     this.directory(config.dir);
+    this.bootstrapTimezone(config.timezone);
 
     return this.app(config);
 }
@@ -244,7 +240,10 @@ static start(config: ConfigContract): ApplicationContract {
    call keeps the first value.
 3. **The base directory.** `directory()` writes `config.dir` to
    `Directory.basePath`.
-4. **The application.** `app()` builds the container, builds the `Valkyrja`
+4. **The timezone.** `bootstrapTimezone()` writes the timezone to
+   `process.env.TZ`, in the spelling that the runtime uses. It throws
+   `ApplicationInvalidTimezoneIdException` for an id that does not exist.
+5. **The application.** `app()` builds the container, builds the `Valkyrja`
    application, and registers the services.
 
 `bootstrapServices()` then does the rest:
@@ -477,5 +476,6 @@ them.
 
 `ApplicationRuntimeException` and `ApplicationInvalidArgumentException` are the
 abstract bases. Both implement `ApplicationThrowable`.
-`ApplicationProviderCycleException` extends `ApplicationInvalidArgumentException`.
-See [Throwable](../Throwable/README.md) for the hierarchy.
+`ApplicationInvalidTimezoneIdException` and `ApplicationProviderCycleException`
+extend `ApplicationInvalidArgumentException`. See [Throwable](../Throwable/README.md)
+for the hierarchy.

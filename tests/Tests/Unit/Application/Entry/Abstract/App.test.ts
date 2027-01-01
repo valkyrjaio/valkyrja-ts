@@ -6,13 +6,14 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApplicationServiceId } from '../../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
 import { Config } from '../../../../../../src/Valkyrja/Application/Data/Config.ts';
 import { Directory } from '../../../../../../src/Valkyrja/Application/Directory/Directory.ts';
 import { App } from '../../../../../../src/Valkyrja/Application/Entry/Abstract/App.ts';
 import { Valkyrja } from '../../../../../../src/Valkyrja/Application/Kernel/Valkyrja.ts';
+import { ApplicationInvalidTimezoneIdException } from '../../../../../../src/Valkyrja/Application/Throwable/Exception/ApplicationInvalidTimezoneIdException.ts';
 import { ThrowableServiceId } from '../../../../../../src/Valkyrja/Throwable/Constant/ThrowableServiceId.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 import { ContainerData } from '../../../../../../src/Valkyrja/Container/Data/ContainerData.ts';
@@ -21,6 +22,42 @@ import { ContainerServiceId } from '../../../../../../src/Valkyrja/Container/Con
 import type { ApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
 
 describe('App', () => {
+    const withTimezone = (timezone: string): Config =>
+        new Config('App', process.cwd(), undefined, undefined, undefined, timezone);
+
+    beforeEach(() => {
+        vi.stubEnv('TZ', 'Asia/Tokyo');
+    });
+
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
+    it.each([
+        ['America/Denver', 'America/Denver'],
+        ['america/denver', 'America/Denver'],
+        ['UTC', 'UTC'],
+    ])('start sets the timezone %s', (timezone, expected) => {
+        App.start(withTimezone(timezone));
+
+        expect(process.env['TZ']).toBe(expected);
+        expect(Intl.DateTimeFormat().resolvedOptions().timeZone).toBe(expected);
+    });
+
+    it.each(['Not/AZone', '', '+02:00', '-02:00'])('start throws for the timezone "%s"', (timezone) => {
+        const start = (): unknown => App.start(withTimezone(timezone));
+
+        expect(start).toThrow(ApplicationInvalidTimezoneIdException);
+        expect(start).toThrow(`Timezone id \`${timezone}\` does not exist.`);
+        expect(process.env['TZ']).toBe('Asia/Tokyo');
+    });
+
+    it('app does not set the timezone', () => {
+        App.app(withTimezone('America/Denver'));
+
+        expect(process.env['TZ']).toBe('Asia/Tokyo');
+    });
+
     it('directory sets the base path', () => {
         App.directory('/tmp/valkyrja-app-test');
 
