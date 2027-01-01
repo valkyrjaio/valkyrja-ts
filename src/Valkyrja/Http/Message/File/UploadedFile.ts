@@ -12,6 +12,7 @@ import { dirname } from 'node:path';
 import type { UploadedFileContract } from './Contract/UploadedFileContract.ts';
 import type { StreamContract } from '../Stream/Contract/StreamContract.ts';
 import { Stream } from '../Stream/Stream.ts';
+import { ObjectFactory } from '../../../Type/Object/Factory/ObjectFactory.ts';
 import { HttpStreamInvalidStreamException } from '../Stream/Throwable/Exception/HttpStreamInvalidStreamException.ts';
 import { UploadedFileAlreadyMovedException } from './Throwable/Exception/UploadedFileAlreadyMovedException.ts';
 import { UploadedFileInvalidDirectoryException } from './Throwable/Exception/UploadedFileInvalidDirectoryException.ts';
@@ -98,8 +99,10 @@ export class UploadedFile implements UploadedFileContract {
     protected readFile(file: string): Buffer {
         try {
             return readFileSync(file);
-        } catch {
-            throw new HttpStreamInvalidStreamException(`The uploaded file \`${file}\` cannot be read`);
+        } catch (error) {
+            throw new HttpStreamInvalidStreamException(`The uploaded file \`${file}\` cannot be read`, {
+                cause: error,
+            });
         }
     }
 
@@ -136,11 +139,8 @@ export class UploadedFile implements UploadedFileContract {
             });
             writer.on('finish', resolve);
 
-            while (!stream.eof()) {
-                writer.write(stream.read(4096));
-            }
-
-            writer.end();
+            // A read returns text, so only a detached buffer holds the bytes; the clone keeps the stream for a retry
+            writer.end(ObjectFactory.clone(stream).detach());
         });
 
         this.stream?.close();

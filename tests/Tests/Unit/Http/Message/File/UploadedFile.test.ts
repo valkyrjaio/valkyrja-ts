@@ -73,13 +73,8 @@ function fakeWriter(failOnWrite = false): unknown {
 
             return this;
         },
-        write(): void {
-            if (failOnWrite) {
-                listeners['error']?.();
-            }
-        },
         end(): void {
-            listeners['finish']?.();
+            listeners[failOnWrite ? 'error' : 'finish']?.();
         },
     };
 }
@@ -217,6 +212,30 @@ describe('UploadedFile', () => {
 
         expect(createWriteStreamMock).toHaveBeenCalledWith('/tmp/target/file.txt');
         expect(renameMock).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['bytes that are not text', Buffer.from([0x89, 0x50, 0xff, 0x00, 0x0a])],
+        ['long text with wide characters', Buffer.from(`a${'é'.repeat(3000)}`)],
+    ])('writes the same bytes that the stream holds: %s', async (_case, bytes) => {
+        const end = vi.fn();
+        const writer = fakeWriter() as { end: () => void };
+        const finish = writer.end.bind(writer);
+        writer.end = end.mockImplementation(finish);
+        createWriteStreamMock.mockReturnValue(writer as never);
+
+        await new UploadedFile(null, new Stream(bytes)).moveTo('/tmp/target/file.png');
+
+        expect(end).toHaveBeenCalledExactlyOnceWith(bytes);
+    });
+
+    it('keeps the stream for a retry when a write fails', async () => {
+        createWriteStreamMock.mockReturnValueOnce(fakeWriter(true) as never);
+        const file = new UploadedFile(null, new Stream('hello world'));
+
+        await expect(file.moveTo('/tmp/target/file.txt')).rejects.toThrow(UploadedFileUnableToWriteFileException);
+
+        expect(file.getStream().toString()).toBe('hello world');
     });
 
     it('rejects when the write stream errors', async () => {
