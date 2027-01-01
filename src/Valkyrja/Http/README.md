@@ -311,8 +311,11 @@ connection. An address without a host throws
 `HttpUriInvalidFromStringException`.
 
 A host that is not a name or an IP literal with an optional port throws the same
-exception, for example a `Host` header such as `a b`, `a/b` or `user@a`. An empty `Host` header counts as a
-missing one, and the host is then `localhost`.
+exception, for example a `Host` header such as `a b`, `a/b` or `user@a`. An empty
+`Host` header counts as a missing one, and the host is then `localhost`.
+
+Warning: the factory does not resolve a dot segment, so the path of `/a/../b` is
+`/a/../b`. A backslash does not become a slash, so the path of `/a\b` is `/a%5Cb`.
 
 Warning: the factory throws `HttpRequestInvalidMethodException` for a request
 method that `RequestMethod` does not hold, and for `ANY`, which stands for each

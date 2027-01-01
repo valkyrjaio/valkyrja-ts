@@ -109,6 +109,13 @@ describe('RequestFactory', () => {
         expect(request.getQueryParams().get('single')).toBe('x');
     });
 
+    it.each([
+        ['/a/../b', '/a/../b'],
+        ['/a\\b', '/a%5Cb'],
+    ])('keeps the path of the request line %s', (url, path) => {
+        expect(RequestFactory.fromNodeRequest(nodeRequest({ url })).getUri().getPath()).toBe(path);
+    });
+
     it('decodes the query parameters once', () => {
         const request = RequestFactory.fromNodeRequest(
             nodeRequest({ url: '/?a=b+c%20d&e%5B%5D=%2526&caf%C3%A9=100%' }),
