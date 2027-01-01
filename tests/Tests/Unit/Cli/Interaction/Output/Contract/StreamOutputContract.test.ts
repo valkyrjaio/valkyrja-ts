@@ -18,5 +18,6 @@ describe('StreamOutputContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(StreamOutputContract.instanceOf(null)).toBe(false);
         expect(StreamOutputContract.instanceOf({})).toBe(false);
+        expect(StreamOutputContract.instanceOf('getStream')).toBe(false);
     });
 });

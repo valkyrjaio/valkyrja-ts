@@ -18,5 +18,6 @@ describe('OutputContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(OutputContract.instanceOf(null)).toBe(false);
         expect(OutputContract.instanceOf({})).toBe(false);
+        expect(OutputContract.instanceOf('getMessages')).toBe(false);
     });
 });

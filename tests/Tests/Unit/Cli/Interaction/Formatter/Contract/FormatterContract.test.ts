@@ -18,5 +18,6 @@ describe('FormatterContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(FormatterContract.instanceOf(null)).toBe(false);
         expect(FormatterContract.instanceOf({})).toBe(false);
+        expect(FormatterContract.instanceOf('formatText')).toBe(false);
     });
 });

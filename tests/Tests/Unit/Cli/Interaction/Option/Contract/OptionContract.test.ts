@@ -18,5 +18,6 @@ describe('OptionContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(OptionContract.instanceOf(null)).toBe(false);
         expect(OptionContract.instanceOf({})).toBe(false);
+        expect(OptionContract.instanceOf('getName')).toBe(false);
     });
 });

@@ -18,5 +18,6 @@ describe('ProgressContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(ProgressContract.instanceOf(null)).toBe(false);
         expect(ProgressContract.instanceOf({})).toBe(false);
+        expect(ProgressContract.instanceOf('isComplete')).toBe(false);
     });
 });

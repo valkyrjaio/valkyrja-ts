@@ -78,6 +78,17 @@ describe('Output', () => {
         expect(addedOne.getUnwrittenMessages()).toHaveLength(2);
     });
 
+    it('a copy keeps the record of the messages that were written', () => {
+        const first = new Message('a');
+        const second = new Message('b');
+
+        const output = new Output().withMessages(first).writeMessages().withAddedMessage(second);
+
+        expect(output.getWrittenMessages()).toStrictEqual([first]);
+        expect(output.getUnwrittenMessages()).toStrictEqual([second]);
+        expect(output.getMessages()).toStrictEqual([first, second]);
+    });
+
     it('exposes immutable clones for each flag and the exit code', () => {
         const output = new Output();
 

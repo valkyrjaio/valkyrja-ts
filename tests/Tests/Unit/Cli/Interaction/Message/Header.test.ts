@@ -6,7 +6,7 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Header } from '../../../../../../src/Valkyrja/Cli/Interaction/Message/Header.ts';
 
@@ -17,22 +17,17 @@ const route = {
     getName: (): string => 'route:name',
 } as unknown as RouteContract;
 
+afterEach(() => {
+    vi.restoreAllMocks();
+});
+
 describe('Header', () => {
-    it('falls back to the route description and name when not provided', () => {
-        const header = new Header('App', '1.0.0', route);
-
-        const text = header.getText();
-
-        expect(text).toContain('╭── App v1.0.0');
-        expect(text).toContain('route description · route:name');
-    });
-
-    it('uses explicit action description, command name, and project root when provided', () => {
+    it('frames each line of the header, and each line of a longer icon', () => {
         const header = new Header(
             'App',
             '1.0.0',
             route,
-            'ICON',
+            'ICON 1\nICON 2',
             '2.0.0',
             'today',
             'v20',
@@ -41,12 +36,34 @@ describe('Header', () => {
             'custom:command',
         );
 
+        expect(header.getText()).toBe(
+            [
+                '╭── App v1.0.0',
+                '│',
+                '│   ICON 1',
+                '│   ICON 2',
+                '│',
+                '│   Built on Valkyrja v2.0.0 (date: today)',
+                '│   Running on Node v20',
+                '│   /project',
+                '╰── custom description · custom:command',
+            ].join('\n'),
+        );
+    });
+
+    it('shows the working directory when no project root is provided', () => {
+        vi.spyOn(process, 'cwd').mockReturnValue('/working/directory');
+
+        expect(new Header('App', '1.0.0', route).getText()).toContain('│   /working/directory\n');
+    });
+
+    it('falls back to the route description and name when not provided', () => {
+        const header = new Header('App', '1.0.0', route);
+
         const text = header.getText();
 
-        expect(text).toContain('│   /project');
-        expect(text).toContain('custom description · custom:command');
-        expect(text).toContain('Built on Valkyrja v2.0.0 (date: today)');
-        expect(text).toContain('Running on Node v20');
+        expect(text).toContain('╭── App v1.0.0');
+        expect(text).toContain('route description · route:name');
     });
 
     it('returns immutable clones from each wither', () => {

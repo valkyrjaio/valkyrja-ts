@@ -18,5 +18,6 @@ describe('WriterContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(WriterContract.instanceOf(null)).toBe(false);
         expect(WriterContract.instanceOf({})).toBe(false);
+        expect(WriterContract.instanceOf('write')).toBe(false);
     });
 });

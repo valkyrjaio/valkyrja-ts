@@ -18,5 +18,6 @@ describe('FormatContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(FormatContract.instanceOf(null)).toBe(false);
         expect(FormatContract.instanceOf({})).toBe(false);
+        expect(FormatContract.instanceOf('getSetCode')).toBe(false);
     });
 });

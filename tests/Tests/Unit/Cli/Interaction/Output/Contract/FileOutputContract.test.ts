@@ -18,5 +18,6 @@ describe('FileOutputContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(FileOutputContract.instanceOf(null)).toBe(false);
         expect(FileOutputContract.instanceOf({})).toBe(false);
+        expect(FileOutputContract.instanceOf('getFilepath')).toBe(false);
     });
 });

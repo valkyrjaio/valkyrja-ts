@@ -22,20 +22,16 @@ vi.mock('node:fs', () => ({
 
 const readSyncMock = vi.mocked(readSync);
 
-// Feeds the given string to ask() one byte at a time, mirroring how readSync(0, …, 1, …) is called.
+// Feeds the given string to ask(), and gives each read as many bytes as it asks for.
 function feedStdin(input: string): void {
     const bytes = Buffer.from(input, 'utf8');
     let index = 0;
 
-    readSyncMock.mockImplementation(((_fd: number, buffer: Buffer, offset: number): number => {
-        if (index >= bytes.length) {
-            return 0;
-        }
+    readSyncMock.mockImplementation(((_fd: number, buffer: Buffer, offset: number, length: number): number => {
+        const bytesRead = bytes.copy(buffer, offset, index, index + length);
+        index += bytesRead;
 
-        buffer[offset] = bytes[index] ?? 0;
-        index += 1;
-
-        return 1;
+        return bytesRead;
     }) as unknown as typeof readSync);
 }
 
@@ -82,6 +78,21 @@ describe('Question', () => {
         feedStdin('né 日本 🎉\n');
 
         expect(new Question('Name?', callable, new Answer('default')).ask().getUserResponse()).toBe('né 日本 🎉');
+    });
+
+    it('ask reads one line, and leaves the next one for the next question', () => {
+        feedStdin('first\nsecond\n');
+
+        const question = new Question('Name?', callable, new Answer('default'));
+
+        expect(question.ask().getUserResponse()).toBe('first');
+        expect(question.ask().getUserResponse()).toBe('second');
+    });
+
+    it('ask drops the whitespace around the response', () => {
+        feedStdin('  hello \r\n');
+
+        expect(new Question('Name?', callable, new Answer('default')).ask().getUserResponse()).toBe('hello');
     });
 
     it('ask returns the original answer for an empty response', () => {

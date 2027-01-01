@@ -18,5 +18,6 @@ describe('OutputFactoryContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(OutputFactoryContract.instanceOf(null)).toBe(false);
         expect(OutputFactoryContract.instanceOf({})).toBe(false);
+        expect(OutputFactoryContract.instanceOf('createOutput')).toBe(false);
     });
 });
