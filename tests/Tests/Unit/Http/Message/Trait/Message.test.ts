@@ -32,7 +32,7 @@ class TestMessage extends Message {
     publicInjectHeader(
         header: HeaderContract,
         headers: HeaderCollectionContract,
-        override = false,
+        override?: boolean,
     ): HeaderCollectionContract {
         return this.injectHeader(header, headers, override);
     }
@@ -65,6 +65,9 @@ describe('Message', () => {
 
         const merged = message.publicInjectHeader(new Header('Accept', 'application/json'), base);
         expect(merged.get('Accept').getValues()).toStrictEqual(['text/html', 'application/json']);
+
+        const mergedStatically = Message.injectHeader(new Header('Accept', 'application/json'), base);
+        expect(mergedStatically.get('Accept').getValues()).toStrictEqual(['text/html', 'application/json']);
 
         const overridden = Message.injectHeader(new Header('Accept', 'application/json'), base, true);
         expect(overridden.get('Accept').getValues()).toStrictEqual(['application/json']);

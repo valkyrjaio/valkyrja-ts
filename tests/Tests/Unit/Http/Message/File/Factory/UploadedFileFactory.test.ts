@@ -27,5 +27,15 @@ describe('UploadedFileFactory', () => {
         expect(file).toBeInstanceOf(UploadedFile);
         expect(file.getSize()).toBe(0);
         expect(file.getClientFilename()).toBe('');
+        expect(file.getClientMediaType()).toBe('');
+        expect(file.getError()).toBeNull();
+    });
+
+    it('keeps the upload error and the media type', () => {
+        const error = new Error('The upload stopped');
+        const file = UploadedFileFactory.create({ error, mediaType: 'image/png' });
+
+        expect(file.getError()).toBe(error);
+        expect(file.getClientMediaType()).toBe('image/png');
     });
 });
