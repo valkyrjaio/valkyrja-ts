@@ -35,7 +35,8 @@ jobs:
           {"name": "TypeScript",                  "directory": ".github/ci/typescript"},
           {"name": "ESLint",                      "directory": ".github/ci/eslint"},
           {"name": "Prettier",                    "directory": ".github/ci/prettier"},
-          {"name": "Vitest",                      "directory": ".github/ci/vitest"}
+          {"name": "Vitest",                      "directory": ".github/ci/vitest"},
+          {"name": "StrykerJS",                   "directory": ".github/ci/stryker"}
         ]
       info-file-path: src/Valkyrja/Application/Constant/ApplicationInfo.ts
       info-file-name: ApplicationInfo
