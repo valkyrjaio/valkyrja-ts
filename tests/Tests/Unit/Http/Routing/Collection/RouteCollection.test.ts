@@ -85,6 +85,17 @@ describe('RouteCollection', () => {
         expect(collection.getAll(RequestMethod.GET)).toHaveProperty('users.index');
     });
 
+    it('lists the paths of every method, when some methods have none', () => {
+        const collection = new RouteCollection();
+        collection.add(new Route('/users', 'users.index', handler, [RequestMethod.GET]));
+        collection.add(new Route('/posts', 'posts.create', handler, [RequestMethod.POST]));
+
+        expect(collection.getPaths(RequestMethod.ANY)).toStrictEqual({
+            '/users': 'users.index',
+            '/posts': 'posts.create',
+        });
+    });
+
     it('returns an empty record for a method with no registered paths', () => {
         const collection = new RouteCollection();
         collection.add(new Route('/users', 'users.index', handler, [RequestMethod.GET]));
