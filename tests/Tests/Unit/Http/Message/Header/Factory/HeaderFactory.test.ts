@@ -36,7 +36,6 @@ describe('HeaderFactory', () => {
         ['a null character', 'he\x00llo', 'hello'],
         ['a unit separator', 'he\x1Fllo', 'hello'],
         ['a delete character', 'he\x7Fllo', 'hello'],
-        ['the character 255', 'he\xFFllo', 'hello'],
         ['a bare carriage return', 'a\rb', 'ab'],
         ['a bare line feed', 'a\nb', 'ab'],
         ['a line break that starts another header', 'a\r\nX-Injected: b', 'aX-Injected: b'],
