@@ -17,12 +17,27 @@ describe('IsNumeric', () => {
         expect(new IsNumeric(subject, ErrorMessage.IS_NUMERIC).isValid()).toBe(true);
     });
 
-    it.each(['123', '0', '1.5', '-1', '+1', '.5', '5.', '1e5', '1E-5', '1e+5', ' 1', '1 ', '\t1\n', '\r\v\f1'])(
-        'is valid for the decimal text %j',
-        (subject) => {
-            expect(new IsNumeric(subject, ErrorMessage.IS_NUMERIC).isValid()).toBe(true);
-        },
-    );
+    it.each([
+        '123',
+        '0',
+        '1.5',
+        '-1',
+        '+1',
+        '.5',
+        '5.',
+        '1e5',
+        '1E-5',
+        '1e+5',
+        ' 1',
+        '1 ',
+        '\t1\n',
+        '\r\v\f1',
+        '1\t\r\v\f',
+        '1.5e3',
+        '.5e3',
+    ])('is valid for the decimal text %j', (subject) => {
+        expect(new IsNumeric(subject, ErrorMessage.IS_NUMERIC).isValid()).toBe(true);
+    });
 
     it.each([
         '',
@@ -41,6 +56,11 @@ describe('IsNumeric', () => {
         '--1',
         '1 2',
         '1,000',
+        '1.2.3',
+        '1e5.5',
+        '- 1',
+        '1\u00a0',
+        '\ufeff1',
     ])('is invalid for the text %j', (subject) => {
         expect(new IsNumeric(subject, ErrorMessage.IS_NUMERIC).isValid()).toBe(false);
     });
