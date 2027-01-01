@@ -304,6 +304,12 @@ The factory joins a repeated header with `', '`, reads the scheme from the
 socket's `encrypted` flag, parses the cookie header, and reads the query from a
 `URL`.
 
+A client can send the full address in the request line, as in
+`GET http://example.com/users`. The uri of the request then takes its host from
+that address, and not from the `Host` header. It keeps the scheme of the
+connection. An address without a host throws
+`HttpUriInvalidFromStringException`.
+
 Warning: the factory throws `HttpRequestInvalidMethodException` for a request
 method that `RequestMethod` does not hold, and for `ANY`, which stands for each
 method in a lookup. A method is case-sensitive, so `get` is not `GET`.

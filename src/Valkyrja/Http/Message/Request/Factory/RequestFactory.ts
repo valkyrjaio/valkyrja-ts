@@ -23,6 +23,7 @@ import { ProtocolVersion } from '../../Enum/ProtocolVersion.ts';
 import { RequestMethod, requestMethodFrom } from '../../Enum/RequestMethod.ts';
 import { Stream } from '../../Stream/Stream.ts';
 import { UriFactory } from '../../Uri/Factory/UriFactory.ts';
+import { HttpUriInvalidFromStringException } from '../../Uri/Throwable/Exception/HttpUriInvalidFromStringException.ts';
 
 export abstract class RequestFactory {
     static fromNodeRequest(req: IncomingMessage): ServerRequest {
@@ -67,6 +68,12 @@ export abstract class RequestFactory {
         // A request line can hold the full address. Its host wins over the Host header, but its
         // scheme is only a claim of the client.
         const target = rawUrl.replace(/^https?:\/\//i, '');
+
+        // The URL parser reads the first part of the path as the host when the address has none
+        if (target !== rawUrl && /^[/\\]/.test(target)) {
+            throw new HttpUriInvalidFromStringException(`Invalid uri \`${rawUrl}\` provided`);
+        }
+
         const address = `${scheme}://${target === rawUrl ? host + rawUrl : target}`;
         const uri = UriFactory.fromString(address);
 

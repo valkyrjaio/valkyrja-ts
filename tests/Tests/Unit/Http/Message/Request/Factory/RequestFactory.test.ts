@@ -14,6 +14,7 @@ import { UploadedFileCollection } from '../../../../../../../src/Valkyrja/Http/M
 import { ParsedJsonParamCollection } from '../../../../../../../src/Valkyrja/Http/Message/Param/ParsedJsonParamCollection.ts';
 import { JsonServerRequest } from '../../../../../../../src/Valkyrja/Http/Message/Request/JsonServerRequest.ts';
 import { ServerRequest } from '../../../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
+import { HttpUriInvalidFromStringException } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Throwable/Exception/HttpUriInvalidFromStringException.ts';
 import { RequestFactory } from '../../../../../../../src/Valkyrja/Http/Message/Request/Factory/RequestFactory.ts';
 import { HttpRequestInvalidMethodException } from '../../../../../../../src/Valkyrja/Http/Message/Request/Throwable/Exception/HttpRequestInvalidMethodException.ts';
 import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
@@ -86,6 +87,10 @@ describe('RequestFactory', () => {
 
         expect(String(request.getUri())).toBe(address);
         expect(request.getQueryParams().get('q')).toBe('1');
+    });
+
+    it.each(['http:///admin/x', 'http://\\admin/x'])('rejects the address %s, which has no host', (url) => {
+        expect(() => RequestFactory.fromNodeRequest(nodeRequest({ url }))).toThrow(HttpUriInvalidFromStringException);
     });
 
     it('defaults the host and url when missing', () => {
