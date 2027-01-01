@@ -20,6 +20,7 @@ describe('HeaderFactory', () => {
             HTTP_ACCEPT: 'text/html',
             CONTENT_TYPE: 'application/json',
             CONTENT_LENGTH: 42,
+            CONTENT_MD5: 'Q2hlY2sgSW50ZWdyaXR5IQ==',
             REQUEST_METHOD: 'GET',
         });
 
@@ -27,6 +28,7 @@ describe('HeaderFactory', () => {
             accept: 'text/html',
             'content-type': 'application/json',
             'content-length': '42',
+            'content-md5': 'Q2hlY2sgSW50ZWdyaXR5IQ==',
         });
     });
 
@@ -60,7 +62,7 @@ describe('HeaderFactory', () => {
         expect(HeaderFactory.isValidName('Bad Name')).toBe(false);
         expect(() => {
             HeaderFactory.assertValidName('Bad Name');
-        }).toThrow(HttpHeaderInvalidNameException);
+        }).toThrow(new HttpHeaderInvalidNameException('"Bad Name" is not valid header name'));
     });
 
     it.for(VectorLoaderFixture.provide('http.message.header.factory.header-factory.assert-valid-name'))(

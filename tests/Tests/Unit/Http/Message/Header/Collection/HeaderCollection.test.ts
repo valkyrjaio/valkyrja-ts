@@ -67,7 +67,9 @@ describe('HeaderCollection', () => {
         expect(collection.has('accept')).toBe(true);
         expect(collection.has('Missing')).toBe(false);
         expect(collection.get('ACCEPT')).toBe(accept);
-        expect(() => collection.get('Missing')).toThrow(HttpHeaderInvalidHeaderNameException);
+        expect(() => collection.get('Missing')).toThrow(
+            new HttpHeaderInvalidHeaderNameException('Header Missing does not exist'),
+        );
     });
 
     it('returns a header line, or empty for a missing header', () => {
@@ -88,6 +90,7 @@ describe('HeaderCollection', () => {
     it('builds a collection from an array, rejecting non-headers', () => {
         expect(HeaderCollection.fromArray({ a: accept }).has('Accept')).toBe(true);
         expect(() => HeaderCollection.fromArray({ a: 'nope' })).toThrow(HttpHeaderInvalidHeaderParamException);
+        expect(() => HeaderCollection.fromArray({ a: null })).toThrow(HttpHeaderInvalidHeaderParamException);
     });
 
     it('adds and removes headers immutably', () => {
