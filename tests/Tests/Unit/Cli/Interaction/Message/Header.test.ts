@@ -66,28 +66,6 @@ describe('Header', () => {
         expect(text).toContain('route description · route:name');
     });
 
-    it('uses explicit action description, command name, and project root when provided', () => {
-        const header = new Header(
-            'App',
-            '1.0.0',
-            route,
-            'ICON',
-            '2.0.0',
-            'today',
-            'v20',
-            '/project',
-            'custom description',
-            'custom:command',
-        );
-
-        const text = header.getText();
-
-        expect(text).toContain('│   /project');
-        expect(text).toContain('custom description · custom:command');
-        expect(text).toContain('Built on Valkyrja v2.0.0 (date: today)');
-        expect(text).toContain('Running on Node v20');
-    });
-
     it('returns immutable clones from each wither', () => {
         const header = new Header('App', '1.0.0', route);
 

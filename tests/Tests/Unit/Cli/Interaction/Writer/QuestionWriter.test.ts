@@ -64,6 +64,20 @@ describe('QuestionWriter', () => {
         );
     });
 
+    it.each([
+        ['quiet', new Output(true, true)],
+        ['silent', new Output(true, false, true)],
+    ])('uses the default answer when the output is interactive and %s', (_level, output) => {
+        const callable = vi.fn((written: OutputContract) => written);
+        const answer = new Answer('yes');
+        const question = stubQuestion({ answer, callable });
+
+        new QuestionWriter().write(output, question);
+
+        expect(question.ask).not.toHaveBeenCalled();
+        expect(callable).toHaveBeenCalledWith(expect.anything(), answer);
+    });
+
     it('uses the default answer when the output is not interactive', () => {
         const callable = vi.fn((output: OutputContract) => output);
         const answer = new Answer('yes');

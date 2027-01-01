@@ -22,20 +22,16 @@ vi.mock('node:fs', () => ({
 
 const readSyncMock = vi.mocked(readSync);
 
-// Feeds the given string to ask() one byte at a time, mirroring how readSync(0, …, 1, …) is called.
+// Feeds the given string to ask(), and gives each read as many bytes as it asks for.
 function feedStdin(input: string): void {
     const bytes = Buffer.from(input, 'utf8');
     let index = 0;
 
-    readSyncMock.mockImplementation(((_fd: number, buffer: Buffer, offset: number): number => {
-        if (index >= bytes.length) {
-            return 0;
-        }
+    readSyncMock.mockImplementation(((_fd: number, buffer: Buffer, offset: number, length: number): number => {
+        const bytesRead = bytes.copy(buffer, offset, index, index + length);
+        index += bytesRead;
 
-        buffer[offset] = bytes[index] ?? 0;
-        index += 1;
-
-        return 1;
+        return bytesRead;
     }) as unknown as typeof readSync);
 }
 
