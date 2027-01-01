@@ -11,8 +11,12 @@ import { ThrowableHandler } from '../../../../../src/Valkyrja/Throwable/Handler/
 /**
  * A throwable handler that gives every error the same trace.
  */
-export abstract class FixedTraceThrowableHandlerFixture extends ThrowableHandler {
+export class FixedTraceThrowableHandlerFixture extends ThrowableHandler {
     protected static override getTrace(): string {
         return 'trace';
+    }
+
+    override enable(): void {
+        // Only the trace matters here
     }
 }
