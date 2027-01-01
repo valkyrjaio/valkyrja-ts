@@ -130,6 +130,23 @@ describe('JsonResponse', () => {
         expect(reverted.getBody().getContents()).toBe('{"a":1}');
     });
 
+    it('reads the whole body after the body was read before', () => {
+        const response = new JsonResponse({ a: 1 });
+
+        expect(response.getBody().getContents()).toBe('{"a":1}');
+        expect(response.getBodyAsJson()).toStrictEqual({ a: 1 });
+        expect(response.getBodyAsJson()).toStrictEqual({ a: 1 });
+        expect(response.withCallback('cb').getBody().toString()).toBe('/**/cb({"a":1});');
+    });
+
+    it('removes a callback from replaced data', () => {
+        const response = new JsonResponse({ a: 1 });
+        const replaced = response.withJsonAsBody({ b: 2 });
+
+        expect(replaced.withCallback('cb').withoutCallback().getBodyAsJson()).toStrictEqual({ b: 2 });
+        expect(response.withoutCallback().getBodyAsJson()).toStrictEqual({ a: 1 });
+    });
+
     it('rejects an invalid callback name', () => {
         expect(() => new JsonResponse({ a: 1 }).withCallback('not valid')).toThrow(
             HttpRequestInvalidJsonCallbackException,
