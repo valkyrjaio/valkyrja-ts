@@ -391,8 +391,10 @@ describe('UriFactory vectors', () => {
     it.for(VectorLoaderFixture.provide('http.message.uri.factory.uri-factory.validate-fragment'))(
         'validate-fragment: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, () => {
-                return VectorAssertFixture.unsupported('TS has no UriFactory.validateFragment');
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                UriFactory.validateFragment(String(input));
+
+                return null;
             });
         },
     );

@@ -147,7 +147,13 @@ export abstract class UriFactory {
      * @see https://tools.ietf.org/html/rfc3986#section-3.5
      */
     static filterFragment(fragment: string): string {
+        UriFactory.validateFragment(fragment);
         return UriFactory.encode(fragment.replace(/^#+/, ''), Char.QUERY);
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    static validateFragment(fragment: string): void {
+        // Every string is a valid fragment, because the filter encodes what a fragment does not allow
     }
 
     static isStandardPort(scheme: Scheme, host: string, port: number): boolean {
