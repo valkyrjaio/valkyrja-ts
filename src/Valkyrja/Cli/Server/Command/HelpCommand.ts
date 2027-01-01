@@ -300,6 +300,7 @@ export class HelpCommand {
                 currentLine += ' ' + word;
             } else {
                 lines.push(currentLine);
+                // The limit leaves out the indent of every line after the first
                 currentLine = word;
             }
         }
