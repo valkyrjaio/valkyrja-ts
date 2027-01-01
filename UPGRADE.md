@@ -406,19 +406,26 @@ of a request, through `getParsedJson()` or through a JSON struct. It also affect
 application that has its own implementation of `ParamCollectionContract`.
 
 1. Read a member of a nested object with `get()` of the nested collection.
-2. Read the elements of an array with the new `getValues()`.
-3. Add `getValues()` to your own implementation of `ParamCollectionContract`.
-4. Catch `HttpRequestInvalidJsonBodyException` where your code catches the `SyntaxError`
+2. Read the elements of an array with the new `getValues()`. An object in the array is a
+   collection too.
+3. Use `getValues()` of the parsed JSON in place of a struct for a field that holds an
+   array.
+4. Parse the body of the request where your code stores a nested value or gives it to
+   `JSON.stringify()`. The JSON of a collection is not the JSON of the body.
+5. Add `getValues()` to your own implementation of `ParamCollectionContract`.
+6. Catch `HttpRequestInvalidJsonBodyException` where your code catches the `SyntaxError`
    of a body that is not valid JSON. A body that is not an object or an array throws it
    too.
 
 ```ts
 // Before
-const name = request.getParsedJson().get('user').name;
+const user = request.getParsedJson().get('user') as { name: string };
+const name = user.name;
 const tags = request.getParsedJson().get('tags');
 
 // After
-const name = request.getParsedJson().get('user').get('name');
+const user = request.getParsedJson().get('user') as ParsedJsonParamCollection;
+const name = user.get('name');
 const tags = request.getParsedJson().getValues('tags');
 ```
 
