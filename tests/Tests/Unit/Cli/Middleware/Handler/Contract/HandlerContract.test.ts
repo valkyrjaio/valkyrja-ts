@@ -18,5 +18,6 @@ describe('HandlerContract', () => {
     it('instanceOf is false for non-matching values', () => {
         expect(HandlerContract.instanceOf(null)).toBe(false);
         expect(HandlerContract.instanceOf({})).toBe(false);
+        expect(HandlerContract.instanceOf('add')).toBe(false);
     });
 });

@@ -9,12 +9,18 @@
 import { describe, expect, it } from 'vitest';
 
 import { ApplicationServiceId } from '../../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
+import { Input } from '../../../../../../src/Valkyrja/Cli/Interaction/Input/Input.ts';
+import { Output } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Output.ts';
 import { CliMiddlewareServiceId } from '../../../../../../src/Valkyrja/Cli/Middleware/Constant/CliMiddlewareServiceId.ts';
 import { ProcessExitingHandler } from '../../../../../../src/Valkyrja/Cli/Middleware/Handler/ProcessExitingHandler.ts';
 import { InputReceivedHandler } from '../../../../../../src/Valkyrja/Cli/Middleware/Handler/InputReceivedHandler.ts';
 import { ThrowableCaughtHandler } from '../../../../../../src/Valkyrja/Cli/Middleware/Handler/ThrowableCaughtHandler.ts';
 import { CliMiddlewareServiceProvider } from '../../../../../../src/Valkyrja/Cli/Middleware/Provider/CliMiddlewareServiceProvider.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
+
+import type { InputReceivedHandlerContract } from '../../../../../../src/Valkyrja/Cli/Middleware/Handler/Contract/InputReceivedHandlerContract.ts';
+import type { ProcessExitingHandlerContract } from '../../../../../../src/Valkyrja/Cli/Middleware/Handler/Contract/ProcessExitingHandlerContract.ts';
+import type { ThrowableCaughtHandlerContract } from '../../../../../../src/Valkyrja/Cli/Middleware/Handler/Contract/ThrowableCaughtHandlerContract.ts';
 
 function containerWithConfig(): Container {
     const container = new Container();
@@ -56,5 +62,34 @@ describe('CliMiddlewareServiceProvider', () => {
         publish(container);
 
         expect(container.getSingleton(id)).toBeInstanceOf(HandlerClass);
+    });
+
+    it('gives each handler its own middleware from the config', () => {
+        const calls: string[] = [];
+        const container = new Container();
+        container.setSingleton(ApplicationServiceId.CliConfigContract, {
+            inputReceivedMiddleware: ['received'],
+            throwableCaughtMiddleware: ['caught'],
+            processExitingMiddleware: ['exiting'],
+        });
+        container.setSingleton('received', { inputReceived: () => calls.push('received') });
+        container.setSingleton('caught', { throwableCaught: () => calls.push('caught') });
+        container.setSingleton('exiting', { processExiting: () => calls.push('exiting') });
+
+        CliMiddlewareServiceProvider.publishInputReceivedHandler(container);
+        CliMiddlewareServiceProvider.publishThrowableCaughtHandler(container);
+        CliMiddlewareServiceProvider.publishProcessExitingHandler(container);
+
+        container
+            .getSingleton<InputReceivedHandlerContract>(CliMiddlewareServiceId.InputReceivedHandlerContract)
+            .inputReceived(new Input());
+        container
+            .getSingleton<ThrowableCaughtHandlerContract>(CliMiddlewareServiceId.ThrowableCaughtHandlerContract)
+            .throwableCaught(new Input(), new Output(), new Error('x'));
+        container
+            .getSingleton<ProcessExitingHandlerContract>(CliMiddlewareServiceId.ProcessExitingHandlerContract)
+            .processExiting(new Input(), new Output());
+
+        expect(calls).toStrictEqual(['received', 'caught', 'exiting']);
     });
 });
