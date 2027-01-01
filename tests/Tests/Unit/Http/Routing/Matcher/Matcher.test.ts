@@ -295,4 +295,26 @@ describe('Matcher', () => {
         const route = matcher.match('/abc', RequestMethod.GET) as DynamicRouteContract;
         expect(paramValue(route, 'nc')).toBeNull();
     });
+
+    it('ignores repeated outer slashes', () => {
+        const collection = new RouteCollection();
+        collection.add(new Route('/users', 'users.index', handler, [RequestMethod.GET]));
+
+        expect(new Matcher(collection, new Container()).match('//users//', RequestMethod.GET)?.getName()).toBe(
+            'users.index',
+        );
+    });
+
+    it('does not cast a parameter that has no value', () => {
+        const container = new Container();
+        container.bind(TypeFixture.ID, TypeFixture.make);
+        const collection = new RouteCollection();
+        collection.add(
+            processed('/items/{id?}', 'items.show', [new Parameter('id', Regex.NUM, new Cast(TypeFixture.ID), true)]),
+        );
+
+        const route = new Matcher(collection, container).match('/items', RequestMethod.GET) as DynamicRouteContract;
+
+        expect(paramValue(route, 'id')).toBeNull();
+    });
 });

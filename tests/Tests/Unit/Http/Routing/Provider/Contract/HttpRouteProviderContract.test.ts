@@ -19,4 +19,8 @@ describe('HttpRouteProviderContract', () => {
         expect(HttpRouteProviderContract.instanceOf(null)).toBe(false);
         expect(HttpRouteProviderContract.instanceOf({})).toBe(false);
     });
+
+    it.each(['getRoutes', undefined])('instanceOf is false for %s, which is not an object', (value) => {
+        expect(HttpRouteProviderContract.instanceOf(value)).toBe(false);
+    });
 });

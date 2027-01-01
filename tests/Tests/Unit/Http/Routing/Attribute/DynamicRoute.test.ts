@@ -37,4 +37,12 @@ describe('DynamicRoute attribute', () => {
             [],
         );
     });
+
+    it('records a dynamic route for a path without a parameter', () => {
+        const context = methodDecoratorContext('dynamic');
+
+        DynamicRoute({ path: '/reports', name: 'reports' })(undefined, context);
+
+        expect(ensureHttpRouteMetadata(context.metadata).methods.get('dynamic')?.routes[0]?.dynamic).toBe(true);
+    });
 });

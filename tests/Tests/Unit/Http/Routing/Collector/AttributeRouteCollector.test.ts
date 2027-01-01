@@ -24,6 +24,9 @@ import { RouteCollection } from '../../../../../../src/Valkyrja/Http/Routing/Col
 import { AttributeRouteCollector } from '../../../../../../src/Valkyrja/Http/Routing/Collector/AttributeRouteCollector.ts';
 import { Matcher } from '../../../../../../src/Valkyrja/Http/Routing/Matcher/Matcher.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
+import { DynamicRoute as DynamicRouteData } from '../../../../../../src/Valkyrja/Http/Routing/Data/DynamicRoute.ts';
+import { Parameter } from '../../../../../../src/Valkyrja/Http/Routing/Data/Parameter.ts';
+import { Cast } from '../../../../../../src/Valkyrja/Type/Data/Cast.ts';
 import {
     attachMetadata,
     classDecoratorContext,
@@ -240,7 +243,7 @@ describe('AttributeRouteCollector', () => {
         const dynamic = route as DynamicRouteContract;
 
         expect(dynamic.getPath()).toBe('/{value}');
-        expect(dynamic.getRegex()).not.toBe('');
+        expect(dynamic.getRegex()).toBe('^\\/(?<value>[a-zA-Z]+)$');
         expect(dynamic.getParameters().map((parameter) => parameter.getName())).toStrictEqual(['value']);
     });
 
@@ -313,5 +316,34 @@ describe('AttributeRouteCollector', () => {
         expect(new Matcher(collection, new Container()).match('/reports', RequestMethod.GET)?.getName()).toBe(
             'reports',
         );
+    });
+
+    it('builds a static route for a path without a parameter', () => {
+        const controller = controllerWith((metadata) => {
+            Route({ path: '/version', name: 'version' })(undefined, methodDecoratorContext('version', metadata));
+        });
+
+        expect(new AttributeRouteCollector().getRoutes(controller)[0]).not.toBeInstanceOf(DynamicRouteData);
+    });
+
+    it('gives each parameter its declared settings, or the defaults', () => {
+        const cast = new Cast('int');
+        const controller = controllerWith((metadata) => {
+            DynamicRoute({
+                path: '/{id}/{page?}',
+                name: 'pages',
+                parameters: [
+                    { name: 'id', regex: '\\d+' },
+                    { name: 'page', regex: '\\d+', cast, isOptional: true, shouldCapture: false, default: '1' },
+                ],
+            })(undefined, methodDecoratorContext('pages', metadata));
+        });
+
+        const [route] = new AttributeRouteCollector().getRoutes(controller);
+
+        expect((route as DynamicRouteContract).getParameters()).toStrictEqual([
+            new Parameter('id', '\\d+', null, false, true, null),
+            new Parameter('page', '\\d+', cast, true, false, '1'),
+        ]);
     });
 });

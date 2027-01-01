@@ -23,6 +23,19 @@ describe('RouteAttributeMetadata', () => {
         it('returns a stable Symbol.metadata across calls', () => {
             expect(ensureSymbolMetadata()).toBe(ensureSymbolMetadata());
         });
+
+        it('supplies the symbol that a compiled decorator falls back to when the runtime has none', () => {
+            const holder = Symbol as { metadata: symbol | undefined };
+            const original = holder.metadata;
+
+            try {
+                holder.metadata = undefined;
+
+                expect(ensureSymbolMetadata()).toBe(Symbol.for('Symbol.metadata'));
+            } finally {
+                holder.metadata = original;
+            }
+        });
     });
 
     describe('ensureHttpRouteMetadata', () => {

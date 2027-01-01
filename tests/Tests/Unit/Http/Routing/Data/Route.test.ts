@@ -116,10 +116,15 @@ describe('Route', () => {
 
         expect(route.hasRequestStruct()).toBe(false);
         expect(() => route.getRequestStruct()).toThrow(HttpRoutingNoRequestStructException);
+        expect(route.withRequestStruct(requestStruct).hasRequestStruct()).toBe(true);
         expect(route.withRequestStruct(requestStruct).getRequestStruct()).toBe(requestStruct);
 
         expect(route.hasResponseStruct()).toBe(false);
         expect(() => route.getResponseStruct()).toThrow(HttpRoutingNoResponseStructException);
         expect(route.withResponseStruct(responseStruct).getResponseStruct()).toBe(responseStruct);
+    });
+
+    it('removes repeated outer slashes from the path', () => {
+        expect(new Route('/', 'n', handler).withPath('//users//').getPath()).toBe('/users');
     });
 });
