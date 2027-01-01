@@ -122,14 +122,23 @@ export namespace ThrowableHandlerContract {
 ```
 
 The abstract `ThrowableHandler` implements the contract and adds the static
-trace code method. The trace code is an MD5 hash of the class name and the stack:
+trace code method. The trace code is an MD5 hash of the class name and the stack
+frames. The message is not part of the code, so the same failure gets the same
+code when its message holds another value:
 
 ```ts
 export abstract class ThrowableHandler implements ThrowableHandlerContract {
     static getTraceCode(error: Error): string {
         return createHash('md5')
-            .update(error.constructor.name + (error.stack ?? ''))
+            .update(error.constructor.name + ThrowableHandler.getTrace(error))
             .digest('hex');
+    }
+
+    protected static getTrace(error: Error): string {
+        const stack = error.stack ?? '';
+        const firstFrame = stack.search(/^\s+at /m);
+
+        return firstFrame === -1 ? '' : stack.slice(firstFrame);
     }
 
     abstract enable(options?: { displayErrors?: boolean }): void;

@@ -25,4 +25,38 @@ describe('ThrowableHandler', () => {
 
         expect(code).toMatch(/^[0-9a-f]{32}$/);
     });
+
+    it.each([
+        ['another message', 'Order 4821 failed', 'Order 9137 failed'],
+        ['an empty message', 'Failure', ''],
+        ['a message with a line break', 'Failure', 'Order failed\nCard expired'],
+    ])('gives two errors of one type from one place the same code: %s', (_case, first, second) => {
+        const [one, two] = [first, second].map((message) => ThrowableHandler.getTraceCode(new Error(message)));
+
+        expect(one).toBe(two);
+    });
+
+    it('leaves the message out of the code of an error without a frame', () => {
+        const codes = ['Order 4821 failed', 'Order 9137 failed'].map((message) => {
+            const error = new Error(message);
+            error.stack = `Error: ${message}`;
+
+            return ThrowableHandler.getTraceCode(error);
+        });
+
+        expect(codes[0]).toBe(codes[1]);
+    });
+
+    it('gives two errors of one type from two places a different code', () => {
+        const one = new Error('Failure');
+        const two = new Error('Failure');
+
+        expect(ThrowableHandler.getTraceCode(one)).not.toBe(ThrowableHandler.getTraceCode(two));
+    });
+
+    it('gives two types from one place a different code', () => {
+        const [one, two] = [Error, TypeError].map((type) => ThrowableHandler.getTraceCode(new type('Failure')));
+
+        expect(one).not.toBe(two);
+    });
 });
