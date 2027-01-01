@@ -140,6 +140,12 @@ describe('UploadedFile', () => {
         );
     });
 
+    it('gives the cause of a file that cannot be read', () => {
+        expect(() => new UploadedFile('/missing/upload').getStream()).toThrow(
+            expect.objectContaining({ cause: expect.objectContaining({ code: 'ENOENT' }) as unknown }),
+        );
+    });
+
     it('returns a provided stream', () => {
         const provided = new Stream('data');
         expect(new UploadedFile(null, provided).getStream()).toBe(provided);
