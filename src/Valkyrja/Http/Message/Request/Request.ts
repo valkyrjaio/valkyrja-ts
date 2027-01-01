@@ -39,13 +39,13 @@ export class Request extends Message implements RequestContract {
             return this.requestTarget;
         }
 
-        let target = this.uri.getPath();
+        let target = this.uri.getPath() || '/';
 
         if (this.uri.getQuery()) {
             target += '?' + this.uri.getQuery();
         }
 
-        return target || '/';
+        return target;
     }
 
     withRequestTarget(requestTarget: string): this {
