@@ -72,8 +72,11 @@ constructor(
 | `Equal`     | `value: unknown` | The subject is strictly equal to the value            |
 | `NotEqual`  | `value: unknown` | The subject is not strictly equal to the value        |
 | `IsString`  | —                | `typeof` the subject is `'string'`                    |
-| `IsNumeric` | —                | The subject is a number, or a string `Number()` reads |
+| `IsNumeric` | —                | The subject is a number, or text in decimal form      |
 | `IsBool`    | —                | `typeof` the subject is `'boolean'`                   |
+
+`IsNumeric` fails `NaN`, empty text, blank text, and hexadecimal text such as
+`'0x1A'`. It passes a sign, an exponent, and blank space around the number.
 
 Note that `NotEmpty` and `IsEmpty` test three values only. A `0`, a `false`, and
 an empty array each pass `NotEmpty`. `Required` uses a truthy test instead, so
