@@ -263,6 +263,27 @@ export class ResolvePathMiddleware implements RequestReceivedMiddlewareContract 
 Warning: do not resolve the path for a check alone. The router then reads another path than
 the check, and a request such as `/admin/..` reaches a route of `/admin` without the check.
 
+#### `HeaderCollectionContract` declares `withoutHeaders()`
+
+This change affects an application that has its own implementation of
+`HeaderCollectionContract`.
+
+Add `withoutHeaders()`. It gives a copy without the headers that the caller names, in any
+case of the name.
+
+```ts
+// Before: the class has no withoutHeaders().
+
+// After
+class AppHeaderCollection implements HeaderCollectionContract {
+    // The other methods do not change.
+
+    withoutHeaders(...names: string[]): this {
+        return names.reduce((collection, name) => collection.withoutHeader(name), this);
+    }
+}
+```
+
 ### Cli
 
 #### The route stages of the middleware move to `Cli/Routing/Middleware`
