@@ -17,6 +17,7 @@ export interface HeaderCollectionContract {
     getAllExcept(...names: string[]): Record<string, HeaderContract>;
     withHeader(header: HeaderContract): this;
     withoutHeader(name: string): this;
+    withoutHeaders(...names: string[]): this;
     withHeaders(...headers: HeaderContract[]): this;
     withAddedHeaders(...headers: HeaderContract[]): this;
 }

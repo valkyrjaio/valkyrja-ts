@@ -84,10 +84,12 @@ export class HeaderCollection implements HeaderCollectionContract {
     }
 
     withoutHeader(name: string): this {
+        return this.withoutHeaders(name);
+    }
+
+    withoutHeaders(...names: string[]): this {
         const clone = ObjectFactory.clone(this);
-        const normalizedName = name.toLowerCase();
-        const { [normalizedName]: _removed, ...rest } = this.headers;
-        clone.headers = rest;
+        clone.headers = this.getAllExcept(...names);
         return clone;
     }
 

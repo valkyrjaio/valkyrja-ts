@@ -99,6 +99,8 @@ describe('HeaderCollection', () => {
         expect(collection.withHeader(contentType).has('Content-Type')).toBe(true);
         expect(collection.has('Content-Type')).toBe(false);
         expect(collection.withoutHeader('Accept').has('Accept')).toBe(false);
+        expect(collection.withoutHeaders('ACCEPT').has('Accept')).toBe(false);
+        expect(collection.has('Accept')).toBe(true);
         expect(collection.withHeaders(contentType).has('Accept')).toBe(false);
         expect(collection.withAddedHeaders(contentType).has('Accept')).toBe(true);
     });
@@ -262,8 +264,12 @@ describe('HeaderCollection', () => {
     it.for(VectorLoaderFixture.provide('http.message.header.collection.header-collection.without-headers'))(
         'without-headers: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (): unknown =>
-                VectorAssertFixture.unsupported('TS has no HeaderCollection.withoutHeaders'),
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                projectHeaders(
+                    vectorCollection(input)
+                        .withoutHeaders(...((input as HeaderCollectionVectorInput).names ?? []))
+                        .getAll(),
+                ),
             );
         },
     );
