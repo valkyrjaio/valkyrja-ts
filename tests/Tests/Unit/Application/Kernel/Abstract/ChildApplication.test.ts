@@ -15,10 +15,33 @@ import { ContainerData } from '../../../../../../src/Valkyrja/Container/Data/Con
 import { ChildContainer } from '../../../../../../src/Valkyrja/Container/Manager/ChildContainer.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 import { SingletonFixture } from '../../../../Fixtures/Container/SingletonFixture.ts';
+import { ChildApplicationFixture } from '../../../../Fixtures/Application/Kernel/ChildApplicationFixture.ts';
+import { ConfigVectorFixture } from '../../../../Fixtures/Application/Vector/ConfigVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+import type { ConfigVectorInputContract } from '../../../../Fixtures/Application/Vector/Contract/ConfigVectorInputContract.ts';
 
 import type { ApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
 
 const SINGLETON_ID = 'SingletonFixture';
+
+/**
+ * Build the parent application of a vector, and a child of it with a container of its own.
+ */
+function makeChild(input: unknown): {
+    child: ChildApplicationFixture;
+    childContainer: ChildContainer;
+    parent: ValkyrjaFixture;
+    fixture: ConfigVectorFixture;
+} {
+    const fixture = new ConfigVectorFixture((input as { parent?: ConfigVectorInputContract }).parent ?? {});
+    const container = new Container();
+    const parent = new ValkyrjaFixture(container, fixture.config);
+    const childContainer = new ChildContainer(container, new ContainerData());
+
+    return { child: new ChildApplicationFixture(parent, childContainer), childContainer, parent, fixture };
+}
 
 describe('ChildApplication', () => {
     let parentContainer: Container;
@@ -152,4 +175,96 @@ describe('ChildApplication', () => {
 
         expect(child2.getContainer().isSingletonInstance(SINGLETON_ID)).toBe(false);
     });
+
+    it.for(VectorLoaderFixture.provide('application.kernel.abstract.child-application.get-container'))(
+        'application.kernel.abstract.child-application.get-container: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = makeChild(input);
+
+                return {
+                    isChildContainer: vector.child.getContainer() === vector.childContainer,
+                    isParentContainer: vector.child.getContainer() === vector.parent.getContainer(),
+                };
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.kernel.abstract.child-application.get-debug-mode'))(
+        'application.kernel.abstract.child-application.get-debug-mode: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                return makeChild(input).child.getDebugMode();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.kernel.abstract.child-application.get-environment'))(
+        'application.kernel.abstract.child-application.get-environment: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                return makeChild(input).child.getEnvironment();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.kernel.abstract.child-application.get-version'))(
+        'application.kernel.abstract.child-application.get-version: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                return makeChild(input).child.getVersion();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.kernel.abstract.child-application.get-container-providers'))(
+        'application.kernel.abstract.child-application.get-container-providers: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = makeChild(input);
+
+                return vector.fixture.idsOf(vector.child.getContainerProviders());
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.kernel.abstract.child-application.get-event-providers'))(
+        'application.kernel.abstract.child-application.get-event-providers: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = makeChild(input);
+
+                return vector.fixture.idsOf(vector.child.getEventProviders());
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.kernel.abstract.child-application.get-providers'))(
+        'application.kernel.abstract.child-application.get-providers: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = makeChild(input);
+
+                return vector.fixture.idsOf(vector.child.getProviders());
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.kernel.abstract.child-application.publish-provider-callbacks'))(
+        'application.kernel.abstract.child-application.publish-provider-callbacks: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = makeChild(input);
+
+                vector.child.publishProviderCallbacks();
+
+                const received = vector.fixture.received;
+
+                return {
+                    calls: received.length,
+                    received: received.every((application) => application === vector.parent) ? 'parent' : 'child',
+                };
+            });
+        },
+    );
 });

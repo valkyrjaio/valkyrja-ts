@@ -6,6 +6,7 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { VectorDefectException } from '@valkyrjaio/ci-forseti/Throwable/Exception/VectorDefectException.ts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApplicationServiceId } from '../../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
@@ -18,13 +19,101 @@ import { ThrowableServiceId } from '../../../../../../src/Valkyrja/Throwable/Con
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 import { ContainerData } from '../../../../../../src/Valkyrja/Container/Data/ContainerData.ts';
 import { ContainerServiceId } from '../../../../../../src/Valkyrja/Container/Constant/ContainerServiceId.ts';
+import { CliApplicationServiceId } from '../../../../../../src/Valkyrja/Cli/Application/Constant/CliApplicationServiceId.ts';
+import { HttpApplicationServiceId } from '../../../../../../src/Valkyrja/Http/Application/Constant/HttpApplicationServiceId.ts';
+import { ConfigVectorFixture } from '../../../../Fixtures/Application/Vector/ConfigVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
+import type { BootVectorInputContract } from '../../../../Fixtures/Application/Vector/Contract/BootVectorInputContract.ts';
+import type { ConfigVectorInputContract } from '../../../../Fixtures/Application/Vector/Contract/ConfigVectorInputContract.ts';
+
+import type { ContainerContract } from '../../../../../../src/Valkyrja/Container/Manager/Contract/ContainerContract.ts';
 import type { ApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
 import type { ThrowableHandlerContract } from '../../../../../../src/Valkyrja/Throwable/Handler/Contract/ThrowableHandlerContract.ts';
+
+const CALLBACK_SERVICE = 'CallbackService';
+
+/**
+ * Report whether an id has a binding that resolves to an object.
+ */
+function resolvesTo(container: ContainerContract, id: string, object: unknown): boolean {
+    return container.has(id) && container.getSingleton(id) === object;
+}
+
+/**
+ * Boot the application that a vector describes, and project its state after the boot.
+ */
+function boot(
+    input: BootVectorInputContract,
+    call: (app: typeof AppFixture, config: Config) => ApplicationContract,
+): Record<string, unknown> {
+    if (input.config !== 'config') {
+        throw new VectorDefectException(`The test builds no config \`${input.config}\``);
+    }
+
+    let callbackCalls = 0;
+    let defaultExceptionHandlerCalls = 0;
+    // The service proves that the boot loaded the data of the callback.
+    const callbackData = new ContainerData({ services: { [CALLBACK_SERVICE]: () => ({}) } });
+    const callbacks: Record<string, (app: ApplicationContract) => void> = {
+        record: (): void => {
+            callbackCalls++;
+        },
+        'publish-container-data': (app): void => {
+            app.getContainer().setSingleton(ContainerServiceId.Data, callbackData);
+        },
+    };
+
+    class RecordingAppFixture extends AppFixture {
+        static override defaultExceptionHandler(): void {
+            defaultExceptionHandlerCalls++;
+        }
+    }
+
+    const config = new ConfigVectorFixture(
+        input.args ?? {},
+        input.callbacks?.map((name) => {
+            const callback = callbacks[name];
+
+            if (callback === undefined) {
+                throw new VectorDefectException(`The test has no callback \`${name}\``);
+            }
+
+            return callback;
+        }),
+    ).config;
+
+    if (input.processTimezone !== undefined) {
+        vi.stubEnv('TZ', input.processTimezone);
+    }
+
+    const app = call(RecordingAppFixture, config);
+    const container = app.getContainer();
+
+    return {
+        configContract: resolvesTo(container, ApplicationServiceId.ConfigContract, config),
+        configClass: resolvesTo(container, ApplicationServiceId.Config, config),
+        containerContract: resolvesTo(container, ContainerServiceId.Contract, container),
+        applicationContract: resolvesTo(container, ApplicationServiceId.ApplicationContract, app),
+        httpConfigContract: resolvesTo(container, HttpApplicationServiceId.HttpConfigContract, config),
+        cliConfigContract: resolvesTo(container, CliApplicationServiceId.CliConfigContract, config),
+        // The field is false in a port that does not have the contract.
+        grpcConfigContract: false,
+        queueConfigContract: false,
+        basePath: Directory.basePath,
+        defaultTimezone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
+        defaultExceptionHandlerCalled: defaultExceptionHandlerCalls > 0,
+        callbackCalls,
+        containerDataFromCallback: container.isService(CALLBACK_SERVICE),
+    };
+}
 
 describe('App', () => {
     const withTimezone = (timezone: string): Config =>
         new Config('App', process.cwd(), undefined, undefined, undefined, timezone);
+
+    const originalBasePath = Directory.basePath;
 
     beforeEach(() => {
         vi.stubEnv('TZ', 'Asia/Tokyo');
@@ -32,6 +121,7 @@ describe('App', () => {
 
     afterEach(() => {
         vi.unstubAllEnvs();
+        Directory.basePath = originalBasePath;
     });
 
     it.each([
@@ -202,4 +292,49 @@ describe('App', () => {
 
         expect(container.isSingleton(ThrowableServiceId.HandlerContract)).toBe(false);
     });
+
+    it.for(VectorLoaderFixture.provide('application.entry.abstract.app.start'))(
+        'application.entry.abstract.app.start: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                return boot(input as BootVectorInputContract, (app, config) => app.start(config));
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.entry.abstract.app.app'))(
+        'application.entry.abstract.app.app: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { defaultTimezone } = boot(input as BootVectorInputContract, (app, config) => app.app(config));
+
+                return { defaultTimezone };
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.entry.abstract.app.bootstrap-throwable-handler'))(
+        'application.entry.abstract.app.bootstrap-throwable-handler: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const handler = { enable: vi.fn() };
+
+                class HandlerAppFixture extends AppFixture {
+                    static override getThrowableHandler(): ThrowableHandlerContract {
+                        return handler;
+                    }
+                }
+
+                const container = new Container();
+                const config = new ConfigVectorFixture(input as ConfigVectorInputContract).config;
+
+                HandlerAppFixture.bootstrapThrowableHandler(
+                    HandlerAppFixture.getApplication(container, config),
+                    container,
+                );
+
+                return { throwableHandlerBound: resolvesTo(container, ThrowableServiceId.HandlerContract, handler) };
+            });
+        },
+    );
 });

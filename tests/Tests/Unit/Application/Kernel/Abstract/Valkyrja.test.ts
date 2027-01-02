@@ -36,6 +36,11 @@ import { HttpRouteComponentProviderFixture } from '../../../../Fixtures/Applicat
 import { HttpRouteProviderFixture } from '../../../../Fixtures/Application/Provider/HttpRouteProviderFixture.ts';
 import { HttpRoutingDataProviderFixture } from '../../../../Fixtures/Application/Provider/HttpRoutingDataProviderFixture.ts';
 import { ListenerProviderFixture } from '../../../../Fixtures/Event/Provider/ListenerProviderFixture.ts';
+import { ConfigVectorFixture } from '../../../../Fixtures/Application/Vector/ConfigVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+import type { ConfigVectorInputContract } from '../../../../Fixtures/Application/Vector/Contract/ConfigVectorInputContract.ts';
 
 import type { ApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
 import type { ComponentProviderContract } from '../../../../../../src/Valkyrja/Application/Provider/Contract/ComponentProviderContract.ts';
@@ -68,6 +73,15 @@ interface KernelInternals {
 }
 
 const internals = (app: ValkyrjaFixture): KernelInternals => app as unknown as KernelInternals;
+
+/**
+ * Build the application of a vector, and the fixture that names its providers.
+ */
+function makeApplication(input: unknown): { application: ValkyrjaFixture; fixture: ConfigVectorFixture } {
+    const fixture = new ConfigVectorFixture(input as ConfigVectorInputContract);
+
+    return { application: new ValkyrjaFixture(new Container(), fixture.config), fixture };
+}
 
 describe('Application (Valkyrja kernel)', () => {
     it('does not set the timezone of the process', () => {
@@ -314,4 +328,100 @@ describe('Application (Valkyrja kernel)', () => {
             application.publishProviderCallbacks();
         }).not.toThrow();
     });
+
+    it.for(VectorLoaderFixture.provide('application.kernel.abstract.valkyrja.get-container'))(
+        'application.kernel.abstract.valkyrja.get-container: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const container = new Container();
+                const application = new ValkyrjaFixture(
+                    container,
+                    new ConfigVectorFixture(input as ConfigVectorInputContract).config,
+                );
+
+                return { isGivenContainer: application.getContainer() === container };
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.kernel.abstract.valkyrja.get-debug-mode'))(
+        'application.kernel.abstract.valkyrja.get-debug-mode: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                return makeApplication(input).application.getDebugMode();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.kernel.abstract.valkyrja.get-environment'))(
+        'application.kernel.abstract.valkyrja.get-environment: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                return makeApplication(input).application.getEnvironment();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.kernel.abstract.valkyrja.get-version'))(
+        'application.kernel.abstract.valkyrja.get-version: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                return makeApplication(input).application.getVersion();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.kernel.abstract.valkyrja.get-container-providers'))(
+        'application.kernel.abstract.valkyrja.get-container-providers: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { application, fixture } = makeApplication(input);
+
+                return fixture.idsOf(application.getContainerProviders());
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.kernel.abstract.valkyrja.get-event-providers'))(
+        'application.kernel.abstract.valkyrja.get-event-providers: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { application, fixture } = makeApplication(input);
+
+                return fixture.idsOf(application.getEventProviders());
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.kernel.abstract.valkyrja.get-providers'))(
+        'application.kernel.abstract.valkyrja.get-providers: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { application, fixture } = makeApplication(input);
+                const { steps } = input as { steps?: unknown };
+
+                return steps === undefined
+                    ? fixture.idsOf(application.getProviders())
+                    : VectorAssertFixture.runVectorSteps(application, steps, (_call, result) =>
+                          fixture.idsOf(result as object[]),
+                      );
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.kernel.abstract.valkyrja.publish-provider-callbacks'))(
+        'application.kernel.abstract.valkyrja.publish-provider-callbacks: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { application, fixture } = makeApplication(input);
+
+                application.publishProviderCallbacks();
+
+                return {
+                    calls: fixture.received.length,
+                    received: fixture.received.every((received) => received === application) ? 'application' : 'other',
+                };
+            });
+        },
+    );
 });
