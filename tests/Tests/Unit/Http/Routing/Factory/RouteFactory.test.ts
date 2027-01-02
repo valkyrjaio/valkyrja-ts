@@ -15,6 +15,7 @@ import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFix
 import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { DynamicRouteContract } from '../../../../../../src/Valkyrja/Http/Routing/Data/Contract/DynamicRouteContract.ts';
+import type { RouteContract } from '../../../../../../src/Valkyrja/Http/Routing/Data/Contract/RouteContract.ts';
 import type { RouteVectorContract } from '../../../../Fixtures/Http/Routing/Vector/Contract/RouteVectorContract.ts';
 
 describe('RouteFactory', () => {
@@ -55,6 +56,36 @@ describe('RouteFactory', () => {
         expect((RouteFactory.fromRoute(other) as DynamicRouteContract).getParameters()).toStrictEqual(
             route.getParameters(),
         );
+    });
+
+    it('calls each step through the class that it is called on', () => {
+        class OtherRouteFactory extends RouteFactory {
+            static override getRequestStructFromRoute(): null {
+                return null;
+            }
+
+            static override getResponseStructFromRoute(): null {
+                return null;
+            }
+
+            protected static override isDynamicRoute(route: RouteContract): route is DynamicRouteContract {
+                return route.getPath() === '';
+            }
+        }
+
+        const created = OtherRouteFactory.fromRoute(
+            RouteVectorFixture.createRoute({
+                path: '/users/{id}',
+                name: 'user',
+                parameters: [{ name: 'id', regex: 'NUM' }],
+                requestStruct: 'QueryRequestStructFixture',
+                responseStruct: 'ResponseStructFixture',
+            }),
+        );
+
+        expect(created.hasRequestStruct()).toBe(false);
+        expect(created.hasResponseStruct()).toBe(false);
+        expect((created as DynamicRouteContract).getParameters()).toStrictEqual([]);
     });
 
     it('gives no structs to a route that has none', () => {
