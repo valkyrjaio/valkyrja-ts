@@ -13,6 +13,7 @@ import { RequestMethod } from '../../../../../../src/Valkyrja/Http/Message/Enum/
 import { StatusCode } from '../../../../../../src/Valkyrja/Http/Message/Enum/StatusCode.ts';
 import { Response } from '../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
 import { RouteCollection } from '../../../../../../src/Valkyrja/Http/Routing/Collection/RouteCollection.ts';
+import { HttpRoutingServiceId } from '../../../../../../src/Valkyrja/Http/Routing/Constant/HttpRoutingServiceId.ts';
 import { Regex } from '../../../../../../src/Valkyrja/Http/Routing/Constant/Regex.ts';
 import { DynamicRoute } from '../../../../../../src/Valkyrja/Http/Routing/Data/DynamicRoute.ts';
 import { Parameter } from '../../../../../../src/Valkyrja/Http/Routing/Data/Parameter.ts';
@@ -240,8 +241,8 @@ describe('Router', () => {
 
                 return {
                     status: response.getStatusCode(),
-                    route: container.has('RouteContract')
-                        ? container.getSingleton<RouteContract>('RouteContract').getName()
+                    route: container.has(HttpRoutingServiceId.RouteContract)
+                        ? container.getSingleton<RouteContract>(HttpRoutingServiceId.RouteContract).getName()
                         : null,
                     hasAllowHeader: response.getHeaders().has(HeaderName.ALLOW),
                 };

@@ -22,6 +22,7 @@ import { SendingResponseHandler } from '../../Middleware/Handler/SendingResponse
 import { ResponseSentHandler } from '../../Middleware/Handler/ResponseSentHandler.ts';
 import { ThrowableCaughtHandler } from '../../Middleware/Handler/ThrowableCaughtHandler.ts';
 import { RouteCollection } from '../Collection/RouteCollection.ts';
+import { HttpRoutingServiceId } from '../Constant/HttpRoutingServiceId.ts';
 import { Matcher } from '../Matcher/Matcher.ts';
 
 import type { ContainerContract } from '../../../Container/Manager/Contract/ContainerContract.ts';
@@ -72,7 +73,7 @@ export class Router implements RouterContract {
 
         const matchedRoute = routeAfterMiddleware;
 
-        this.container.setSingleton('RouteContract', matchedRoute);
+        this.container.setSingleton<RouteContract>(HttpRoutingServiceId.RouteContract, matchedRoute);
 
         const handler = matchedRoute.getHandler();
         const response = handler(this.container, matchedRoute);
@@ -116,6 +117,6 @@ export class Router implements RouterContract {
         this.sendingResponseHandler.add(...route.getSendingResponseMiddleware());
         this.responseSentHandler.add(...route.getResponseSentMiddleware());
 
-        this.container.setSingleton('RouteContract', route);
+        this.container.setSingleton<RouteContract>(HttpRoutingServiceId.RouteContract, route);
     }
 }

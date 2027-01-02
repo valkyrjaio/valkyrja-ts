@@ -482,6 +482,22 @@ class AppDynamicRoute implements DynamicRouteContract {
 }
 ```
 
+#### The container holds the matched route under its service id
+
+This change affects code that reads the matched Http route from the container. The router
+registers the route under `HttpRoutingServiceId.RouteContract`. In version 26 the key is the
+text `'RouteContract'`, which no longer resolves.
+
+Read the route with the service id.
+
+```ts
+// Before
+const route = container.getSingleton<RouteContract>('RouteContract');
+
+// After
+const route = container.getSingleton<RouteContract>(HttpRoutingServiceId.RouteContract);
+```
+
 #### A collection of uploaded files holds a list for each name
 
 This change affects an application that builds an `UploadedFileCollection`, that calls

@@ -19,6 +19,7 @@ import { HeaderCollection } from '../../../../../../src/Valkyrja/Http/Message/He
 import { Response } from '../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
 import { Stream } from '../../../../../../src/Valkyrja/Http/Message/Stream/Stream.ts';
 import { HttpResponseException } from '../../../../../../src/Valkyrja/Http/Message/Throwable/Exception/HttpResponseException.ts';
+import { HttpRoutingServiceId } from '../../../../../../src/Valkyrja/Http/Routing/Constant/HttpRoutingServiceId.ts';
 import { Route } from '../../../../../../src/Valkyrja/Http/Routing/Data/Route.ts';
 import { RequestHandler } from '../../../../../../src/Valkyrja/Http/Server/Handler/RequestHandler.ts';
 import { HttpMessageServiceId } from '../../../../../../src/Valkyrja/Http/Message/Constant/HttpMessageServiceId.ts';
@@ -197,7 +198,7 @@ describe('RequestHandler', () => {
         new DefaultRouterHandler(container).dispatchRoute(route);
 
         expect(routeHandler).toHaveBeenCalledWith(container, route);
-        expect(container.getSingleton('RouteContract')).toBe(route);
+        expect(container.getSingleton(HttpRoutingServiceId.RouteContract)).toBe(route);
     });
 
     it('wraps a non-Error throwable in an Error', () => {

@@ -277,10 +277,8 @@ The router adds no header to a response that a `RouteNotMatched` middleware
 returns, so set the `Allow` header on a response that replaces a 405.
 
 `routeMatched()` appends the route's middleware onto each stage handler before
-the route runs. It also registers the route in the container.
-
-Note that the router registers the route under the literal string
-`'RouteContract'`, and not under `HttpRoutingServiceId.RouteContract`.
+the route runs. It also registers the route in the container under
+`HttpRoutingServiceId.RouteContract`.
 
 ### URL generation
 
