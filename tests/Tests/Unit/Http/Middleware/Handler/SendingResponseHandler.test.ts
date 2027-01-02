@@ -49,7 +49,7 @@ describe('SendingResponseHandler', () => {
                     handler.sendingResponse(request, response),
                 );
 
-                return { ran, shortCircuited: result !== response };
+                return { ran, shortCircuited: result !== response && result instanceof Response };
             });
         },
     );

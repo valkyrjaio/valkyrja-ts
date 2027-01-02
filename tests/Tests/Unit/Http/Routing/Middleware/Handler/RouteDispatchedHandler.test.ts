@@ -53,7 +53,7 @@ describe('RouteDispatchedHandler', () => {
                     handler.routeDispatched(request, response, route),
                 );
 
-                return { ran, shortCircuited: result !== response };
+                return { ran, shortCircuited: result !== response && result instanceof Response };
             });
         },
     );

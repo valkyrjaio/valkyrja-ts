@@ -93,7 +93,7 @@ describe('RequestReceivedHandler', () => {
                     handler.requestReceived(request),
                 );
 
-                return { ran, shortCircuited: result !== request };
+                return { ran, shortCircuited: result !== request && result instanceof Response };
             });
         },
     );

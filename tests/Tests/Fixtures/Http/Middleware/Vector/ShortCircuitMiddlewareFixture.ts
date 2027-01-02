@@ -12,7 +12,7 @@ import { MiddlewareFixture } from './Abstract/MiddlewareFixture.ts';
 import type { ResponseContract } from '../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
 
 /**
- * A middleware that gives a response of its own, and never calls the next one.
+ * A middleware that never calls the next one, and gives a response of its own where a stage takes one.
  */
 export class ShortCircuitMiddlewareFixture extends MiddlewareFixture {
     override requestReceived(): ResponseContract {
@@ -25,6 +25,10 @@ export class ShortCircuitMiddlewareFixture extends MiddlewareFixture {
 
     override sendingResponse(): ResponseContract {
         return this.respond();
+    }
+
+    override responseSent(): void {
+        this.record();
     }
 
     override routeMatched(): ResponseContract {

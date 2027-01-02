@@ -45,7 +45,7 @@ describe('RouteMatchedHandler', () => {
                     handler.routeMatched(request, route),
                 );
 
-                return { ran, shortCircuited: result !== route };
+                return { ran, shortCircuited: result !== route && result instanceof Response };
             });
         },
     );

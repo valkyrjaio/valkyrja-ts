@@ -53,7 +53,7 @@ describe('ThrowableCaughtHandler', () => {
                     handler.throwableCaught(request, response, new Error('x')),
                 );
 
-                return { ran, shortCircuited: result !== response };
+                return { ran, shortCircuited: result !== response && result instanceof Response };
             });
         },
     );
