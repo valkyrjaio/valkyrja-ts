@@ -4,6 +4,7 @@
     "devDependencies": {
         "@stryker-mutator/core": "^10.3.0",
         "@stryker-mutator/vitest-runner": "^10.3.0",
+        "@valkyrjaio/ci-forseti": "github:valkyrjaio/ci-forseti-ts#be16d606f9e8227f5ac2828f62ac93a094e6088a",
         "vitest": "^4.1.12"
     }
 }

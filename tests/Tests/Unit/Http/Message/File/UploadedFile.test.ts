@@ -394,7 +394,7 @@ describe('UploadedFile vectors', () => {
                     const vectorInput = input as VectorUploadedFileInput;
                     const file = createVectorUploadedFile(vectorInput, createVectorStream(vectorInput));
                     const steps = resolveVectorTargets(vectorInput.steps ?? [], directory);
-                    const results = await VectorAssertFixture.runVectorStepsAsync(file, steps);
+                    const results = await VectorAssertFixture.runVectorSteps(file, steps);
 
                     // A case whose last step is getStream already holds the stream, so the operation runs once.
                     const stream = (
@@ -429,7 +429,7 @@ describe('UploadedFile vectors', () => {
                         stream?.seek(vectorInput.position);
                     }
 
-                    await VectorAssertFixture.runVectorStepsAsync(file, steps);
+                    await VectorAssertFixture.runVectorSteps(file, steps);
 
                     return {
                         target: readVectorFile(String(steps.at(-1)?.args?.[0])),

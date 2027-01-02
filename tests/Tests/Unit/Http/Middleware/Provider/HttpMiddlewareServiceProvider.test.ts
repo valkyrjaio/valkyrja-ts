@@ -6,6 +6,7 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { VectorRunner } from '@valkyrjaio/ci-forseti/Vector/VectorRunner.ts';
 import { describe, expect, it } from 'vitest';
 
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
@@ -57,14 +58,11 @@ describe('HttpMiddlewareServiceProvider', () => {
     it.for(VectorLoaderFixture.provide('http.middleware.provider.http-middleware-service-provider.publishers'))(
         'publishers: $id',
         async (vectorCase, context) => {
-            // The case compares the names as a set
-            const sorted = (vectorCase.expect as string[]).toSorted();
-
-            await VectorAssertFixture.assertVector({ ...vectorCase, expect: sorted }, context, () =>
+            await VectorAssertFixture.assertVector(vectorCase, context, () =>
                 // A binding key ends in the name of its contract
-                Object.keys(new HttpMiddlewareServiceProvider().publishers())
-                    .map((id) => id.split('.').at(-1))
-                    .toSorted(),
+                VectorRunner.anyOrder(
+                    Object.keys(new HttpMiddlewareServiceProvider().publishers()).map((id) => id.split('.').at(-1)),
+                ),
             );
         },
     );
