@@ -97,24 +97,18 @@ export class AppCliComponentProvider implements ComponentProviderContract {
 }
 ```
 
-`CliApplicationComponentProvider` registers no HTTP component. A CLI application that uses
-the `http:list` command also lists `HttpApplicationComponentProvider`, and the provider of
-the command. List the component providers that declare your HTTP routes too, because
-`http:list` reads the routes of the CLI application itself:
+`CliApplicationComponentProvider` registers no HTTP component. A command that reads HTTP
+boots the HTTP application, and it resolves the service from the container of that
+application:
 
 ```ts
-import { CliApplicationComponentProvider } from '@valkyrjaio/valkyrja/Cli/Application/Provider/CliApplicationComponentProvider.ts';
-import { HttpApplicationComponentProvider } from '@valkyrjaio/valkyrja/Http/Application/Provider/HttpApplicationComponentProvider.ts';
-import { HttpRoutingCliComponentProvider } from '@valkyrjaio/valkyrja/Http/Routing/Provider/HttpRoutingCliComponentProvider.ts';
+import { App as HttpApp } from '@valkyrjaio/valkyrja/Http/Application/Entry/App.ts';
+import { HttpRoutingServiceId } from '@valkyrjaio/valkyrja/Http/Routing/Constant/HttpRoutingServiceId.ts';
 
-export class Config extends CliConfig {
-    override readonly providers: ComponentProviderContract[] = [
-        new CliApplicationComponentProvider(),
-        new HttpApplicationComponentProvider(),
-        new HttpRoutingCliComponentProvider(),
-        new AppHttpRouteComponentProvider(),
-    ];
-}
+const httpApp = HttpApp.app(new AppHttpConfig());
+const routes = httpApp
+    .getContainer()
+    .getSingleton<RouteCollectionContract>(HttpRoutingServiceId.RouteCollectionContract);
 ```
 
 ## The application

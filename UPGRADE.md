@@ -721,29 +721,15 @@ static override bindConfig(config: ConfigContract, container: ContainerContract)
 }
 ```
 
-#### `http:list` needs its component provider in the config
+#### `CliConfig` lists no HTTP component
 
 This change affects an application that keeps the default `providers` of `CliConfig`. The
-default is now `CliApplicationComponentProvider`, which registers no HTTP component, so the
-`http:list` command is absent. In version 26 the command was listed, and it failed because
-no HTTP routing component was registered.
+default is now `CliApplicationComponentProvider`, so the `http:list` command is absent. In
+version 26 the command was listed, and it failed because no HTTP routing component was
+registered.
 
-An application that wants the command also lists the HTTP components and the provider of
-the command:
-
-```ts
-// Before
-export class AppConfig extends CliConfig {}
-
-// After
-export class AppConfig extends CliConfig {
-    override readonly providers: ComponentProviderContract[] = [
-        new CliApplicationComponentProvider(),
-        new HttpApplicationComponentProvider(),
-        new HttpRoutingCliComponentProvider(),
-    ];
-}
-```
+A command of yours that reads HTTP boots the HTTP application. See
+[The Cli Application](src/Valkyrja/Cli/Application/README.md#the-component-provider).
 
 #### The route stages of the middleware move to `Cli/Routing/Middleware`
 
