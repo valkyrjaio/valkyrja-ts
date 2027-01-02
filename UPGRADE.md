@@ -259,28 +259,12 @@ export class AppCli extends App {
 This change affects two applications:
 
 - A CLI application that lists `HttpApplicationComponentProvider` to get the `http:list`
-  command. The provider no longer names `HttpRoutingCliComponentProvider`, so add that
-  provider to the list. An application that lists `CliWithHttpApplicationComponentProvider`
-  does not add it.
+  command. The provider no longer registers the command, so remove the provider from the
+  CLI application. A command that reads HTTP boots the HTTP application. See
+  [The Cli Application](src/Valkyrja/Cli/Application/README.md#the-component-provider).
 - An application that lists both `HttpApplicationComponentProvider` and
   `EventComponentProvider`. The first one now names the Event component, so remove the
   second one.
-
-```ts
-// Before
-getComponentProviders(): ComponentProviderContract[] {
-    return [new CliApplicationComponentProvider(), new HttpApplicationComponentProvider()];
-}
-
-// After
-getComponentProviders(): ComponentProviderContract[] {
-    return [
-        new CliApplicationComponentProvider(),
-        new HttpApplicationComponentProvider(),
-        new HttpRoutingCliComponentProvider(),
-    ];
-}
-```
 
 #### The route stages of the middleware move to `Http/Routing/Middleware`
 
