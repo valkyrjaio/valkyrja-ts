@@ -11,7 +11,7 @@ import { Response } from '../../Message/Response/Response.ts';
 import { readHttpRouteMetadata } from '../Attribute/RouteAttributeMetadata.ts';
 import { DynamicRoute } from '../Data/DynamicRoute.ts';
 import { Parameter } from '../Data/Parameter.ts';
-import { Route } from '../Data/Route.ts';
+import { RouteFactory } from '../Factory/RouteFactory.ts';
 import { Processor } from '../Processor/Processor.ts';
 
 import type { ResponseContract } from '../../Message/Response/Contract/ResponseContract.ts';
@@ -80,26 +80,22 @@ export class AttributeRouteCollector implements RouteCollectorContract {
                 ? [...definition.requestMethods]
                 : [RequestMethod.HEAD, RequestMethod.GET];
 
-        // Compose the path before choosing the route type. A `{parameter}`
-        // placeholder may come from the class or method `@Path` rather than the
-        // route's own path, and such a route is still dynamic.
-        const composed = this.applyPath(
-            new Route(definition.path, definition.name, handler, requestMethods),
-            classPath,
-            method.paths,
+        // The path of the class or the method can hold a parameter too, so the factory chooses the type of
+        // the route after the path is whole
+        let route = RouteFactory.fromRoute(
+            this.applyPath(
+                new DynamicRoute(
+                    definition.path,
+                    definition.name,
+                    '',
+                    this.buildParameters(definition.parameters),
+                    handler,
+                    requestMethods,
+                ),
+                classPath,
+                method.paths,
+            ),
         );
-        const isDynamic = composed.getPath().includes('{');
-
-        let route: RouteContract = isDynamic
-            ? new DynamicRoute(
-                  composed.getPath(),
-                  definition.name,
-                  '',
-                  this.buildParameters(definition.parameters),
-                  handler,
-                  requestMethods,
-              )
-            : composed;
 
         route = this.applyName(route, className, method.names);
         route = route.withAddedRequestMethods(...method.addedRequestMethods);
