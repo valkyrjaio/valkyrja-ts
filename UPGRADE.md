@@ -416,7 +416,7 @@ const params = request.getParsedJson();
 // After
 const body = request.getBody().toString();
 const data = body === '' ? {} : (JSON.parse(body) as Record<string, unknown>);
-const jsonRequest = request.withParsedJson(new ParsedJsonParamCollection(data));
+const jsonRequest = request.withParsedJson(ParsedJsonParamCollection.fromArray(data));
 const params = jsonRequest.getParsedJson();
 ```
 
