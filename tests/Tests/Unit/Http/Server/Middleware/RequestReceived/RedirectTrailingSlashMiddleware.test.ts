@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { HeaderName } from '../../../../../../../src/Valkyrja/Http/Message/Constant/HeaderName.ts';
 import { StatusCode } from '../../../../../../../src/Valkyrja/Http/Message/Enum/StatusCode.ts';
 import { RedirectResponse } from '../../../../../../../src/Valkyrja/Http/Message/Response/RedirectResponse.ts';
+import { Response } from '../../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
 import { Scheme } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Enum/Scheme.ts';
 import { Uri } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Uri.ts';
 import { RedirectTrailingSlashMiddleware } from '../../../../../../../src/Valkyrja/Http/Server/Middleware/RequestReceived/RedirectTrailingSlashMiddleware.ts';
@@ -89,7 +90,7 @@ describe('RedirectTrailingSlashMiddleware', () => {
                 new ServerRequest(uri),
                 new RequestReceivedHandler(),
             );
-            const response = result instanceof RedirectResponse ? result : null;
+            const response = result instanceof Response ? result : null;
 
             return {
                 redirected: response !== null,
