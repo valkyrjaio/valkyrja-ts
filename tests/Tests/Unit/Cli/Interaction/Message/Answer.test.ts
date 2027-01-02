@@ -40,6 +40,10 @@ describe('Answer', () => {
         expect(answer.getText()).toBe('You answered: `yes`');
     });
 
+    it.each(['$&', '$1', '$$', "$'", '$`'])('keeps the replacement token %s of a response as it is', (response) => {
+        expect(new Answer(response).getText()).toBe(`You answered: \`${response}\``);
+    });
+
     it('withDefaultResponse updates the user response only when unanswered', () => {
         const unanswered = new Answer('yes');
         const updated = unanswered.withDefaultResponse('no');
