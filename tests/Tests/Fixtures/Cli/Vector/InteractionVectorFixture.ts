@@ -172,7 +172,7 @@ export class InteractionVectorFixture {
      */
     static requireInput(input: unknown): InputContract {
         if (!InputContract.instanceOf(input)) {
-            throw new VectorOperationExceptionFixture('The operation returned a value that is not an input');
+            throw new VectorFailureException('The operation returned a value that is not an input');
         }
 
         return input;
