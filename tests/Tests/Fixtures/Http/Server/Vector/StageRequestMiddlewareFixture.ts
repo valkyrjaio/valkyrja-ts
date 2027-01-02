@@ -6,9 +6,10 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { VectorDefectException } from '@valkyrjaio/ci-forseti/Throwable/Exception/VectorDefectException.ts';
+
 import { Header } from '../../../../../../src/Valkyrja/Http/Message/Header/Header.ts';
 import { Response } from '../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
-import { VectorConsumerExceptionFixture } from '../../../Vector/VectorConsumerExceptionFixture.ts';
 
 import type { ServerRequestContract } from '../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
 import type { ResponseContract } from '../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
@@ -62,7 +63,7 @@ export class StageRequestMiddlewareFixture
             case 'throws':
                 throw new Error('The first stage failed');
             default:
-                throw new VectorConsumerExceptionFixture(`No arrival has the name \`${this.arrival}\``);
+                throw new VectorDefectException(`No arrival has the name \`${this.arrival}\``);
         }
     }
 

@@ -5,6 +5,8 @@
  *
  * Released under the MIT License. See LICENSE.md for details.
  */
+import { VectorFailureException } from '@valkyrjaio/ci-forseti/Throwable/Exception/VectorFailureException.ts';
+
 import { Argument } from '../../../../../src/Valkyrja/Cli/Interaction/Argument/Argument.ts';
 import { Option } from '../../../../../src/Valkyrja/Cli/Interaction/Option/Option.ts';
 import { Output } from '../../../../../src/Valkyrja/Cli/Interaction/Output/Output.ts';
@@ -19,7 +21,6 @@ import { OptionMode } from '../../../../../src/Valkyrja/Cli/Routing/Enum/OptionM
 import { OptionValueMode } from '../../../../../src/Valkyrja/Cli/Routing/Enum/OptionValueMode.ts';
 
 import { VectorAssertFixture } from '../../Vector/VectorAssertFixture.ts';
-import { VectorOperationExceptionFixture } from '../../Vector/VectorOperationExceptionFixture.ts';
 import { InteractionVectorFixture } from './InteractionVectorFixture.ts';
 
 import type { ParameterContract } from '../../../../../src/Valkyrja/Cli/Routing/Data/Contract/ParameterContract.ts';
@@ -112,7 +113,7 @@ export class RouteVectorFixture {
      */
     static requireRoute(route: unknown): RouteContract {
         if (!RouteContract.instanceOf(route)) {
-            throw new VectorOperationExceptionFixture('The operation returned a value that is not a route');
+            throw new VectorFailureException('The operation returned a value that is not a route');
         }
 
         return route;
