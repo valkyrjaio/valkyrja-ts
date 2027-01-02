@@ -55,6 +55,17 @@ describe('MarshalUriFactory', () => {
         expect(uri.toString()).toBe('https://a/fixed');
     });
 
+    it('ends the host of a full uri target at a query or a fragment', () => {
+        const marshal = (target: string): string =>
+            MarshalUriFactory.marshalUriFromServer({ REQUEST_URI: target }, headersOf({ Host: 'other.example' }))
+                .withQuery('')
+                .toString();
+
+        expect(marshal('http://user@shop.example:8080?next=/admin@b')).toBe('http://shop.example:8080/');
+        expect(marshal('HTTP://shop.example#/admin')).toMatch(/^http:\/\/shop\.example\/#/);
+        expect(marshal('/cart?next=http://shop.example/')).toBe('http://other.example/cart');
+    });
+
     it('takes no port from a host header that ends in a colon', () => {
         const uri = MarshalUriFactory.marshalUriFromServer({}, headersOf({ Host: 'example.com:' }));
 

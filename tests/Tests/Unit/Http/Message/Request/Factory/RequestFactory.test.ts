@@ -149,13 +149,27 @@ describe('RequestFactory', () => {
     it.each([
         ['http://other.example:81/path?q=1', 'http://other.example:81/path?q=1'],
         ['HTTPS://other.example/path?q=1', 'http://other.example/path?q=1'],
-        ['http://user:pass@other.example/path?q=1', 'http://user:pass@other.example/path?q=1'],
+        ['http://user:pass@other.example/path?q=1', 'http://other.example/path?q=1'],
         ['/path/http://other.example/?q=1', 'http://example.com/path/http://other.example/?q=1'],
     ])('reads the address of the request line %s', (url, address) => {
         const request = RequestFactory.fromNodeRequest(nodeRequest({ url }));
 
         expect(String(request.getUri())).toBe(address);
         expect(request.getQueryParams().get('q')).toBe('1');
+    });
+
+    it('replaces the host header with the host of a full uri target', () => {
+        const request = RequestFactory.fromNodeRequest(
+            nodeRequest({ url: 'http://user:pass@shop.example:8080?next=/admin' }),
+        );
+
+        expect(request.getUri().toString()).toBe('http://shop.example:8080/?next=/admin');
+        expect(request.getHeaders().getHeaderLine('Host')).toBe('shop.example:8080');
+        expect(request.getHeaders().getHeaderLine('X-Test')).toBe('value');
+    });
+
+    it.each(['http:///cart', 'http://a@b@c/cart', 'http://a b/cart'])('rejects the full uri target `%s`', (url) => {
+        expect(() => RequestFactory.fromNodeRequest(nodeRequest({ url }))).toThrow(HttpUriInvalidFromStringException);
     });
 
     it('reads the target of a CONNECT request as the host and the port', () => {
