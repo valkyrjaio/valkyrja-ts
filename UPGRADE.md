@@ -10,6 +10,23 @@ newest version comes first.
 Upgrade the application to the latest version 26 release first. This guide starts
 from that release.
 
+#### Node 24.13 is the lowest version
+
+This change affects an application that runs on an earlier Node version. Version 26 runs on
+Node 22 or newer.
+
+1. Install Node 24.13 or newer where you develop, test and run the application. Version 26
+   runs on it too, so make this change before you upgrade the framework.
+2. Correct `engines` in the `package.json` of the application, as the example below shows.
+
+```json
+{
+    "engines": {
+        "node": ">=24.13"
+    }
+}
+```
+
 ### Application
 
 #### The application key has no default

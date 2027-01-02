@@ -65,6 +65,6 @@
         "root-and-suggested-npm-update": "cd .github/ci/root-and-suggested && npm update"
     },
     "engines": {
-        "node": ">=22"
+        "node": ">=24.13"
     }
 }
