@@ -6,7 +6,7 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import type { CliConfigContract } from '../../../Application/Data/Contract/CliConfigContract.ts';
+import type { CliConfigContract } from '../../Application/Data/Contract/CliConfigContract.ts';
 import { ExitCode } from '../../Interaction/Enum/ExitCode.ts';
 import { TextColor } from '../../Interaction/Enum/TextColor.ts';
 import { TextColorFormat } from '../../Interaction/Format/TextColorFormat.ts';

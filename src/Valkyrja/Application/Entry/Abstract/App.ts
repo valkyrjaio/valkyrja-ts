@@ -6,7 +6,6 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import { Valkyrja } from '../../Kernel/Valkyrja.ts';
 import { Directory } from '../../Directory/Directory.ts';
 import { ContainerServiceProvider } from '../../../Container/Provider/ContainerServiceProvider.ts';
 import { Container } from '../../../Container/Manager/Container.ts';
@@ -23,8 +22,14 @@ import type { ThrowableHandlerContract } from '../../../Throwable/Handler/Contra
 
 let appStartTime: number | undefined;
 
+// TypeScript has no abstract static method, so start() and app() require an entry class that
+// declares getApplication(). The compiler rejects a call on a class that does not.
+type ProtocolApp<T extends ApplicationContract> = typeof App & {
+    getApplication(container: ContainerContract, config: ConfigContract): T;
+};
+
 export abstract class App {
-    static start(config: ConfigContract): ApplicationContract {
+    static start<T extends ApplicationContract>(this: ProtocolApp<T>, config: ConfigContract): T {
         if (config.debugMode) {
             this.defaultExceptionHandler();
         }
@@ -73,17 +78,13 @@ export abstract class App {
         }
     }
 
-    static app(config: ConfigContract): ApplicationContract {
+    static app<T extends ApplicationContract>(this: ProtocolApp<T>, config: ConfigContract): T {
         const container = this.getContainer();
         const app = this.getApplication(container, config);
 
         this.bootstrapServices(app, container, config);
 
         return app;
-    }
-
-    static getApplication(container: ContainerContract, config: ConfigContract): ApplicationContract {
-        return new Valkyrja(container, config);
     }
 
     static bootstrapServices(app: ApplicationContract, container: ContainerContract, config: ConfigContract): void {

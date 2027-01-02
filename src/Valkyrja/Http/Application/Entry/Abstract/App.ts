@@ -27,7 +27,7 @@ import type { ContainerContract } from '../../../../Container/Manager/Contract/C
 import type { ServerRequestContract } from '../../../Message/Request/Contract/ServerRequestContract.ts';
 
 export abstract class App extends AbstractApp {
-    static override getApplication(container: ContainerContract, config: ConfigContract): HttpApplicationContract {
+    static getApplication(container: ContainerContract, config: ConfigContract): HttpApplicationContract {
         return new Valkyrja(container, config);
     }
 

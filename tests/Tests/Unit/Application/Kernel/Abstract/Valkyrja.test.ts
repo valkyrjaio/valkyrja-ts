@@ -9,7 +9,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { Config } from '../../../../../../src/Valkyrja/Application/Data/Config.ts';
-import { Valkyrja } from '../../../../../../src/Valkyrja/Application/Kernel/Valkyrja.ts';
+import { ValkyrjaFixture } from '../../../../Fixtures/Application/Kernel/ValkyrjaFixture.ts';
 import { ApplicationComponentProvider } from '../../../../../../src/Valkyrja/Application/Provider/ApplicationComponentProvider.ts';
 import { CliWithHttpApplicationComponentProvider } from '../../../../../../src/Valkyrja/Application/Provider/CliWithHttpApplicationComponentProvider.ts';
 import { ApplicationProviderCycleException } from '../../../../../../src/Valkyrja/Application/Throwable/Exception/ApplicationProviderCycleException.ts';
@@ -67,13 +67,13 @@ interface KernelInternals {
     httpRouteProviders: unknown[];
 }
 
-const internals = (app: Valkyrja): KernelInternals => app as unknown as KernelInternals;
+const internals = (app: ValkyrjaFixture): KernelInternals => app as unknown as KernelInternals;
 
 describe('Application (Valkyrja kernel)', () => {
     it('does not set the timezone of the process', () => {
         vi.stubEnv('TZ', 'Asia/Tokyo');
 
-        new Valkyrja(new Container(), new Config());
+        new ValkyrjaFixture(new Container(), new Config());
 
         expect(process.env['TZ']).toBe('Asia/Tokyo');
 
@@ -84,7 +84,7 @@ describe('Application (Valkyrja kernel)', () => {
         const config = new Config();
         const container = new Container();
 
-        const application = new Valkyrja(container, config);
+        const application = new ValkyrjaFixture(container, config);
 
         expect(application.getContainer()).toBe(container);
         expect(application.getEnvironment()).toBe(config.environment);
@@ -103,22 +103,23 @@ describe('Application (Valkyrja kernel)', () => {
     it('expands the providers of a custom component provider', () => {
         const config = makeConfig([new CliWithHttpApplicationComponentProvider(), new CliComponentProviderFixture()]);
 
-        const providers = new Valkyrja(new Container(), config).getProviders();
+        const providers = new ValkyrjaFixture(new Container(), config).getProviders();
 
-        // TS lists (no Log/View/Event providers yet): the 6 from CliWithHttp + the two config providers
-        expect(providers).toHaveLength(8);
-        expect(providers[0]).toBeInstanceOf(ContainerComponentProvider);
-        expect(providers[1]).toBeInstanceOf(CliInteractionComponentProvider);
-        expect(providers[2]).toBeInstanceOf(CliMiddlewareComponentProvider);
-        expect(providers[3]).toBeInstanceOf(CliRoutingComponentProvider);
-        expect(providers[4]).toBeInstanceOf(CliServerComponentProvider);
-        expect(providers[5]).toBeInstanceOf(HttpRoutingCliComponentProvider);
-        expect(providers[6]).toBeInstanceOf(CliWithHttpApplicationComponentProvider);
-        expect(providers[7]).toBeInstanceOf(CliComponentProviderFixture);
+        // Each provider follows the providers that it names.
+        expect(providers.map((provider) => provider.constructor)).toEqual([
+            ContainerComponentProvider,
+            CliInteractionComponentProvider,
+            CliMiddlewareComponentProvider,
+            CliRoutingComponentProvider,
+            CliServerComponentProvider,
+            HttpRoutingCliComponentProvider,
+            CliWithHttpApplicationComponentProvider,
+            CliComponentProviderFixture,
+        ]);
     });
 
     it('getProviders expands nested component providers', () => {
-        const application = new Valkyrja(new Container(), makeConfig([new ComponentProviderFixture()]));
+        const application = new ValkyrjaFixture(new Container(), makeConfig([new ComponentProviderFixture()]));
 
         const providers = application.getProviders();
 
@@ -129,7 +130,7 @@ describe('Application (Valkyrja kernel)', () => {
     });
 
     it('getProviders caches its result', () => {
-        const application = new Valkyrja(new Container(), makeConfig([new ComponentProviderFixture()]));
+        const application = new ValkyrjaFixture(new Container(), makeConfig([new ComponentProviderFixture()]));
 
         expect(internals(application).providers).toStrictEqual([]);
 
@@ -151,7 +152,7 @@ describe('Application (Valkyrja kernel)', () => {
         vi.spyOn(provider, 'getEventProviders').mockReturnValue(eventProviders);
         vi.spyOn(provider, 'getHttpProviders').mockReturnValue(httpProviders);
 
-        const application = new Valkyrja(new Container(), makeConfig([provider, provider]));
+        const application = new ValkyrjaFixture(new Container(), makeConfig([provider, provider]));
 
         expect(application.getProviders()).toEqual([provider, provider]);
         expect(application.getCliProviders()).toEqual([...cliProviders, ...cliProviders]);
@@ -161,7 +162,7 @@ describe('Application (Valkyrja kernel)', () => {
     });
 
     it('keeps a provider that two parents name', () => {
-        const application = new Valkyrja(
+        const application = new ValkyrjaFixture(
             new Container(),
             makeConfig([new ComponentProviderFixture(), new ComponentProviderFixture()]),
         );
@@ -170,7 +171,7 @@ describe('Application (Valkyrja kernel)', () => {
     });
 
     it('getProviders throws on each call for a cycle', () => {
-        const application = new Valkyrja(
+        const application = new ValkyrjaFixture(
             new Container(),
             makeConfig([new CliComponentProviderFixture(), new CycleComponentProviderFixture()]),
         );
@@ -188,7 +189,7 @@ describe('Application (Valkyrja kernel)', () => {
     });
 
     it('getContainerProviders collects results from all expanded providers', () => {
-        const application = new Valkyrja(new Container(), makeConfig([new ComponentProviderFixture()]));
+        const application = new ValkyrjaFixture(new Container(), makeConfig([new ComponentProviderFixture()]));
 
         const result = application.getContainerProviders();
 
@@ -200,7 +201,7 @@ describe('Application (Valkyrja kernel)', () => {
     });
 
     it('getContainerProviders caches its result', () => {
-        const application = new Valkyrja(new Container(), makeConfig([new ComponentProviderFixture()]));
+        const application = new ValkyrjaFixture(new Container(), makeConfig([new ComponentProviderFixture()]));
 
         expect(internals(application).serviceProviders).toStrictEqual([]);
 
@@ -212,7 +213,7 @@ describe('Application (Valkyrja kernel)', () => {
     });
 
     it('getEventProviders collects results from all expanded providers', () => {
-        const application = new Valkyrja(new Container(), makeConfig([new EventComponentProviderFixture()]));
+        const application = new ValkyrjaFixture(new Container(), makeConfig([new EventComponentProviderFixture()]));
 
         const result = application.getEventProviders();
 
@@ -221,7 +222,7 @@ describe('Application (Valkyrja kernel)', () => {
     });
 
     it('getEventProviders caches its result', () => {
-        const application = new Valkyrja(new Container(), makeConfig([new EventComponentProviderFixture()]));
+        const application = new ValkyrjaFixture(new Container(), makeConfig([new EventComponentProviderFixture()]));
 
         expect(internals(application).eventProviders).toStrictEqual([]);
 
@@ -233,7 +234,7 @@ describe('Application (Valkyrja kernel)', () => {
     });
 
     it('getCliProviders collects results from all expanded providers', () => {
-        const application = new Valkyrja(new Container(), makeConfig([new CliRouteComponentProviderFixture()]));
+        const application = new ValkyrjaFixture(new Container(), makeConfig([new CliRouteComponentProviderFixture()]));
 
         const result = application.getCliProviders();
 
@@ -242,7 +243,7 @@ describe('Application (Valkyrja kernel)', () => {
     });
 
     it('getCliProviders caches its result', () => {
-        const application = new Valkyrja(new Container(), makeConfig([new CliRouteComponentProviderFixture()]));
+        const application = new ValkyrjaFixture(new Container(), makeConfig([new CliRouteComponentProviderFixture()]));
 
         expect(internals(application).cliRouteProviders).toStrictEqual([]);
 
@@ -254,7 +255,7 @@ describe('Application (Valkyrja kernel)', () => {
     });
 
     it('getHttpProviders collects results from all expanded providers', () => {
-        const application = new Valkyrja(new Container(), makeConfig([new HttpRouteComponentProviderFixture()]));
+        const application = new ValkyrjaFixture(new Container(), makeConfig([new HttpRouteComponentProviderFixture()]));
 
         const result = application.getHttpProviders();
 
@@ -263,7 +264,7 @@ describe('Application (Valkyrja kernel)', () => {
     });
 
     it('getHttpProviders caches its result', () => {
-        const application = new Valkyrja(new Container(), makeConfig([new HttpRouteComponentProviderFixture()]));
+        const application = new ValkyrjaFixture(new Container(), makeConfig([new HttpRouteComponentProviderFixture()]));
 
         expect(internals(application).httpRouteProviders).toStrictEqual([]);
 
@@ -288,7 +289,7 @@ describe('Application (Valkyrja kernel)', () => {
             ],
         );
 
-        const application = new Valkyrja(new Container(), config);
+        const application = new ValkyrjaFixture(new Container(), config);
         application.publishProviderCallbacks();
 
         expect(received).toHaveLength(2);
@@ -297,7 +298,7 @@ describe('Application (Valkyrja kernel)', () => {
     });
 
     it('the provider getters return empty arrays when there are no providers', () => {
-        const application = new Valkyrja(new Container(), makeConfig([]));
+        const application = new ValkyrjaFixture(new Container(), makeConfig([]));
 
         expect(application.getProviders()).toHaveLength(0);
         expect(application.getContainerProviders()).toHaveLength(0);
@@ -307,7 +308,7 @@ describe('Application (Valkyrja kernel)', () => {
     });
 
     it('publishProviderCallbacks with no callbacks does nothing', () => {
-        const application = new Valkyrja(new Container(), makeConfig([], []));
+        const application = new ValkyrjaFixture(new Container(), makeConfig([], []));
 
         expect(() => {
             application.publishProviderCallbacks();

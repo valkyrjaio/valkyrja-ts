@@ -9,9 +9,9 @@
 import { RouteMatchedHandler } from '../Middleware/Handler/RouteMatchedHandler.ts';
 import { RouteNotMatchedHandler } from '../Middleware/Handler/RouteNotMatchedHandler.ts';
 import { RouteDispatchedHandler } from '../Middleware/Handler/RouteDispatchedHandler.ts';
-import { ApplicationServiceId } from '../../../Application/Constant/ApplicationServiceId.ts';
-import type { CliConfigContract } from '../../../Application/Data/Contract/CliConfigContract.ts';
-import type { ApplicationContract } from '../../../Application/Kernel/Contract/ApplicationContract.ts';
+import { CliApplicationServiceId } from '../../Application/Constant/CliApplicationServiceId.ts';
+import type { CliConfigContract } from '../../Application/Data/Contract/CliConfigContract.ts';
+import type { ApplicationContract } from '../../Application/Kernel/Contract/ApplicationContract.ts';
 import type { ContainerContract } from '../../../Container/Manager/Contract/ContainerContract.ts';
 import type { ServiceProviderContract } from '../../../Container/Provider/Contract/ServiceProviderContract.ts';
 import { CliInteractionServiceId } from '../../Interaction/Constant/CliInteractionServiceId.ts';
@@ -79,7 +79,7 @@ export class CliRoutingServiceProvider implements ServiceProviderContract {
 
         container.setSingleton<RouteCollectionContract>(CliRoutingServiceId.RouteCollectionContract, collection);
 
-        const app = container.getSingleton<ApplicationContract>(ApplicationServiceId.ApplicationContract);
+        const app = container.getSingleton<ApplicationContract>(CliApplicationServiceId.ApplicationContract);
 
         if (app.getDebugMode()) {
             CliRoutingServiceProvider.publishData(container);
@@ -105,7 +105,7 @@ export class CliRoutingServiceProvider implements ServiceProviderContract {
 
     static publishData(this: void, container: ContainerContract): void {
         const collection = container.getSingleton<RouteCollectionContract>(CliRoutingServiceId.RouteCollectionContract);
-        const app = container.getSingleton<ApplicationContract>(ApplicationServiceId.ApplicationContract);
+        const app = container.getSingleton<ApplicationContract>(CliApplicationServiceId.ApplicationContract);
 
         const controllers: Array<new (...args: unknown[]) => unknown> = [];
         const routes: RouteContract[] = [];
@@ -129,7 +129,7 @@ export class CliRoutingServiceProvider implements ServiceProviderContract {
     }
 
     static publishRouteMatchedHandler(this: void, container: ContainerContract): void {
-        const config = container.getSingleton<CliConfigContract>(ApplicationServiceId.CliConfigContract);
+        const config = container.getSingleton<CliConfigContract>(CliApplicationServiceId.CliConfigContract);
 
         const handler = new RouteMatchedHandler(container);
 
@@ -139,7 +139,7 @@ export class CliRoutingServiceProvider implements ServiceProviderContract {
     }
 
     static publishRouteNotMatchedHandler(this: void, container: ContainerContract): void {
-        const config = container.getSingleton<CliConfigContract>(ApplicationServiceId.CliConfigContract);
+        const config = container.getSingleton<CliConfigContract>(CliApplicationServiceId.CliConfigContract);
 
         const handler = new RouteNotMatchedHandler(container);
 
@@ -152,7 +152,7 @@ export class CliRoutingServiceProvider implements ServiceProviderContract {
     }
 
     static publishRouteDispatchedHandler(this: void, container: ContainerContract): void {
-        const config = container.getSingleton<CliConfigContract>(ApplicationServiceId.CliConfigContract);
+        const config = container.getSingleton<CliConfigContract>(CliApplicationServiceId.CliConfigContract);
 
         const handler = new RouteDispatchedHandler(container);
 

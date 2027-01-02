@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { ApplicationServiceId } from '../../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
+import { CliApplicationServiceId } from '../../../../../../src/Valkyrja/Cli/Application/Constant/CliApplicationServiceId.ts';
 import { CliInteractionServiceId } from '../../../../../../src/Valkyrja/Cli/Interaction/Constant/CliInteractionServiceId.ts';
 import { Input } from '../../../../../../src/Valkyrja/Cli/Interaction/Input/Input.ts';
 import { OutputFactory } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Factory/OutputFactory.ts';
@@ -29,7 +29,7 @@ import { CliRoutingServiceProvider } from '../../../../../../src/Valkyrja/Cli/Ro
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 import { attachMetadata, methodDecoratorContext } from '../../../../Fixtures/Attribute/DecoratorContextFixture.ts';
 
-import type { ApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
+import type { ApplicationContract } from '../../../../../../src/Valkyrja/Cli/Application/Kernel/Contract/ApplicationContract.ts';
 import type { OutputContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Contract/OutputContract.ts';
 
 const handler = (): OutputContract => new OutputFactory().createOutput();
@@ -94,7 +94,7 @@ describe('CliRoutingServiceProvider', () => {
     it('publishData collects decorator commands from controller classes', () => {
         const container = new Container();
         container.setSingleton(CliRoutingServiceId.RouteCollectionContract, new RouteCollection());
-        container.setSingleton(ApplicationServiceId.ApplicationContract, appWith(true, [], [TestCommand]));
+        container.setSingleton(CliApplicationServiceId.ApplicationContract, appWith(true, [], [TestCommand]));
         container.setSingleton(CliRoutingServiceId.RouteCollectorContract, new AttributeRouteCollector());
 
         CliRoutingServiceProvider.publishData(container);
@@ -126,7 +126,7 @@ describe('CliRoutingServiceProvider', () => {
         const container = new Container();
         container.setSingleton(CliRoutingServiceId.RouteCollectionContract, new RouteCollection());
         container.setSingleton(
-            ApplicationServiceId.ApplicationContract,
+            CliApplicationServiceId.ApplicationContract,
             appWith(false, [new Route('build', 'd', handler)]),
         );
 
@@ -139,7 +139,7 @@ describe('CliRoutingServiceProvider', () => {
     it('publishRouteCollection rebuilds data in debug mode', () => {
         const container = new Container();
         container.setSingleton(
-            ApplicationServiceId.ApplicationContract,
+            CliApplicationServiceId.ApplicationContract,
             appWith(true, [new Route('build', 'd', handler)]),
         );
 
@@ -151,7 +151,7 @@ describe('CliRoutingServiceProvider', () => {
 
     it('publishRouteCollection loads precompiled data outside debug mode', () => {
         const container = new Container();
-        container.setSingleton(ApplicationServiceId.ApplicationContract, appWith(false));
+        container.setSingleton(CliApplicationServiceId.ApplicationContract, appWith(false));
         container.setSingleton(
             CliRoutingServiceId.CliRoutingData,
             new CliRoutingData({ cached: () => new Route('cached', 'd', handler) }),
@@ -181,7 +181,7 @@ describe('CliRoutingServiceProvider', () => {
         ],
     ])('registers the route stage handler singleton', (publish, id, handlerClass) => {
         const container = new Container();
-        container.setSingleton(ApplicationServiceId.CliConfigContract, {
+        container.setSingleton(CliApplicationServiceId.CliConfigContract, {
             routeMatchedMiddleware: [],
             routeNotMatchedMiddleware: [],
             routeDispatchedMiddleware: [],
@@ -195,7 +195,7 @@ describe('CliRoutingServiceProvider', () => {
     it('gives each route stage handler its own middleware from the config', () => {
         const calls: string[] = [];
         const container = new Container();
-        container.setSingleton(ApplicationServiceId.CliConfigContract, {
+        container.setSingleton(CliApplicationServiceId.CliConfigContract, {
             routeMatchedMiddleware: ['matched'],
             routeNotMatchedMiddleware: ['not-matched'],
             routeDispatchedMiddleware: ['dispatched'],

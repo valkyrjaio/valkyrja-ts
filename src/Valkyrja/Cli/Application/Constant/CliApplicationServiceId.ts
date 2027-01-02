@@ -8,4 +8,5 @@
 
 export class CliApplicationServiceId {
     static readonly ApplicationContract = 'Valkyrja.Cli.Application.Kernel.ApplicationContract' as const;
+    static readonly CliConfigContract = 'Valkyrja.Cli.Application.Data.CliConfigContract' as const;
 }

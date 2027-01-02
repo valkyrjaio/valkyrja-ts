@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { CliConfig } from '../../../../../src/Valkyrja/Application/Data/CliConfig.ts';
+import { CliConfig } from '../../../../../../src/Valkyrja/Cli/Application/Data/CliConfig.ts';
 
 describe('CliConfig', () => {
     it('has no default key', () => {

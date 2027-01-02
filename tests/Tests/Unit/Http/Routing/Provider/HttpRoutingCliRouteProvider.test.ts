@@ -8,8 +8,8 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { ApplicationServiceId } from '../../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
-import { CliConfig } from '../../../../../../src/Valkyrja/Application/Data/CliConfig.ts';
+import { CliApplicationServiceId } from '../../../../../../src/Valkyrja/Cli/Application/Constant/CliApplicationServiceId.ts';
+import { CliConfig } from '../../../../../../src/Valkyrja/Cli/Application/Data/CliConfig.ts';
 import { CliInteractionServiceId } from '../../../../../../src/Valkyrja/Cli/Interaction/Constant/CliInteractionServiceId.ts';
 import { CliInteractionConfig } from '../../../../../../src/Valkyrja/Cli/Interaction/Data/CliInteractionConfig.ts';
 import { OutputFactory } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Factory/OutputFactory.ts';
@@ -35,7 +35,7 @@ describe('HttpRoutingCliRouteProvider', () => {
 
     it('listHandler resolves and runs the list command', () => {
         const container = new Container();
-        container.setSingleton(ApplicationServiceId.CliConfigContract, new CliConfig());
+        container.setSingleton(CliApplicationServiceId.CliConfigContract, new CliConfig());
         container.setSingleton(HttpRoutingServiceId.RouteCollectionContract, new RouteCollection());
         container.setSingleton(
             CliInteractionServiceId.OutputFactoryContract,

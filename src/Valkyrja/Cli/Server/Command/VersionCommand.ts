@@ -7,7 +7,7 @@
  */
 
 import { ApplicationInfo } from '../../../Application/Constant/ApplicationInfo.ts';
-import type { CliConfigContract } from '../../../Application/Data/Contract/CliConfigContract.ts';
+import type { CliConfigContract } from '../../Application/Data/Contract/CliConfigContract.ts';
 import type { MessageContract } from '../../Interaction/Message/Contract/MessageContract.ts';
 import { Header } from '../../Interaction/Message/Header.ts';
 import { Message } from '../../Interaction/Message/Message.ts';

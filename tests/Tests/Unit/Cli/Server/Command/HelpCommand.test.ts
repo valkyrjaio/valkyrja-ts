@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { CliConfig } from '../../../../../../src/Valkyrja/Application/Data/CliConfig.ts';
+import { CliConfig } from '../../../../../../src/Valkyrja/Cli/Application/Data/CliConfig.ts';
 import { CliInteractionConfig } from '../../../../../../src/Valkyrja/Cli/Interaction/Data/CliInteractionConfig.ts';
 import { ExitCode } from '../../../../../../src/Valkyrja/Cli/Interaction/Enum/ExitCode.ts';
 import { Message } from '../../../../../../src/Valkyrja/Cli/Interaction/Message/Message.ts';

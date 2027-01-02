@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { CliConfigContract } from '../../../../../../src/Valkyrja/Application/Data/Contract/CliConfigContract.ts';
+import { CliConfigContract } from '../../../../../../../src/Valkyrja/Cli/Application/Data/Contract/CliConfigContract.ts';
 
 describe('CliConfigContract', () => {
     it('instanceOf is true for an object exposing applicationName', () => {

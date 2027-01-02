@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ApplicationInfo } from '../../../../../../src/Valkyrja/Application/Constant/ApplicationInfo.ts';
-import { CliConfig } from '../../../../../../src/Valkyrja/Application/Data/CliConfig.ts';
+import { CliConfig } from '../../../../../../src/Valkyrja/Cli/Application/Data/CliConfig.ts';
 import { CliInteractionConfig } from '../../../../../../src/Valkyrja/Cli/Interaction/Data/CliInteractionConfig.ts';
 import { Option } from '../../../../../../src/Valkyrja/Cli/Interaction/Option/Option.ts';
 import { OutputFactory } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Factory/OutputFactory.ts';

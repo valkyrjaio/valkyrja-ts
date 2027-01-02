@@ -6,57 +6,34 @@ The Cli component runs a command-line application. It parses the argument
 vector, matches a command, runs the command's handler, and writes the messages
 that the handler returned.
 
-The component holds six sub-components:
+The component holds these sub-components:
 
-| Sub-component | Holds                                                                |
-| :------------ | :------------------------------------------------------------------- |
-| `Interaction` | The input, the output, the messages, and the formatters              |
-| `Routing`     | The commands, their parameters, the router, and the route stages     |
-| `Middleware`  | The other middleware stages and their handlers                       |
-| `Server`      | The input handler and the built-in commands                          |
-| `Application` | The CLI application contract and the CLI component provider contract |
-| `Http`        | The contracts for a command that reads the HTTP routes               |
+| Sub-component | Holds                                                                       |
+| :------------ | :-------------------------------------------------------------------------- |
+| `Interaction` | The input, the output, the messages, and the formatters                     |
+| `Routing`     | The commands, their parameters, the router, and the route stages            |
+| `Middleware`  | The other middleware stages and their handlers                              |
+| `Server`      | The input handler and the built-in commands                                 |
+| `Application` | The CLI application, its config, its component provider and its entry point |
 
 ## Entry point
 
-`Cli.run()` boots the application and runs the input handler. See
-[Application](../Application/README.md) for the bootstrap:
+`App.run()` boots the application and runs the input handler:
 
 ```ts
-import { Cli } from '@valkyrjaio/valkyrja/Application/Entry/Cli.ts';
+import { CliConfig } from '@valkyrjaio/valkyrja/Cli/Application/Data/CliConfig.ts';
+import { App } from '@valkyrjaio/valkyrja/Cli/Application/Entry/App.ts';
 
-Cli.run(new CliConfig());
+App.run(new CliConfig());
 ```
 
-`Cli.getInput()` builds the input from `process.argv`. It drops the first
-element, because that element is the interpreter path:
-
-```ts
-return InputFactory.fromGlobals(process.argv.slice(1), config.applicationName, config.defaultCommandName);
-```
+See [The Cli Application](./Application/README.md) for the entry class, and for the
+config with the default command and the middleware lists.
 
 ## Configuration
 
-`CliConfig` implements `CliConfigContract`. Two properties belong to the CLI:
-
-| Property             | Default               | Holds                                            |
-| :------------------- | :-------------------- | :----------------------------------------------- |
-| `applicationName`    | `'valkyrja'`          | The name that the help output prints             |
-| `defaultCommandName` | `CliCommandName.LIST` | The command that runs when the vector names none |
-
-`CliConfig` also carries six middleware lists. Each list holds binding keys:
-
-| List                        | Default                                                                                                        |
-| :-------------------------- | :------------------------------------------------------------------------------------------------------------- |
-| `inputReceivedMiddleware`   | `CheckForHelpOptionsMiddleware`, `CheckForVersionOptionsMiddleware`, `CheckGlobalInteractionOptionsMiddleware` |
-| `routeMatchedMiddleware`    | Empty                                                                                                          |
-| `routeNotMatchedMiddleware` | `CheckCommandForTypoMiddleware`                                                                                |
-| `routeDispatchedMiddleware` | Empty                                                                                                          |
-| `throwableCaughtMiddleware` | `LogThrowableCaughtMiddleware`, `OutputThrowableCaughtMiddleware`                                              |
-| `processExitingMiddleware`  | Empty                                                                                                          |
-
-Warning: `LogThrowableCaughtMiddleware` resolves the logger binding. The
-application binds a logger, or that middleware fails to publish. See
+Warning: `LogThrowableCaughtMiddleware`, a default of `CliConfig`, resolves the logger
+binding. The application binds a logger, or that middleware fails to publish. See
 [Log](../Log/README.md).
 
 ### Interaction config
@@ -628,7 +605,7 @@ version information without the header.
 
 ## Lifecycle
 
-1. `Cli.run()` boots the application.
+1. `App.run()` boots the application.
 2. `InputFactory` builds the input from the argument vector.
 3. The input handler registers the input in the container.
 4. The `InputReceived` stage runs. An output here ends the run.

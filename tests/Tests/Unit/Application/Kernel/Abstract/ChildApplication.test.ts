@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Config } from '../../../../../../src/Valkyrja/Application/Data/Config.ts';
 import { ChildApplication } from '../../../../../../src/Valkyrja/Http/Application/Kernel/ChildApplication.ts';
-import { Valkyrja } from '../../../../../../src/Valkyrja/Application/Kernel/Valkyrja.ts';
+import { ValkyrjaFixture } from '../../../../Fixtures/Application/Kernel/ValkyrjaFixture.ts';
 import { ContainerData } from '../../../../../../src/Valkyrja/Container/Data/ContainerData.ts';
 import { ChildContainer } from '../../../../../../src/Valkyrja/Container/Manager/ChildContainer.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
@@ -22,13 +22,13 @@ const SINGLETON_ID = 'SingletonFixture';
 
 describe('ChildApplication', () => {
     let parentContainer: Container;
-    let parent: Valkyrja;
+    let parent: ValkyrjaFixture;
     let childContainer: ChildContainer;
     let child: ChildApplication;
 
     beforeEach(() => {
         parentContainer = new Container();
-        parent = new Valkyrja(parentContainer, new Config());
+        parent = new ValkyrjaFixture(parentContainer, new Config());
         childContainer = new ChildContainer(parentContainer, new ContainerData());
         child = new ChildApplication(parent, childContainer);
     });
@@ -42,7 +42,7 @@ describe('ChildApplication', () => {
         let received: ApplicationContract | null = null;
 
         const callbackParentContainer = new Container();
-        const callbackParent = new Valkyrja(
+        const callbackParent = new ValkyrjaFixture(
             callbackParentContainer,
             new Config(
                 undefined,

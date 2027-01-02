@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { ApplicationServiceId } from '../../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
+import { CliApplicationServiceId } from '../../../../../../src/Valkyrja/Cli/Application/Constant/CliApplicationServiceId.ts';
 import { Input } from '../../../../../../src/Valkyrja/Cli/Interaction/Input/Input.ts';
 import { Output } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Output.ts';
 import { CliMiddlewareServiceId } from '../../../../../../src/Valkyrja/Cli/Middleware/Constant/CliMiddlewareServiceId.ts';
@@ -24,7 +24,7 @@ import type { ThrowableCaughtHandlerContract } from '../../../../../../src/Valky
 
 function containerWithConfig(): Container {
     const container = new Container();
-    container.setSingleton(ApplicationServiceId.CliConfigContract, {
+    container.setSingleton(CliApplicationServiceId.CliConfigContract, {
         inputReceivedMiddleware: [],
         throwableCaughtMiddleware: [],
         processExitingMiddleware: [],
@@ -67,7 +67,7 @@ describe('CliMiddlewareServiceProvider', () => {
     it('gives each handler its own middleware from the config', () => {
         const calls: string[] = [];
         const container = new Container();
-        container.setSingleton(ApplicationServiceId.CliConfigContract, {
+        container.setSingleton(CliApplicationServiceId.CliConfigContract, {
             inputReceivedMiddleware: ['received'],
             throwableCaughtMiddleware: ['caught'],
             processExitingMiddleware: ['exiting'],
