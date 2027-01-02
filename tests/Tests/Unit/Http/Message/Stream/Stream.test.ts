@@ -16,10 +16,18 @@ import { HttpStreamStreamTellException } from '../../../../../../src/Valkyrja/Ht
 import { HttpStreamUnreadableStreamException } from '../../../../../../src/Valkyrja/Http/Message/Stream/Throwable/Exception/HttpStreamUnreadableStreamException.ts';
 import { HttpStreamUnseekableStreamException } from '../../../../../../src/Valkyrja/Http/Message/Stream/Throwable/Exception/HttpStreamUnseekableStreamException.ts';
 import { HttpStreamUnwritableStreamException } from '../../../../../../src/Valkyrja/Http/Message/Stream/Throwable/Exception/HttpStreamUnwritableStreamException.ts';
+import { VectorBytesFixture } from '../../../../Fixtures/Http/Message/Vector/VectorBytesFixture.ts';
 import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
 import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { VectorStepContract } from '../../../../Fixtures/Vector/Contract/VectorStepContract.ts';
+
+/**
+ * Read the bytes that the arguments of a step name.
+ */
+function readBytes(step: VectorStepContract): VectorStepContract {
+    return step.args === undefined ? step : { ...step, args: step.args.map(VectorBytesFixture.read) };
+}
 
 /**
  * Build the stream that a vector input names, run its steps, and project each result.
@@ -28,9 +36,13 @@ function runStreamVector(input: unknown): unknown[] {
     const { mode, steps } = input as { mode?: string; steps: VectorStepContract[] };
     const stream = mode === undefined ? new Stream() : new Stream('', VectorAssertFixture.getNamedValue(Mode, mode));
 
-    return VectorAssertFixture.runVectorSteps(stream, steps, (call, result): unknown => {
+    return VectorAssertFixture.runVectorSteps(stream, steps.map(readBytes), (call, result): unknown => {
         if (call === 'detach') {
             return result !== null;
+        }
+
+        if (call === 'getBytes') {
+            return VectorBytesFixture.write(result as Uint8Array);
         }
 
         if (call === 'getMetadata') {
@@ -344,6 +356,20 @@ describe('Stream', () => {
 
     it.for(VectorLoaderFixture.provide('http.message.stream.stream.write'))(
         'write: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, runStreamVector);
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.stream.stream.get-bytes'))(
+        'get-bytes: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, runStreamVector);
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.stream.stream.write-bytes'))(
+        'write-bytes: $id',
         async (vectorCase, context) => {
             await VectorAssertFixture.assertVector(vectorCase, context, runStreamVector);
         },
