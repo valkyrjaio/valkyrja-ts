@@ -60,22 +60,25 @@ export class RouteVectorFixture {
             return RouteVectorFixture.createDynamicRoute(route);
         }
 
-        return RouteVectorFixture.withVectorData(new Route(route.path, route.name, RouteVectorFixture.handle), route);
+        return new Route(
+            route.path,
+            route.name,
+            RouteVectorFixture.handle,
+            ...RouteVectorFixture.getRouteArguments(route),
+        );
     }
 
     /**
      * Create the dynamic route that a vector describes.
      */
     static createDynamicRoute(route: RouteVectorContract): DynamicRoute {
-        return RouteVectorFixture.withVectorData(
-            new DynamicRoute(
-                route.path,
-                route.name,
-                route.regex ?? '',
-                RouteVectorFixture.createParameters(route.parameters ?? []),
-                RouteVectorFixture.handle,
-            ),
-            route,
+        return new DynamicRoute(
+            route.path,
+            route.name,
+            route.regex ?? '',
+            RouteVectorFixture.createParameters(route.parameters ?? []),
+            RouteVectorFixture.handle,
+            ...RouteVectorFixture.getRouteArguments(route),
         );
     }
 
@@ -192,55 +195,24 @@ export class RouteVectorFixture {
     }
 
     /**
-     * Add what a vector gives to a route, and leave the rest at the defaults of the route.
+     * Get the last constructor arguments of a route, undefined where the vector leaves the default.
      */
-    private static withVectorData<T extends RouteContract>(route: T, vector: RouteVectorContract): T {
-        if (vector.methods !== undefined) {
-            route = route.withRequestMethods(...RouteVectorFixture.getRequestMethods(vector.methods));
-        }
+    private static getRouteArguments(route: RouteVectorContract) {
+        const middleware = (ids?: string[]) => ids && RouteVectorFixture.getMiddleware(ids);
 
-        if (vector.routeMatchedMiddleware !== undefined) {
-            route = route.withRouteMatchedMiddleware(
-                ...RouteVectorFixture.getMiddleware(vector.routeMatchedMiddleware),
-            );
-        }
-
-        if (vector.routeDispatchedMiddleware !== undefined) {
-            route = route.withRouteDispatchedMiddleware(
-                ...RouteVectorFixture.getMiddleware(vector.routeDispatchedMiddleware),
-            );
-        }
-
-        if (vector.throwableCaughtMiddleware !== undefined) {
-            route = route.withThrowableCaughtMiddleware(
-                ...RouteVectorFixture.getMiddleware(vector.throwableCaughtMiddleware),
-            );
-        }
-
-        if (vector.sendingResponseMiddleware !== undefined) {
-            route = route.withSendingResponseMiddleware(
-                ...RouteVectorFixture.getMiddleware(vector.sendingResponseMiddleware),
-            );
-        }
-
-        if (vector.responseSentMiddleware !== undefined) {
-            route = route.withResponseSentMiddleware(
-                ...RouteVectorFixture.getMiddleware(vector.responseSentMiddleware),
-            );
-        }
-
-        if (vector.requestStruct !== undefined) {
-            route = route.withRequestStruct(
-                VectorAssertFixture.getNamedValue(RouteVectorFixture.requestStructs, vector.requestStruct),
-            );
-        }
-
-        if (vector.responseStruct !== undefined) {
-            route = route.withResponseStruct(
-                VectorAssertFixture.getNamedValue(RouteVectorFixture.responseStructs, vector.responseStruct),
-            );
-        }
-
-        return route;
+        return [
+            route.methods && RouteVectorFixture.getRequestMethods(route.methods),
+            middleware(route.routeMatchedMiddleware),
+            middleware(route.routeDispatchedMiddleware),
+            middleware(route.throwableCaughtMiddleware),
+            middleware(route.sendingResponseMiddleware),
+            middleware(route.responseSentMiddleware),
+            route.requestStruct === undefined
+                ? undefined
+                : VectorAssertFixture.getNamedValue(RouteVectorFixture.requestStructs, route.requestStruct),
+            route.responseStruct === undefined
+                ? undefined
+                : VectorAssertFixture.getNamedValue(RouteVectorFixture.responseStructs, route.responseStruct),
+        ] as const;
     }
 }

@@ -241,10 +241,10 @@ describe('Route', () => {
         'with-request-methods: $id',
         async (vectorCase, context) => {
             await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
-                const { route, methods } = input as { route: RouteVectorContract; methods: RequestMethod[] };
+                const { route, methods } = input as { route: RouteVectorContract; methods: string[] };
 
                 return RouteVectorFixture.createRoute(route)
-                    .withRequestMethods(...methods)
+                    .withRequestMethods(...RouteVectorFixture.getRequestMethods(methods))
                     .getRequestMethods();
             });
         },
@@ -254,10 +254,10 @@ describe('Route', () => {
         'with-added-request-methods: $id',
         async (vectorCase, context) => {
             await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
-                const { route, methods } = input as { route: RouteVectorContract; methods: RequestMethod[] };
+                const { route, methods } = input as { route: RouteVectorContract; methods: string[] };
 
                 return RouteVectorFixture.createRoute(route)
-                    .withAddedRequestMethods(...methods)
+                    .withAddedRequestMethods(...RouteVectorFixture.getRequestMethods(methods))
                     .getRequestMethods();
             });
         },
