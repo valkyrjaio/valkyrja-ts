@@ -6,6 +6,6 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-import { HttpRequestInvalidArgumentException } from './Abstract/HttpRequestInvalidArgumentException.ts';
+import { HttpRequestRuntimeException } from './Abstract/HttpRequestRuntimeException.ts';
 
-export class HttpRequestIncompleteBodyException extends HttpRequestInvalidArgumentException {}
+export class HttpRequestIncompleteBodyException extends HttpRequestRuntimeException {}
