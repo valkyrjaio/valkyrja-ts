@@ -177,6 +177,7 @@ describe('RequestFactory', () => {
         ['*@evil.example/admin?a=1?b', '*@evil.example/admin', 'a=1?b'],
         ['.evil.example/', '.evil.example/', ''],
         [':81/admin', ':81/admin', ''],
+        ['ftp://evil.example/admin?a=1', '/admin', 'a=1'],
     ])('keeps the target `%s` out of the host', (url, path, query) => {
         const headers = { host: 'h.example:8080' };
         const request = RequestFactory.fromNodeRequest(nodeRequest({ method: 'OPTIONS', url, headers }));

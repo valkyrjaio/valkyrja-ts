@@ -121,9 +121,9 @@ export abstract class RequestFactory {
             return uri;
         }
 
-        const [path, query] = [target.replace(/\?.*/s, ''), target.replace(/^[^?]*\??/, '')];
+        const path = MarshalUriFactory.stripHostFromTarget(target);
 
-        return uri.withPath(path).withQuery(query);
+        return uri.withPath(MarshalUriFactory.stripQueryString(path)).withQuery(path.replace(/^[^?]*\??/, ''));
     }
 
     /**
