@@ -6,12 +6,41 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { VectorDefectException } from '@valkyrjaio/ci-forseti/Throwable/Exception/VectorDefectException.ts';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { Directory } from '../../../../../src/Valkyrja/Application/Directory/Directory.ts';
+import { VectorAssertFixture } from '../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 const BASE_PATH = '/base/path';
 const SUB_PATH = '/sub/path';
+
+/**
+ * Call a path operation with the base path, the segments and the path of a vector.
+ */
+function callWithInput(input: unknown, call: (path?: string) => string): string {
+    const { basePath, segments, path } = input as {
+        basePath?: string;
+        segments?: Record<string, string>;
+        path: string | null;
+    };
+    const original = Object.fromEntries(Object.entries(Directory));
+
+    for (const name of Object.keys(segments ?? {})) {
+        if (!Object.hasOwn(Directory, name)) {
+            throw new VectorDefectException(`The directory has no segment \`${name}\``);
+        }
+    }
+
+    Object.assign(Directory, segments, basePath === undefined ? {} : { basePath });
+
+    try {
+        return path === null ? call() : call(path);
+    } finally {
+        Object.assign(Directory, original);
+    }
+}
 
 describe('Directory', () => {
     let originalBasePath: string;
@@ -58,4 +87,103 @@ describe('Directory', () => {
             `${BASE_PATH}/storage/framework/cache${SUB_PATH}`,
         );
     });
+
+    it.for(VectorLoaderFixture.provide('application.directory.directory.app-path'))(
+        'app-path: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                callWithInput(input, (path) => Directory.appDirectory(path)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.directory.directory.base-path'))(
+        'base-path: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                callWithInput(input, (path) => Directory.baseDirectory(path)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.directory.directory.data-path'))(
+        'data-path: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                callWithInput(input, (path) => Directory.dataDirectory(path)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.directory.directory.framework-storage-cache-path'))(
+        'framework-storage-cache-path: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                callWithInput(input, (path) => Directory.frameworkStorageCacheDirectory(path)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.directory.directory.framework-storage-path'))(
+        'framework-storage-path: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                callWithInput(input, (path) => Directory.frameworkStorageDirectory(path)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.directory.directory.logs-storage-path'))(
+        'logs-storage-path: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                callWithInput(input, (path) => Directory.logsStorageDirectory(path)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.directory.directory.path'))(
+        'path: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                callWithInput(input, (path) => Directory.path(path)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.directory.directory.public-path'))(
+        'public-path: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                callWithInput(input, (path) => Directory.publicDirectory(path)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.directory.directory.resources-path'))(
+        'resources-path: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                callWithInput(input, (path) => Directory.resourcesDirectory(path)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.directory.directory.src-path'))(
+        'src-path: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                callWithInput(input, (path) => Directory.srcDirectory(path)),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('application.directory.directory.storage-path'))(
+        'storage-path: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                callWithInput(input, (path) => Directory.storageDirectory(path)),
+            );
+        },
+    );
 });

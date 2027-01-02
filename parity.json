@@ -1,5 +1,33 @@
 {
     "vectors": "8895c75ee6b6aa4a35955b52126bbc091385dde7",
     "components": ["container", "event"],
-    "adapters": {}
+    "adapters": {},
+    "unbuiltProviders": [
+        "grpc-application",
+        "queue-application",
+        "http-client",
+        "cli-http",
+        "grpc-middleware",
+        "grpc-routing",
+        "grpc-server",
+        "queue-message",
+        "queue-client",
+        "queue-middleware",
+        "queue-routing",
+        "queue-server",
+        "type",
+        "log",
+        "cache",
+        "session",
+        "filesystem",
+        "crypt",
+        "jwt",
+        "mail",
+        "sms",
+        "broadcast",
+        "view",
+        "auth",
+        "orm",
+        "api"
+    ]
 }
