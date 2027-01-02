@@ -359,9 +359,16 @@ when it is not an object or an array, and when it nests more than 512 levels.
 
 A client can send the full address in the request line, as in
 `GET http://example.com/users`. The uri of the request then takes its host from
-that address, and not from the `Host` header. It keeps the scheme of the
-connection. An address without a host throws
-`HttpUriInvalidFromStringException`.
+that address, and the same host replaces the `Host` header of the request. The uri
+keeps the scheme of the connection, and it holds no user information of the address.
+An address without a host throws `HttpUriInvalidFromStringException`:
+
+```ts
+// GET http://shop.example/cart
+// Host: other.example
+request.getUri().getHost(); // 'shop.example'
+request.getHeaders().getHeaderLine('Host'); // 'shop.example'
+```
 
 A host that is not a name or an IP literal with an optional port throws the same
 exception, for example a `Host` header such as `a b`, `a/b` or `user@a`. An empty
@@ -392,7 +399,8 @@ const uri = MarshalUriFactory.marshalUriFromServer({ REQUEST_URI: '/users', QUER
 uri.toString(); // 'http://example.com:8080/users?page=2'
 ```
 
-The `Host` header wins over `SERVER_NAME` and `SERVER_PORT`, and a `Host` header that
+The host of a full address in `REQUEST_URI` wins over the `Host` header. The `Host`
+header wins over `SERVER_NAME` and `SERVER_PORT`, and a `Host` header that
 is not valid throws, as above. The scheme is `https` when `HTTPS` is set to any value
 but `off`, or when the `X-Forwarded-Proto` header is `https`.
 

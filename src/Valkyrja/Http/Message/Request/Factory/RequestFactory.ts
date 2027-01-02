@@ -7,6 +7,7 @@
  */
 
 import type { ProtocolVersion } from '../../Enum/ProtocolVersion.ts';
+import type { UriContract } from '../../Uri/Contract/UriContract.ts';
 import type { IncomingMessage } from 'node:http';
 import { ServerRequest } from '../ServerRequest.ts';
 import { ParsedRequestBody } from '../Data/ParsedRequestBody.ts';
@@ -61,7 +62,11 @@ export abstract class RequestFactory {
         body: Uint8Array = new Uint8Array(),
         parsedBody: ParsedRequestBody = new ParsedRequestBody(),
     ): ServerRequest {
-        const rawHeaders = req.headers;
+        const uri = this.getRequestUri(req);
+        const host = MarshalUriFactory.getHostFromFullUriTarget(req.url ?? '');
+
+        // RFC 9112, section 3.2.2: the host of a full uri target replaces the Host header
+        const rawHeaders = host === undefined ? req.headers : { ...req.headers, host };
         const headers: Header[] = [];
 
         for (const [name, value] of Object.entries(rawHeaders)) {
@@ -73,9 +78,6 @@ export abstract class RequestFactory {
         }
 
         const headerCollection = new HeaderCollection(...headers);
-
-        const address = this.getRequestAddress(req);
-        const uri = UriFactory.fromString(address);
 
         const cookieHeader = rawHeaders.cookie ?? '';
         const cookies = cookieHeader ? CookieFactory.parseCookieHeader(cookieHeader) : {};
@@ -109,33 +111,50 @@ export abstract class RequestFactory {
     }
 
     /**
+     * Get the uri of a request.
+     */
+    protected static getRequestUri(req: IncomingMessage): UriContract {
+        const uri = UriFactory.fromString(this.getRequestAddress(req));
+        const target = req.url ?? '/';
+
+        if (!this.isOtherTarget(req, target)) {
+            return uri;
+        }
+
+        const path = MarshalUriFactory.stripHostFromTarget(target);
+
+        return uri.withPath(MarshalUriFactory.stripQueryString(path)).withQuery(path.replace(/^[^?]*\??/, ''));
+    }
+
+    /**
+     * Determine whether a target is no path, no full uri, and no host, such as the `*` of `OPTIONS *`.
+     */
+    protected static isOtherTarget(req: IncomingMessage, target: string): boolean {
+        return !/^(?:\/|https?:\/\/|$)/i.test(target) && req.method !== (RequestMethod.CONNECT as string);
+    }
+
+    /**
      * Get the full address that a request names.
      */
     protected static getRequestAddress(req: IncomingMessage): string {
-        const host = req.headers.host || 'localhost';
+        // A request line can hold the full address. Its scheme is only a claim of the client.
         const scheme = (req.socket as { encrypted?: boolean }).encrypted ? 'https' : 'http';
-        const rawUrl = req.url ?? '/';
-
-        // A request line can hold the full address. Its host wins over the Host header, but its
-        // scheme is only a claim of the client.
-        const target = rawUrl.replace(/^https?:\/\//i, '');
+        const target = req.url ?? '/';
+        const targetHost = MarshalUriFactory.getHostFromFullUriTarget(target);
 
         // The target of a CONNECT request is a host and a port, and no path
-        const hasHost = target !== rawUrl || req.method === (RequestMethod.CONNECT as string);
+        const isHost = req.method === (RequestMethod.CONNECT as string) && targetHost === undefined;
+        const host = targetHost ?? (isHost ? target : req.headers.host || 'localhost');
 
         // The uri percent-encodes the other characters of a host, so a host that is not valid stops here
-        const authority = hasHost
-            ? target
-                  .split(/[/?#]/, 1)
-                  .join('')
-                  .replace(/^[^@\\]*@/, '')
-            : host;
-
-        if (!MarshalUriFactory.HOST.test(authority)) {
-            throw new HttpUriInvalidFromStringException(`Invalid host \`${authority}\` provided`);
+        if (!MarshalUriFactory.HOST.test(host)) {
+            throw new HttpUriInvalidFromStringException(`Invalid host \`${host}\` provided`);
         }
 
-        return `${scheme}://${hasHost ? target : host + rawUrl}`;
+        // Any other target would become a part of the host here
+        const hasPath = !isHost && !this.isOtherTarget(req, target);
+
+        return `${scheme}://${host}${hasPath ? MarshalUriFactory.stripHostFromTarget(target) : ''}`;
     }
 
     protected static getProtocolVersion(httpVersion: string): ProtocolVersion {

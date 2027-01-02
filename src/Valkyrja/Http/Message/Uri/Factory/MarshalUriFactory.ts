@@ -50,7 +50,8 @@ export abstract class MarshalUriFactory {
         server: Record<string, string>,
         headers: Record<string, HeaderContract>,
     ): void {
-        const host = this.getHeader('host', headers);
+        // RFC 9112, section 3.2.2: the host of a full uri target replaces the Host header
+        const host = this.getHostFromFullUriTarget(server.REQUEST_URI ?? '') || this.getHeader('host', headers);
 
         if (host !== '') {
             this.marshalHostAndPortFromHeader(accumulator, host);
@@ -82,10 +83,29 @@ export abstract class MarshalUriFactory {
         const requestUri = server.HTTP_X_REWRITE_URL || server.HTTP_X_ORIGINAL_URL || server.REQUEST_URI;
 
         if (requestUri) {
-            return requestUri.replace(/^[^/:]+:\/\/[^/]+/, '');
+            return this.stripHostFromTarget(requestUri);
         }
 
         return server.ORIG_PATH_INFO || '/';
+    }
+
+    /**
+     * Get the host, with its port, from a request target that is a full uri, or undefined for any other target.
+     */
+    static getHostFromFullUriTarget(target: string): string | undefined {
+        const [, authority] = /^https?:\/\/([^/?#]*)/i.exec(target) ?? [];
+
+        return authority?.replace(/^[^@\\]*@/, '');
+    }
+
+    /**
+     * Strip the scheme and the host from a request target that is a full uri.
+     */
+    static stripHostFromTarget(target: string): string {
+        const path = target.replace(/^[^/:]+:\/\/[^/?#]+/, '');
+
+        // RFC 9110, section 4.2.3: an empty path is equal to the root path
+        return path === target || path.startsWith('/') ? path : `/${path}`;
     }
 
     /**
