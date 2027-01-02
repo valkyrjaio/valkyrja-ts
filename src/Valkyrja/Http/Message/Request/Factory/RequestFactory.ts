@@ -6,6 +6,7 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import type { ProtocolVersion } from '../../Enum/ProtocolVersion.ts';
 import type { IncomingMessage } from 'node:http';
 import { ServerRequest } from '../ServerRequest.ts';
 import { JsonServerRequest } from '../JsonServerRequest.ts';
@@ -20,7 +21,7 @@ import { ParsedBodyParamCollection } from '../../Param/ParsedBodyParamCollection
 import { ParsedJsonParamCollection } from '../../Param/ParsedJsonParamCollection.ts';
 import { UploadedFileCollection } from '../../File/Collection/UploadedFileCollection.ts';
 import { CookieFactory } from '../../Header/Factory/CookieFactory.ts';
-import { ProtocolVersion } from '../../Enum/ProtocolVersion.ts';
+import { protocolVersionFrom } from '../../Enum/ProtocolVersion.ts';
 import { RequestMethod, requestMethodFrom } from '../../Enum/RequestMethod.ts';
 import { Stream } from '../../Stream/Stream.ts';
 import { MarshalUriFactory } from '../../Uri/Factory/MarshalUriFactory.ts';
@@ -110,28 +111,21 @@ export abstract class RequestFactory {
         // scheme is only a claim of the client.
         const target = rawUrl.replace(/^https?:\/\//i, '');
 
+        // The target of a CONNECT request is a host and a port, and no path
+        const hasHost = target !== rawUrl || req.method === (RequestMethod.CONNECT as string);
+
         // The uri percent-encodes the other characters of a host, so a host that is not valid stops here
-        const authority = target === rawUrl ? host : target.replace(/[/?#].*$/s, '').replace(/^[^@\\]*@/, '');
+        const authority = hasHost ? target.replace(/[/?#].*$/s, '').replace(/^[^@\\]*@/, '') : host;
 
         if (!MarshalUriFactory.HOST.test(authority)) {
             throw new HttpUriInvalidFromStringException(`Invalid host \`${authority}\` provided`);
         }
 
-        return `${scheme}://${target === rawUrl ? host + rawUrl : target}`;
+        return `${scheme}://${hasHost ? target : host + rawUrl}`;
     }
 
     protected static getProtocolVersion(httpVersion: string): ProtocolVersion {
-        switch (httpVersion) {
-            case '1.0':
-                return ProtocolVersion.V1;
-            case '2':
-            case '2.0':
-                return ProtocolVersion.V2;
-            case '3':
-            case '3.0':
-                return ProtocolVersion.V3;
-            default:
-                return ProtocolVersion.V1_1;
-        }
+        // RFC 9110, section 2.5: the minor version 0 of HTTP/2 and HTTP/3 is implied
+        return protocolVersionFrom(httpVersion.replace(/^([23])\.0$/, '$1'));
     }
 }
