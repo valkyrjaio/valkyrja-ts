@@ -6,15 +6,18 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { VectorDefectException } from '@valkyrjaio/ci-forseti/Throwable/Exception/VectorDefectException.ts';
+import { VectorInput } from '@valkyrjaio/ci-forseti/Vector/VectorInput.ts';
+
 import { ContainerData } from '../../../../../src/Valkyrja/Container/Data/ContainerData.ts';
 import { ChildContainer } from '../../../../../src/Valkyrja/Container/Manager/ChildContainer.ts';
 import { Container } from '../../../../../src/Valkyrja/Container/Manager/Container.ts';
 
 import { VectorAssertFixture } from '../../Vector/VectorAssertFixture.ts';
-import { VectorConsumerExceptionFixture } from '../../Vector/VectorConsumerExceptionFixture.ts';
 import { LabeledObjectFixture } from './LabeledObjectFixture.ts';
 import { PublishersProviderFixture } from './PublishersProviderFixture.ts';
 
+import type { VectorStep } from '@valkyrjaio/ci-forseti/Vector/Data/VectorStep.ts';
 import type { ContainerContract } from '../../../../../src/Valkyrja/Container/Manager/Contract/ContainerContract.ts';
 import type { ContainerVectorDataContract } from './Contract/ContainerVectorDataContract.ts';
 import type { ContainerVectorFactoryContract } from './Contract/ContainerVectorFactoryContract.ts';
@@ -34,68 +37,32 @@ export class ContainerStepRunnerFixture {
     private readonly caseObjects = new Map<string, LabeledObjectFixture>();
 
     /**
-     * The result of each step before its projection, for `same`.
-     */
-    private readonly results: unknown[] = [];
-
-    /**
      * Run the steps of one case, and return the projected result of each step.
      */
-    static run(input: unknown): unknown[] {
-        const { steps } = input as { steps: ContainerVectorStepContract[] };
+    static async run(input: unknown): Promise<unknown[]> {
+        const runner = new ContainerStepRunnerFixture();
 
-        return VectorAssertFixture.runVectorSteps(
-            new ContainerStepRunnerFixture(),
-            steps.map((step) => ({ call: 'runStep', args: [step] })),
+        return await VectorAssertFixture.runner.runSteps(
+            VectorInput.map(input)['steps'],
+            (step) => runner.call(step, () => runner.getContainer(step.on ?? ContainerStepRunnerFixture.FIRST)),
+            (step, result) => runner.project(step.call, result),
         );
-    }
-
-    /**
-     * Run one step of the case, and project its result.
-     */
-    runStep(step: ContainerVectorStepContract): unknown {
-        const result = this.callOrCatch(step, () => this.getContainer(step.on ?? ContainerStepRunnerFixture.FIRST));
-
-        this.results.push(result);
-
-        return step.catches === true ? result : this.project(step.call, result);
     }
 
     /**
      * Run the nested steps of a factory or a publisher on the container that it receives.
      */
-    private runNested(container: ContainerContract, steps: ContainerVectorStepContract[]): void {
-        for (const step of steps) {
-            this.callOrCatch(step, () => (step.on === undefined ? container : this.getContainer(step.on)));
-        }
-    }
-
-    /**
-     * Call the method that a step names, and give the name of the throwable when the step catches it.
-     */
-    private callOrCatch(step: ContainerVectorStepContract, getContainer: () => ContainerContract): unknown {
-        if (step.catches !== true) {
-            return this.call(step, getContainer);
-        }
-
-        try {
-            this.call(step, getContainer);
-        } catch (throwable: unknown) {
-            if (throwable instanceof VectorConsumerExceptionFixture) {
-                throw throwable;
-            }
-
-            return (throwable as object).constructor.name;
-        }
-
-        return null;
+    private runNested(container: ContainerContract, steps: unknown): void {
+        VectorAssertFixture.runner.runNestedStepsSync(steps, (step) =>
+            this.call(step, () => (step.on === null ? container : this.getContainer(step.on))),
+        );
     }
 
     /**
      * Call the method that a step names, with each described argument in the form that the container takes.
      */
-    private call(step: ContainerVectorStepContract, getContainer: () => ContainerContract): unknown {
-        const [first, second] = step.args ?? [];
+    private call(step: VectorStep, getContainer: () => ContainerContract): unknown {
+        const [first, second] = step.args;
         const id = first as string;
 
         switch (step.call) {
@@ -105,8 +72,6 @@ export class ContainerStepRunnerFixture {
                 this.createChild(getContainer(), id, (second as { snapshot: boolean }).snapshot);
 
                 return null;
-            case 'same':
-                return this.results[first as number] === this.results[second as number];
             case 'bind':
                 return getContainer().bind(id, this.getFactory(id, second));
             case 'bindSingleton':
@@ -125,7 +90,7 @@ export class ContainerStepRunnerFixture {
 
                 return null;
             default:
-                return VectorAssertFixture.runVectorSteps(getContainer(), [step])[0];
+                return VectorAssertFixture.callVectorStep(getContainer(), step);
         }
     }
 
@@ -140,7 +105,7 @@ export class ContainerStepRunnerFixture {
         }
 
         if (name !== ContainerStepRunnerFixture.FIRST) {
-            throw new VectorConsumerExceptionFixture(`No step created the container \`${name}\``);
+            throw new VectorDefectException(`No step created the container \`${name}\``);
         }
 
         const first = new Container();
@@ -236,7 +201,7 @@ export class ContainerStepRunnerFixture {
             };
         }
 
-        return /^(get|has$|is|same$)/.test(call) ? (result ?? null) : null;
+        return /^(get|has$|is)/.test(call) ? (result ?? null) : null;
     }
 
     /**

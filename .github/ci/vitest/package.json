@@ -6,6 +6,7 @@
     "coverage": "vitest run --coverage"
   },
   "devDependencies": {
+    "@valkyrjaio/ci-forseti": "github:valkyrjaio/ci-forseti-ts#89c8eef310398ae2e7f52126c4275814a5c565f0",
     "@vitest/coverage-v8": "^4.1.12",
     "vitest": "^4.1.12"
   }

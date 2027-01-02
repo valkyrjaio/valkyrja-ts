@@ -6,6 +6,8 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { VectorDefectException } from '@valkyrjaio/ci-forseti/Throwable/Exception/VectorDefectException.ts';
+
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 import { requestMethodFrom } from '../../../../../../src/Valkyrja/Http/Message/Enum/RequestMethod.ts';
 import { Response } from '../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
@@ -18,7 +20,6 @@ import { Processor } from '../../../../../../src/Valkyrja/Http/Routing/Processor
 import { Cast } from '../../../../../../src/Valkyrja/Type/Data/Cast.ts';
 import { IntTypeFixture } from '../../../Type/IntTypeFixture.ts';
 import { VectorAssertFixture } from '../../../Vector/VectorAssertFixture.ts';
-import { VectorConsumerExceptionFixture } from '../../../Vector/VectorConsumerExceptionFixture.ts';
 import { FirstMiddlewareFixture } from './FirstMiddlewareFixture.ts';
 import { QueryRequestStructFixture } from './QueryRequestStructFixture.ts';
 import { ResponseStructFixture } from './ResponseStructFixture.ts';
@@ -160,7 +161,7 @@ export class RouteVectorFixture {
         const name = Object.entries(Regex).find(([, pattern]) => pattern === regex)?.[0];
 
         if (name === undefined) {
-            throw new VectorConsumerExceptionFixture(`No \`Regex\` constant holds the pattern \`${regex}\``);
+            throw new VectorDefectException(`No \`Regex\` constant holds the pattern \`${regex}\``);
         }
 
         return name;

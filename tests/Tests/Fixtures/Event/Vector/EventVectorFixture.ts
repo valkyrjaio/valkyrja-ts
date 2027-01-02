@@ -6,11 +6,12 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { VectorDefectException } from '@valkyrjaio/ci-forseti/Throwable/Exception/VectorDefectException.ts';
+
 import { EventContract } from '../../../../../src/Valkyrja/Event/Contract/EventContract.ts';
 import { DispatchCollectableEventContract } from '../../../../../src/Valkyrja/Event/Contract/DispatchCollectableEventContract.ts';
 import { Listener } from '../../../../../src/Valkyrja/Event/Data/Listener.ts';
 
-import { VectorConsumerExceptionFixture } from '../../Vector/VectorConsumerExceptionFixture.ts';
 import { CollectableVectorEventFixture } from './CollectableVectorEventFixture.ts';
 import { StoppableVectorEventFixture } from './StoppableVectorEventFixture.ts';
 import { VectorEventFixture } from './VectorEventFixture.ts';
@@ -43,7 +44,7 @@ export class EventVectorFixture {
             case 'not-an-event':
                 return {};
             default:
-                throw new VectorConsumerExceptionFixture(`No event has the id \`${id}\``);
+                throw new VectorDefectException(`No event has the id \`${id}\``);
         }
     }
 
@@ -54,7 +55,7 @@ export class EventVectorFixture {
         const event = EventVectorFixture.create(id);
 
         if (!EventContract.instanceOf(event)) {
-            throw new VectorConsumerExceptionFixture(`The id \`${id}\` names no event`);
+            throw new VectorDefectException(`The id \`${id}\` names no event`);
         }
 
         return event;

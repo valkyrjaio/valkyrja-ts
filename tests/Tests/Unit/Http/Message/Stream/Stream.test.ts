@@ -32,11 +32,11 @@ function readBytes(step: VectorStepContract): VectorStepContract {
 /**
  * Build the stream that a vector input names, run its steps, and project each result.
  */
-function runStreamVector(input: unknown): unknown[] {
+async function runStreamVector(input: unknown): Promise<unknown[]> {
     const { mode, steps } = input as { mode?: string; steps: VectorStepContract[] };
     const stream = mode === undefined ? new Stream() : new Stream('', VectorAssertFixture.getNamedValue(Mode, mode));
 
-    return VectorAssertFixture.runVectorSteps(stream, steps.map(readBytes), (call, result): unknown => {
+    return await VectorAssertFixture.runVectorSteps(stream, steps.map(readBytes), (call, result): unknown => {
         if (call === 'detach') {
             return result !== null;
         }

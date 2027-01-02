@@ -6,6 +6,9 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { VectorDefectException } from '@valkyrjaio/ci-forseti/Throwable/Exception/VectorDefectException.ts';
+import { VectorFailureException } from '@valkyrjaio/ci-forseti/Throwable/Exception/VectorFailureException.ts';
+
 import { Argument } from '../../../../../src/Valkyrja/Cli/Interaction/Argument/Argument.ts';
 import { BackgroundColor } from '../../../../../src/Valkyrja/Cli/Interaction/Enum/BackgroundColor.ts';
 import { ExitCode } from '../../../../../src/Valkyrja/Cli/Interaction/Enum/ExitCode.ts';
@@ -25,8 +28,6 @@ import { Option } from '../../../../../src/Valkyrja/Cli/Interaction/Option/Optio
 import { OutputContract } from '../../../../../src/Valkyrja/Cli/Interaction/Output/Contract/OutputContract.ts';
 
 import { VectorAssertFixture } from '../../Vector/VectorAssertFixture.ts';
-import { VectorConsumerExceptionFixture } from '../../Vector/VectorConsumerExceptionFixture.ts';
-import { VectorOperationExceptionFixture } from '../../Vector/VectorOperationExceptionFixture.ts';
 
 import type { ArgumentContract } from '../../../../../src/Valkyrja/Cli/Interaction/Argument/Contract/ArgumentContract.ts';
 import type { FormatContract } from '../../../../../src/Valkyrja/Cli/Interaction/Format/Contract/FormatContract.ts';
@@ -66,7 +67,7 @@ export class InteractionVectorFixture {
             return new Format(format.setCode, format.unsetCode);
         }
 
-        throw new VectorConsumerExceptionFixture('The vector describes no known format');
+        throw new VectorDefectException('The vector describes no known format');
     }
 
     /**
@@ -171,7 +172,7 @@ export class InteractionVectorFixture {
      */
     static requireInput(input: unknown): InputContract {
         if (!InputContract.instanceOf(input)) {
-            throw new VectorOperationExceptionFixture('The operation returned a value that is not an input');
+            throw new VectorFailureException('The operation returned a value that is not an input');
         }
 
         return input;
@@ -182,7 +183,7 @@ export class InteractionVectorFixture {
      */
     static requireOutput(output: unknown): OutputContract {
         if (!OutputContract.instanceOf(output)) {
-            throw new VectorOperationExceptionFixture('The operation returned a value that is not an output');
+            throw new VectorFailureException('The operation returned a value that is not an output');
         }
 
         return output;

@@ -6,6 +6,7 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { VectorRunner } from '@valkyrjaio/ci-forseti/Vector/VectorRunner.ts';
 import { describe, expect, it } from 'vitest';
 
 import { RequestMethod } from '../../../../../../src/Valkyrja/Http/Message/Enum/RequestMethod.ts';
@@ -327,13 +328,10 @@ describe('RouteCollection', () => {
     it.for(VectorLoaderFixture.provide('http.routing.collection.route-collection.get-all'))(
         'get-all: $id',
         async (vectorCase, context) => {
-            // The case compares the names as a set
-            const sorted = (vectorCase.expect as string[]).toSorted();
-
-            await VectorAssertFixture.assertVector({ ...vectorCase, expect: sorted }, context, (input) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
                 const { routes, method } = input as { routes: RouteVectorContract[]; method: RequestMethod };
 
-                return Object.keys(RouteVectorFixture.createCollection(routes).getAll(method)).toSorted();
+                return VectorRunner.anyOrder(Object.keys(RouteVectorFixture.createCollection(routes).getAll(method)));
             });
         },
     );

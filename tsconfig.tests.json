@@ -8,6 +8,9 @@
         "rootDir": ".",
         "types": ["node"],
         "paths": {
+            "@valkyrjaio/ci-forseti/*.ts": [
+                "./.github/ci/typescript/node_modules/@valkyrjaio/ci-forseti/dist/Forseti/*.d.ts"
+            ],
             "vitest": ["./.github/ci/typescript/node_modules/vitest/dist/index.d.ts"]
         }
     },

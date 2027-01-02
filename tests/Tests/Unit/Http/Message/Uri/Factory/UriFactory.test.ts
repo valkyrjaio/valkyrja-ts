@@ -6,6 +6,7 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { VectorDefectException } from '@valkyrjaio/ci-forseti/Throwable/Exception/VectorDefectException.ts';
 import { describe, expect, it } from 'vitest';
 
 import { Scheme } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Enum/Scheme.ts';
@@ -16,7 +17,6 @@ import { HttpUriInvalidPathException } from '../../../../../../../src/Valkyrja/H
 import { HttpUriInvalidPortException } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Throwable/Exception/HttpUriInvalidPortException.ts';
 import { HttpUriInvalidQueryException } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Throwable/Exception/HttpUriInvalidQueryException.ts';
 import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
-import { VectorConsumerExceptionFixture } from '../../../../../Fixtures/Vector/VectorConsumerExceptionFixture.ts';
 import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 describe('UriFactory', () => {
@@ -273,7 +273,7 @@ function toScheme(value: unknown): Scheme {
     const scheme = Object.values(Scheme).find((candidate: Scheme): boolean => candidate === value);
 
     if (scheme === undefined) {
-        throw new VectorConsumerExceptionFixture(`No Scheme case holds \`${String(value)}\``);
+        throw new VectorDefectException(`No Scheme case holds \`${String(value)}\``);
     }
 
     return scheme;
