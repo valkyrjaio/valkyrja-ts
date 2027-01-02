@@ -409,7 +409,7 @@ your own code builds the request:
 
 ```ts
 // Before
-const request = RequestFactory.fromNodeRequest(nodeRequest, body);
+const request = RequestFactory.fromNodeRequest(nodeRequest);
 
 // After
 let request: ServerRequestContract;
