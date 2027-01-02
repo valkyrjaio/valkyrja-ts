@@ -17,6 +17,7 @@ import { CookieParamCollection } from '../../../../../../src/Valkyrja/Http/Messa
 import { ParsedBodyParamCollection } from '../../../../../../src/Valkyrja/Http/Message/Param/ParsedBodyParamCollection.ts';
 import { QueryParamCollection } from '../../../../../../src/Valkyrja/Http/Message/Param/QueryParamCollection.ts';
 import { ServerParamCollection } from '../../../../../../src/Valkyrja/Http/Message/Param/ServerParamCollection.ts';
+import { HttpMessageInvalidProtocolVersionException } from '../../../../../../src/Valkyrja/Http/Message/Throwable/Exception/HttpMessageInvalidProtocolVersionException.ts';
 import { RequestFactory } from '../../../../../../src/Valkyrja/Http/Message/Request/Factory/RequestFactory.ts';
 import { ServerRequest } from '../../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
 import { Stream } from '../../../../../../src/Valkyrja/Http/Message/Stream/Stream.ts';
@@ -27,7 +28,7 @@ import { NodeRequestFixture } from '../../../../Fixtures/Http/Message/Request/No
 /** Every method the RequestMethod enum defines. */
 const requestMethods: Array<[RequestMethod]> = Object.values(RequestMethod).map((method) => [method]);
 
-/** Every http version spelling the factory maps, plus the fallback. */
+/** Every http version spelling the factory maps. */
 const protocolVersions: Array<[string, ProtocolVersion]> = [
     ['1.0', ProtocolVersion.V1],
     ['1.1', ProtocolVersion.V1_1],
@@ -35,7 +36,6 @@ const protocolVersions: Array<[string, ProtocolVersion]> = [
     ['2.0', ProtocolVersion.V2],
     ['3', ProtocolVersion.V3],
     ['3.0', ProtocolVersion.V3],
-    ['0.9', ProtocolVersion.V1_1],
 ];
 
 /** Request-target shapes, as spelled in the raw node request url. */
@@ -55,7 +55,9 @@ const requestTargets: Array<[string, string]> = [
  */
 describe('Request mapping (functional)', () => {
     it.each(allRequestMethods())('maps the %s method from the raw request', (method) => {
-        const request = RequestFactory.fromNodeRequest(NodeRequestFixture.make({ method }));
+        // The target of a CONNECT request is a host and a port
+        const url = method === RequestMethod.CONNECT ? 'example.com:443' : '/';
+        const request = RequestFactory.fromNodeRequest(NodeRequestFixture.make({ method, url }));
 
         expect(request.getMethod()).toBe(method);
     });
@@ -72,6 +74,12 @@ describe('Request mapping (functional)', () => {
         const request = RequestFactory.fromNodeRequest(NodeRequestFixture.make({ httpVersion }));
 
         expect(request.getProtocolVersion()).toBe(expected);
+    });
+
+    it.each(['0.9', '2.1', ''])('rejects the http version "%s", which does not exist', (httpVersion) => {
+        expect(() => RequestFactory.fromNodeRequest(NodeRequestFixture.make({ httpVersion }))).toThrow(
+            HttpMessageInvalidProtocolVersionException,
+        );
     });
 
     it.each(requestTargets)('maps the url %s onto the request target', (url, expected) => {

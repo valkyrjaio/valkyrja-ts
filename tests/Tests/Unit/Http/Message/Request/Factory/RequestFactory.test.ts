@@ -17,6 +17,7 @@ import { ServerRequest } from '../../../../../../../src/Valkyrja/Http/Message/Re
 import { HttpUriInvalidFromStringException } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Throwable/Exception/HttpUriInvalidFromStringException.ts';
 import { RequestFactory } from '../../../../../../../src/Valkyrja/Http/Message/Request/Factory/RequestFactory.ts';
 import { HttpRequestInvalidMethodException } from '../../../../../../../src/Valkyrja/Http/Message/Request/Throwable/Exception/HttpRequestInvalidMethodException.ts';
+import { NodeRequestFixture } from '../../../../../Fixtures/Http/Message/Request/NodeRequestFixture.ts';
 import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
 import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
@@ -45,6 +46,27 @@ function nodeRequest(
         httpVersion: '1.1',
         ...overrides,
     } as unknown as IncomingMessage;
+}
+
+interface VectorRawRequestInput {
+    readonly method: string;
+    readonly target: string;
+    readonly protocol: string;
+    readonly secure: boolean;
+    readonly headers: [name: string, value: string][];
+}
+
+/**
+ * Build the node request of a raw request, as Node reads it: each header name is in lower case.
+ */
+function vectorNodeRequest(input: VectorRawRequestInput): IncomingMessage {
+    return NodeRequestFixture.make({
+        method: input.method,
+        url: input.target,
+        httpVersion: input.protocol.replace('HTTP/', ''),
+        encrypted: input.secure,
+        headers: Object.fromEntries(input.headers.map(([name, value]) => [name.toLowerCase(), value])),
+    });
 }
 
 describe('RequestFactory', () => {
@@ -121,6 +143,22 @@ describe('RequestFactory', () => {
 
         expect(String(request.getUri())).toBe(address);
         expect(request.getQueryParams().get('q')).toBe('1');
+    });
+
+    it('reads the target of a CONNECT request as the host and the port', () => {
+        const uri = RequestFactory.fromNodeRequest(
+            nodeRequest({ method: 'CONNECT', url: 'other.example:443' }),
+        ).getUri();
+
+        expect(uri.getHost()).toBe('other.example');
+        expect(uri.getPort()).toBe(443);
+        expect(uri.getPath()).toBe('');
+    });
+
+    it('rejects a CONNECT request whose target is not a host', () => {
+        expect(() => RequestFactory.fromNodeRequest(nodeRequest({ method: 'CONNECT', url: '/path' }))).toThrow(
+            HttpUriInvalidFromStringException,
+        );
     });
 
     it.each(['http:///admin/x', 'http://\\admin/x', 'http://\\@admin/x', 'http://a\\b/x', 'http://user\\@admin/x'])(
@@ -224,6 +262,37 @@ describe('RequestFactory', () => {
             await VectorAssertFixture.assertVector(vectorCase, context, () =>
                 VectorAssertFixture.unsupported('TS has no RequestFactory.fromGlobals'),
             );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.request.factory.request-factory.from-raw-request'))(
+        'from-raw-request: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const request = RequestFactory.fromNodeRequest(vectorNodeRequest(input as VectorRawRequestInput));
+                const uri = request.getUri();
+
+                return {
+                    method: request.getMethod(),
+                    protocol: request.getProtocolVersion(),
+                    requestTarget: request.getRequestTarget(),
+                    uri: uri.toString(),
+                    scheme: uri.getScheme(),
+                    host: uri.getHost(),
+                    port: uri.getPort(),
+                    path: uri.getPath(),
+                    query: uri.getQuery(),
+                    fragment: uri.getFragment(),
+                    headers: Object.fromEntries(
+                        Object.values(request.getHeaders().getAll()).map((header) => [
+                            header.getNormalizedName(),
+                            header.getValues().map(String),
+                        ]),
+                    ),
+                    cookies: request.getCookieParams().getAll(),
+                    xhr: request.isXmlHttpRequest(),
+                };
+            });
         },
     );
 });
