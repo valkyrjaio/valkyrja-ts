@@ -20,11 +20,6 @@ import { CliServerComponentProvider } from '../../../../../../src/Valkyrja/Cli/S
 import { ContainerComponentProvider } from '../../../../../../src/Valkyrja/Container/Provider/ContainerComponentProvider.ts';
 import { EventComponentProvider } from '../../../../../../src/Valkyrja/Event/Provider/EventComponentProvider.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
-import { CliApplicationComponentProvider } from '../../../../../../src/Valkyrja/Cli/Application/Provider/CliApplicationComponentProvider.ts';
-import { HttpMessageComponentProvider } from '../../../../../../src/Valkyrja/Http/Message/Provider/HttpMessageComponentProvider.ts';
-import { HttpMiddlewareComponentProvider } from '../../../../../../src/Valkyrja/Http/Middleware/Provider/HttpMiddlewareComponentProvider.ts';
-import { HttpRoutingComponentProvider } from '../../../../../../src/Valkyrja/Http/Routing/Provider/HttpRoutingComponentProvider.ts';
-import { HttpServerComponentProvider } from '../../../../../../src/Valkyrja/Http/Server/Provider/HttpServerComponentProvider.ts';
 import { HttpRoutingCliComponentProvider } from '../../../../../../src/Valkyrja/Http/Routing/Provider/HttpRoutingCliComponentProvider.ts';
 
 import { CliComponentProviderFixture } from '../../../../Fixtures/Application/Provider/CliComponentProviderFixture.ts';
@@ -113,18 +108,11 @@ describe('Application (Valkyrja kernel)', () => {
         // Each provider follows the providers that it names.
         expect(providers.map((provider) => provider.constructor)).toEqual([
             ContainerComponentProvider,
-            EventComponentProvider,
-            ApplicationComponentProvider,
             CliInteractionComponentProvider,
             CliMiddlewareComponentProvider,
             CliRoutingComponentProvider,
             CliServerComponentProvider,
-            CliApplicationComponentProvider,
-            HttpMessageComponentProvider,
-            HttpMiddlewareComponentProvider,
-            HttpRoutingComponentProvider,
             HttpRoutingCliComponentProvider,
-            HttpServerComponentProvider,
             CliWithHttpApplicationComponentProvider,
             CliComponentProviderFixture,
         ]);

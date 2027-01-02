@@ -723,17 +723,13 @@ static override bindConfig(config: ConfigContract, container: ContainerContract)
 
 #### `http:list` needs its component provider in the config
 
-This change affects two CLI applications:
+This change affects an application that keeps the default `providers` of `CliConfig`. The
+default is now `CliApplicationComponentProvider`, which registers no HTTP component, so the
+`http:list` command is absent. In version 26 the command was listed, and it failed because
+no HTTP routing component was registered.
 
-- An application that keeps the default `providers` of `CliConfig`. The default is now
-  `CliApplicationComponentProvider`, which registers no HTTP component, so the `http:list`
-  command is absent. In version 26 the command was listed, and it failed because no HTTP
-  routing component was registered.
-- An application that lists `CliWithHttpApplicationComponentProvider` beside HTTP
-  components. The provider now also names the HTTP message, middleware, routing and server
-  components, so remove each one that you list beside it.
-
-An application that wants the command lists `CliWithHttpApplicationComponentProvider`:
+An application that wants the command also lists the HTTP components and the provider of
+the command:
 
 ```ts
 // Before
@@ -741,7 +737,11 @@ export class AppConfig extends CliConfig {}
 
 // After
 export class AppConfig extends CliConfig {
-    override readonly providers: ComponentProviderContract[] = [new CliWithHttpApplicationComponentProvider()];
+    override readonly providers: ComponentProviderContract[] = [
+        new CliApplicationComponentProvider(),
+        new HttpApplicationComponentProvider(),
+        new HttpRoutingCliComponentProvider(),
+    ];
 }
 ```
 

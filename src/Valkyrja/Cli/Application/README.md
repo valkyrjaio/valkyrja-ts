@@ -98,17 +98,20 @@ export class AppCliComponentProvider implements ComponentProviderContract {
 ```
 
 `CliApplicationComponentProvider` registers no HTTP component. A CLI application that uses
-the `http:list` command, or whose commands resolve HTTP services, lists
-`CliWithHttpApplicationComponentProvider` in its place. List the component providers that
-declare your HTTP routes too, because `http:list` reads the routes of the CLI application
-itself:
+the `http:list` command also lists `HttpApplicationComponentProvider`, and the provider of
+the command. List the component providers that declare your HTTP routes too, because
+`http:list` reads the routes of the CLI application itself:
 
 ```ts
-import { CliWithHttpApplicationComponentProvider } from '@valkyrjaio/valkyrja/Application/Provider/CliWithHttpApplicationComponentProvider.ts';
+import { CliApplicationComponentProvider } from '@valkyrjaio/valkyrja/Cli/Application/Provider/CliApplicationComponentProvider.ts';
+import { HttpApplicationComponentProvider } from '@valkyrjaio/valkyrja/Http/Application/Provider/HttpApplicationComponentProvider.ts';
+import { HttpRoutingCliComponentProvider } from '@valkyrjaio/valkyrja/Http/Routing/Provider/HttpRoutingCliComponentProvider.ts';
 
 export class Config extends CliConfig {
     override readonly providers: ComponentProviderContract[] = [
-        new CliWithHttpApplicationComponentProvider(),
+        new CliApplicationComponentProvider(),
+        new HttpApplicationComponentProvider(),
+        new HttpRoutingCliComponentProvider(),
         new AppHttpRouteComponentProvider(),
     ];
 }

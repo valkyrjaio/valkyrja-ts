@@ -284,12 +284,12 @@ class BillingComponentProvider extends ApplicationComponentProvider {
 
 ### The built-in component providers
 
-| Class                                     | Names                                                                               |
-| :---------------------------------------- | :---------------------------------------------------------------------------------- |
-| `ApplicationComponentProvider`            | Container and Event                                                                 |
-| `HttpApplicationComponentProvider`        | `ApplicationComponentProvider`, and the HTTP components                             |
-| `CliApplicationComponentProvider`         | `ApplicationComponentProvider`, and the CLI components                              |
-| `CliWithHttpApplicationComponentProvider` | `CliApplicationComponentProvider`, the HTTP components, and the `http:list` command |
+| Class                                     | Names                                                                            |
+| :---------------------------------------- | :------------------------------------------------------------------------------- |
+| `ApplicationComponentProvider`            | Container and Event                                                              |
+| `HttpApplicationComponentProvider`        | `ApplicationComponentProvider`, and the HTTP components                          |
+| `CliApplicationComponentProvider`         | `ApplicationComponentProvider`, and the CLI components                           |
+| `CliWithHttpApplicationComponentProvider` | The CLI components, and the `http:list` command, which needs the HTTP components |
 
 `HttpApplicationComponentProvider` is in `Http/Application/Provider`,
 `CliApplicationComponentProvider` is in `Cli/Application/Provider`, and the others are in
