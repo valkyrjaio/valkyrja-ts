@@ -23,6 +23,23 @@ import { Route } from '../../../../../../src/Valkyrja/Http/Routing/Data/Route.ts
 import { RequestHandler } from '../../../../../../src/Valkyrja/Http/Server/Handler/RequestHandler.ts';
 import { HttpMessageServiceId } from '../../../../../../src/Valkyrja/Http/Message/Constant/HttpMessageServiceId.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
+import { ServerRequest } from '../../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
+import { UriFactory } from '../../../../../../src/Valkyrja/Http/Message/Uri/Factory/UriFactory.ts';
+import { RequestReceivedHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/RequestReceivedHandler.ts';
+import { ResponseSentHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/ResponseSentHandler.ts';
+import { SendingResponseHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/SendingResponseHandler.ts';
+import { ThrowableCaughtHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/ThrowableCaughtHandler.ts';
+import { ResponseFactory } from '../../../../../../src/Valkyrja/Http/Message/Response/Factory/ResponseFactory.ts';
+import { RouteCollection } from '../../../../../../src/Valkyrja/Http/Routing/Collection/RouteCollection.ts';
+import { Router } from '../../../../../../src/Valkyrja/Http/Routing/Dispatcher/Router.ts';
+import { Matcher } from '../../../../../../src/Valkyrja/Http/Routing/Matcher/Matcher.ts';
+import { RouteDispatchedHandler } from '../../../../../../src/Valkyrja/Http/Routing/Middleware/Handler/RouteDispatchedHandler.ts';
+import { RouteMatchedHandler } from '../../../../../../src/Valkyrja/Http/Routing/Middleware/Handler/RouteMatchedHandler.ts';
+import { RouteNotMatchedHandler } from '../../../../../../src/Valkyrja/Http/Routing/Middleware/Handler/RouteNotMatchedHandler.ts';
+import { RouteHandlerExceptionFixture } from '../../../../Fixtures/Http/Server/Vector/RouteHandlerExceptionFixture.ts';
+import { StageRequestMiddlewareFixture } from '../../../../Fixtures/Http/Server/Vector/StageRequestMiddlewareFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { Mock } from 'vitest';
 
@@ -34,6 +51,16 @@ import type { ResponseSentHandlerContract } from '../../../../../../src/Valkyrja
 import type { SendingResponseHandlerContract } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/Contract/SendingResponseHandlerContract.ts';
 import type { ThrowableCaughtHandlerContract } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/Contract/ThrowableCaughtHandlerContract.ts';
 import type { RouterContract } from '../../../../../../src/Valkyrja/Http/Routing/Dispatcher/Contract/RouterContract.ts';
+
+const vectorRouteHandlers = {
+    ok: () => new Response(),
+    throws: () => {
+        throw new RouteHandlerExceptionFixture();
+    },
+    'throws-http-418': () => {
+        throw new HttpResponseException(StatusCode.IM_A_TEAPOT);
+    },
+};
 
 // A request object that the handler treats as a request (it exposes getPath).
 const request = { getPath: () => '/' } as unknown as ServerRequestContract;
@@ -413,4 +440,83 @@ describe('RequestHandler', () => {
             expect(responseSent.mock.calls[0]?.[0]).toBe(request);
         });
     });
+
+    it.for(VectorLoaderFixture.provide('http.server.handler.request-handler.handle'))(
+        'handle: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { handler, path, debug } = input as { handler: string; path: string; debug?: boolean };
+                const container = new Container();
+                const collection = new RouteCollection();
+
+                collection.add(
+                    new Route('/', 'route', VectorAssertFixture.getNamedValue(vectorRouteHandlers, handler)),
+                );
+
+                const requestHandler = new RequestHandler(
+                    container,
+                    new Router(container, new Matcher(collection, container)),
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    debug,
+                );
+
+                return {
+                    status: requestHandler.handle(new ServerRequest(UriFactory.fromString(path))).getStatusCode(),
+                };
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.server.handler.request-handler.run'))(
+        'run: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { arrival, route } = input as { arrival: string; route: string };
+                const middleware = new StageRequestMiddlewareFixture(arrival);
+                const middlewareClass = StageRequestMiddlewareFixture as new (
+                    ...args: unknown[]
+                ) => StageRequestMiddlewareFixture;
+                const container = new Container();
+                const collection = new RouteCollection();
+                const throwableCaughtHandler = new ThrowableCaughtHandler(container, middlewareClass);
+                const sendingResponseHandler = new SendingResponseHandler(container, middlewareClass);
+                const responseSentHandler = new ResponseSentHandler(container, middlewareClass);
+
+                container.setSingleton(StageRequestMiddlewareFixture.name, middleware);
+
+                if (route !== 'missing') {
+                    const handlers = { answers: vectorRouteHandlers.ok, throws: vectorRouteHandlers.throws };
+
+                    collection.add(new Route('/', 'route', VectorAssertFixture.getNamedValue(handlers, route)));
+                }
+
+                new RequestHandler(
+                    container,
+                    new Router(
+                        container,
+                        new Matcher(collection, container),
+                        new ResponseFactory(),
+                        throwableCaughtHandler,
+                        new RouteMatchedHandler(container, middlewareClass),
+                        new RouteNotMatchedHandler(container, middlewareClass),
+                        new RouteDispatchedHandler(container, middlewareClass),
+                        sendingResponseHandler,
+                        responseSentHandler,
+                    ),
+                    new RequestReceivedHandler(container, middlewareClass),
+                    throwableCaughtHandler,
+                    sendingResponseHandler,
+                    responseSentHandler,
+                ).run(new ServerRequest(UriFactory.fromString('/')), {
+                    setHeader: vi.fn(),
+                    end: vi.fn(),
+                } as unknown as ServerResponse);
+
+                return middleware.stages;
+            });
+        },
+    );
 });
