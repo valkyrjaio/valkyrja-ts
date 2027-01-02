@@ -10,23 +10,24 @@ import { type IncomingMessage, Server, type ServerResponse } from 'node:http';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ApplicationServiceId } from '../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
-import { HttpConfig } from '../../../../../src/Valkyrja/Application/Data/HttpConfig.ts';
-import { HttpApplicationComponentProvider } from '../../../../../src/Valkyrja/Application/Provider/HttpApplicationComponentProvider.ts';
-import { Directory } from '../../../../../src/Valkyrja/Application/Directory/Directory.ts';
-import { Http } from '../../../../../src/Valkyrja/Application/Entry/Http.ts';
-import { ContainerServiceId } from '../../../../../src/Valkyrja/Container/Constant/ContainerServiceId.ts';
-import { Container } from '../../../../../src/Valkyrja/Container/Manager/Container.ts';
-import { StatusCode } from '../../../../../src/Valkyrja/Http/Message/Enum/StatusCode.ts';
-import { RequestMethod } from '../../../../../src/Valkyrja/Http/Message/Enum/RequestMethod.ts';
-import { ServerRequest } from '../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
-import { UriFactory } from '../../../../../src/Valkyrja/Http/Message/Uri/Factory/UriFactory.ts';
-import { HttpServerServiceId } from '../../../../../src/Valkyrja/Http/Server/Constant/HttpServerServiceId.ts';
-import { NodeServerRequestFixture } from '../../../Fixtures/Application/Entry/NodeServerRequestFixture.ts';
-import { NodeServerResponseFixture } from '../../../Fixtures/Application/Entry/NodeServerResponseFixture.ts';
-import { WelcomeComponentProviderFixture } from '../../../Fixtures/Application/Entry/WelcomeComponentProviderFixture.ts';
+import { HttpApplicationServiceId } from '../../../../../../src/Valkyrja/Http/Application/Constant/HttpApplicationServiceId.ts';
+import { ApplicationServiceId } from '../../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
+import { HttpConfig } from '../../../../../../src/Valkyrja/Http/Application/Data/HttpConfig.ts';
+import { HttpApplicationComponentProvider } from '../../../../../../src/Valkyrja/Http/Application/Provider/HttpApplicationComponentProvider.ts';
+import { Directory } from '../../../../../../src/Valkyrja/Application/Directory/Directory.ts';
+import { App } from '../../../../../../src/Valkyrja/Http/Application/Entry/App.ts';
+import { ContainerServiceId } from '../../../../../../src/Valkyrja/Container/Constant/ContainerServiceId.ts';
+import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
+import { StatusCode } from '../../../../../../src/Valkyrja/Http/Message/Enum/StatusCode.ts';
+import { RequestMethod } from '../../../../../../src/Valkyrja/Http/Message/Enum/RequestMethod.ts';
+import { ServerRequest } from '../../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
+import { UriFactory } from '../../../../../../src/Valkyrja/Http/Message/Uri/Factory/UriFactory.ts';
+import { HttpServerServiceId } from '../../../../../../src/Valkyrja/Http/Server/Constant/HttpServerServiceId.ts';
+import { NodeServerRequestFixture } from '../../../../Fixtures/Application/Entry/NodeServerRequestFixture.ts';
+import { NodeServerResponseFixture } from '../../../../Fixtures/Application/Entry/NodeServerResponseFixture.ts';
+import { WelcomeComponentProviderFixture } from '../../../../Fixtures/Application/Entry/WelcomeComponentProviderFixture.ts';
 
-import type { RequestHandlerContract } from '../../../../../src/Valkyrja/Http/Server/Handler/Contract/RequestHandlerContract.ts';
+import type { RequestHandlerContract } from '../../../../../../src/Valkyrja/Http/Server/Handler/Contract/RequestHandlerContract.ts';
 
 // A debug config discovers routes at runtime, so it functions against an empty data cache.
 const welcomeConfig = (): HttpConfig =>
@@ -43,28 +44,29 @@ const welcomeConfig = (): HttpConfig =>
         [new HttpApplicationComponentProvider(), new WelcomeComponentProviderFixture()],
     );
 
-describe('Http (functional)', () => {
+describe('App (functional)', () => {
     afterEach(() => {
         vi.restoreAllMocks();
     });
 
     it('boots an HTTP application and registers the core services', () => {
-        Http.directory(Directory.basePath);
+        App.directory(Directory.basePath);
 
-        const app = Http.app(new HttpConfig());
+        const app = App.app(new HttpConfig());
         const container = app.getContainer();
 
         expect(container).toBeInstanceOf(Container);
-        expect(container.has(ApplicationServiceId.HttpConfigContract)).toBe(true);
+        expect(container.has(HttpApplicationServiceId.HttpConfigContract)).toBe(true);
         expect(container.has(ApplicationServiceId.CliConfigContract)).toBe(false);
         expect(container.has(ContainerServiceId.Contract)).toBe(true);
-        expect(container.has(ApplicationServiceId.ApplicationContract)).toBe(true);
+        expect(container.getSingleton(ApplicationServiceId.ApplicationContract)).toBe(app);
+        expect(container.getSingleton(HttpApplicationServiceId.ApplicationContract)).toBe(app);
     });
 
     it('dispatches a GET / request through the request handler to the welcome view', () => {
-        Http.directory(Directory.basePath);
+        App.directory(Directory.basePath);
 
-        const app = Http.app(welcomeConfig());
+        const app = App.app(welcomeConfig());
         const container = app.getContainer();
 
         const handler = container.getSingleton<RequestHandlerContract>(HttpServerServiceId.RequestHandlerContract);
@@ -81,19 +83,19 @@ describe('Http (functional)', () => {
     });
 
     it('serves a live GET / end to end through run(), writing the response back', async () => {
-        Http.directory(Directory.basePath);
+        App.directory(Directory.basePath);
 
         // Double only the runtime seams: capture the connection handler run()
         // registers and swallow the socket bind, so no real port is opened.
         let connectionHandler: ((request: IncomingMessage, response: ServerResponse) => void) | undefined;
-        vi.spyOn(Http, 'createServer').mockImplementation((handler) => {
+        vi.spyOn(App, 'createServer').mockImplementation((handler) => {
             connectionHandler = handler;
 
             return new Server();
         });
-        vi.spyOn(Http, 'listen').mockImplementation(() => {});
+        vi.spyOn(App, 'listen').mockImplementation(() => {});
 
-        Http.run(welcomeConfig());
+        App.run(welcomeConfig());
 
         expect(connectionHandler).toBeDefined();
 

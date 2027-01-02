@@ -10,16 +10,16 @@ import { type IncomingMessage, Server, type ServerResponse } from 'node:http';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { HttpConfig } from '../../../../../src/Valkyrja/Application/Data/HttpConfig.ts';
-import { Http } from '../../../../../src/Valkyrja/Application/Entry/Http.ts';
-import { ServerRequest } from '../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
-import { HttpServerServiceId } from '../../../../../src/Valkyrja/Http/Server/Constant/HttpServerServiceId.ts';
-import { ThrowableServiceId } from '../../../../../src/Valkyrja/Throwable/Constant/ThrowableServiceId.ts';
-import { Container } from '../../../../../src/Valkyrja/Container/Manager/Container.ts';
-import { NodeServerRequestFixture } from '../../../Fixtures/Application/Entry/NodeServerRequestFixture.ts';
-import { NodeServerResponseFixture } from '../../../Fixtures/Application/Entry/NodeServerResponseFixture.ts';
+import { HttpConfig } from '../../../../../../src/Valkyrja/Http/Application/Data/HttpConfig.ts';
+import { App } from '../../../../../../src/Valkyrja/Http/Application/Entry/App.ts';
+import { ServerRequest } from '../../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
+import { HttpServerServiceId } from '../../../../../../src/Valkyrja/Http/Server/Constant/HttpServerServiceId.ts';
+import { ThrowableServiceId } from '../../../../../../src/Valkyrja/Throwable/Constant/ThrowableServiceId.ts';
+import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
+import { NodeServerRequestFixture } from '../../../../Fixtures/Application/Entry/NodeServerRequestFixture.ts';
+import { NodeServerResponseFixture } from '../../../../Fixtures/Application/Entry/NodeServerResponseFixture.ts';
 
-import type { ApplicationContract } from '../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
+import type { ApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
 
 let nodeRequest: IncomingMessage;
 
@@ -31,9 +31,9 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-describe('Http', () => {
+describe('App', () => {
     it('getRequest builds a server request from a node request', () => {
-        expect(Http.getRequest(nodeRequest)).toBeInstanceOf(ServerRequest);
+        expect(App.getRequest(nodeRequest)).toBeInstanceOf(ServerRequest);
     });
 
     it('run starts a server that handles incoming requests', async () => {
@@ -41,19 +41,19 @@ describe('Http', () => {
         const container = new Container();
         container.setSingleton(HttpServerServiceId.RequestHandlerContract, requestHandler);
         const app = { getContainer: () => container, getDebugMode: () => false } as unknown as ApplicationContract;
-        vi.spyOn(Http, 'start').mockReturnValue(app);
+        vi.spyOn(App, 'start').mockReturnValue(app);
 
         // Double the runtime seams so no real socket is created or bound.
         let capturedHandler: ((request: IncomingMessage, response: ServerResponse) => void) | undefined;
         const server = new Server();
-        const createServer = vi.spyOn(Http, 'createServer').mockImplementation((handler) => {
+        const createServer = vi.spyOn(App, 'createServer').mockImplementation((handler) => {
             capturedHandler = handler;
 
             return server;
         });
-        const listen = vi.spyOn(Http, 'listen').mockImplementation(() => {});
+        const listen = vi.spyOn(App, 'listen').mockImplementation(() => {});
 
-        Http.run(new HttpConfig(), 8080);
+        App.run(new HttpConfig(), 8080);
 
         expect(createServer).toHaveBeenCalledTimes(1);
         expect(listen).toHaveBeenCalledWith(server, 8080);
@@ -69,11 +69,11 @@ describe('Http', () => {
         const container = new Container();
         container.setSingleton(HttpServerServiceId.RequestHandlerContract, { run: vi.fn() });
         const app = { getContainer: () => container, getDebugMode: () => false } as unknown as ApplicationContract;
-        vi.spyOn(Http, 'start').mockReturnValue(app);
-        vi.spyOn(Http, 'createServer').mockReturnValue(new Server());
-        const listen = vi.spyOn(Http, 'listen').mockImplementation(() => {});
+        vi.spyOn(App, 'start').mockReturnValue(app);
+        vi.spyOn(App, 'createServer').mockReturnValue(new Server());
+        const listen = vi.spyOn(App, 'listen').mockImplementation(() => {});
 
-        Http.run(new HttpConfig());
+        App.run(new HttpConfig());
 
         expect(listen).toHaveBeenCalledWith(expect.anything(), 3000);
     });
@@ -83,9 +83,9 @@ describe('Http', () => {
         const container = new Container();
         container.setSingleton(HttpServerServiceId.RequestHandlerContract, requestHandler);
         const app = { getContainer: () => container, getDebugMode: () => false } as unknown as ApplicationContract;
-        vi.spyOn(Http, 'start').mockReturnValue(app);
+        vi.spyOn(App, 'start').mockReturnValue(app);
 
-        await Http.handle(new HttpConfig(), nodeRequest, new NodeServerResponseFixture().asServerResponse());
+        await App.handle(new HttpConfig(), nodeRequest, new NodeServerResponseFixture().asServerResponse());
 
         expect(requestHandler.run).toHaveBeenCalledTimes(1);
     });
@@ -94,9 +94,9 @@ describe('Http', () => {
         const container = new Container();
         container.setSingleton(HttpServerServiceId.RequestHandlerContract, { run: vi.fn() });
         const app = { getContainer: () => container, getDebugMode: () => true } as unknown as ApplicationContract;
-        vi.spyOn(Http, 'start').mockReturnValue(app);
+        vi.spyOn(App, 'start').mockReturnValue(app);
 
-        await Http.handle(new HttpConfig(), nodeRequest, new NodeServerResponseFixture().asServerResponse());
+        await App.handle(new HttpConfig(), nodeRequest, new NodeServerResponseFixture().asServerResponse());
 
         expect(container.isSingleton(ThrowableServiceId.HandlerContract)).toBe(true);
     });
@@ -105,7 +105,7 @@ describe('Http', () => {
         const handler = vi.fn();
         const response = new NodeServerResponseFixture().asServerResponse();
 
-        Http.createServer(handler).emit('request', nodeRequest, response);
+        App.createServer(handler).emit('request', nodeRequest, response);
 
         expect(handler).toHaveBeenCalledExactlyOnceWith(nodeRequest, response);
     });
@@ -114,16 +114,16 @@ describe('Http', () => {
         const server = new Server();
         const listen = vi.spyOn(server, 'listen').mockReturnValue(server);
 
-        Http.listen(server, 8080);
+        App.listen(server, 8080);
 
         expect(listen).toHaveBeenCalledExactlyOnceWith(8080);
     });
 
     it('answers 400 to a request with an invalid host and starts no application', async () => {
-        const start = vi.spyOn(Http, 'start');
+        const start = vi.spyOn(App, 'start');
         const response = new NodeServerResponseFixture();
 
-        await Http.handle(
+        await App.handle(
             new HttpConfig(),
             NodeServerRequestFixture.make('/', 'GET', { host: 'a:99999' }),
             response.asServerResponse(),
@@ -137,12 +137,12 @@ describe('Http', () => {
 
     it('throws an error that is not about the request', async () => {
         const error = new Error('Failure');
-        vi.spyOn(Http, 'getRequest').mockImplementation(() => {
+        vi.spyOn(App, 'getRequest').mockImplementation(() => {
             throw error;
         });
 
         await expect(
-            Http.handle(new HttpConfig(), nodeRequest, new NodeServerResponseFixture().asServerResponse()),
+            App.handle(new HttpConfig(), nodeRequest, new NodeServerResponseFixture().asServerResponse()),
         ).rejects.toThrow(error);
     });
 });

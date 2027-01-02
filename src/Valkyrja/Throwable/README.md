@@ -172,7 +172,7 @@ export class ThrowableServiceId {
 }
 ```
 
-The `Http`, `Cli`, and `WorkerHttp` entry points call
+The `Cli` entry point and the HTTP entry points call
 `bootstrapThrowableHandler()`. The method registers the handler as a singleton
 and enables it. It does neither when the application is not in debug mode:
 
@@ -188,7 +188,7 @@ static bootstrapThrowableHandler(app: ApplicationContract, container: ContainerC
 }
 ```
 
-Warning: the `Http` entry point boots an application for each request, so it
+Warning: the `Http/Application/Entry/App` entry point boots an application for each request, so it
 enables a new handler for each request. Install a listener of the process, such
 as `uncaughtException`, one time only.
 

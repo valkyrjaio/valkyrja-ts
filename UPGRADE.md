@@ -76,8 +76,8 @@ mode. In version 26 the entry point called a static `enable()` on the class of t
 It now calls the instance method `enable()` of `ThrowableHandlerContract`.
 
 1. Move the code of a static `enable()` into the instance method.
-2. Check an instance `enable()` that never ran before, because it runs now. The `Http` entry
-   point runs it for each request.
+2. Check an instance `enable()` that never ran before, because it runs now. The entry
+   point that boots for each request runs it each time.
 
 ```ts
 // Before
@@ -97,11 +97,106 @@ export class AppThrowableHandler extends ThrowableHandler {
 }
 ```
 
+#### `bootstrapServices()` registers the config and the application in steps of their own
+
+This change affects an entry class that overrides `bootstrapServices()` and does not call
+its parent. `bootstrapServices()` now calls `bindConfig()` and `bindApplication()`, and the
+HTTP entry classes override both to register the ids of Http.
+
+Delete the override. Move the registration of your own config id into `bindConfig()`, and
+the registration of your own application id into `bindApplication()`. Call the parent in
+each one:
+
+```ts
+// Before
+static override bootstrapServices(app: ApplicationContract, container: ContainerContract, config: ConfigContract): void {
+    container.setSingleton(ApplicationServiceId.ConfigContract, config);
+    container.setSingleton(ApplicationServiceId.Config, config);
+    container.setSingleton(AppServiceId.ConfigContract, config);
+    container.setSingleton(ContainerServiceId.Contract, container);
+    container.setSingleton(ApplicationServiceId.ApplicationContract, app);
+
+    app.publishProviderCallbacks();
+
+    this.loadContainerData(container);
+}
+
+// After
+static override bindConfig(config: ConfigContract, container: ContainerContract): void {
+    super.bindConfig(config, container);
+
+    container.setSingleton(AppServiceId.ConfigContract, config);
+}
+```
+
+### Http
+
+#### The HTTP application classes move to `Http/Application`
+
+This change affects every application that serves HTTP. Replace each name. A path in the
+table starts at `@valkyrjaio/valkyrja/`:
+
+| Version 26                                                 | Version 27                                                      |
+| :--------------------------------------------------------- | :-------------------------------------------------------------- |
+| `Application/Data/Contract/HttpConfigContract.ts`          | `Http/Application/Data/Contract/HttpConfigContract.ts`          |
+| `Application/Data/HttpConfig.ts`                           | `Http/Application/Data/HttpConfig.ts`                           |
+| `Application/Entry/Http.ts`, class `Http`                  | `Http/Application/Entry/App.ts`, class `App`                    |
+| `Application/Entry/WorkerHttp.ts`, class `WorkerHttp`      | `Http/Application/Entry/Node/NodeApp.ts`, class `NodeApp`       |
+| `Application/Kernel/ChildApplication.ts`                   | `Http/Application/Kernel/ChildApplication.ts`                   |
+| `Application/Provider/HttpApplicationComponentProvider.ts` | `Http/Application/Provider/HttpApplicationComponentProvider.ts` |
+| `ApplicationServiceId.HttpConfigContract`                  | `HttpApplicationServiceId.HttpConfigContract`                   |
+
+```ts
+// Before
+import { HttpConfig } from '@valkyrjaio/valkyrja/Application/Data/HttpConfig.ts';
+import { Http } from '@valkyrjaio/valkyrja/Application/Entry/Http.ts';
+
+Http.run(new HttpConfig());
+
+// After
+import { HttpConfig } from '@valkyrjaio/valkyrja/Http/Application/Data/HttpConfig.ts';
+import { App } from '@valkyrjaio/valkyrja/Http/Application/Entry/App.ts';
+
+App.run(new HttpConfig());
+```
+
+Replace a service id that your code writes as a string.
+`Valkyrja.Application.Data.HttpConfigContract` is now
+`Valkyrja.Http.Application.Data.HttpConfigContract`. Generate the cache again, because the
+generated config can name the old id.
+
+#### The HTTP entry classes build Http's own application
+
+This change affects an application that overrides one of these steps of an HTTP entry class:
+
+| Method                                   | Change                                                            |
+| :--------------------------------------- | :---------------------------------------------------------------- |
+| `getApplication()`                       | It returns the `ApplicationContract` of `Http/Application/Kernel` |
+| `getChildApplication()` of `NodeApp`     | It returns the `ApplicationContract` of `Http/Application/Kernel` |
+| `bootstrapChildContainer()` of `NodeApp` | It takes the `ApplicationContract` of `Http/Application/Kernel`   |
+
+1. Extend or construct `Http/Application/Kernel/Valkyrja.ts` in an override of
+   `getApplication()`, in place of `Application/Kernel/Valkyrja.ts`.
+2. Register the child application under both ids in an override of
+   `bootstrapChildContainer()`, as the example below shows.
+
+```ts
+// Before
+container.setSingleton(ApplicationServiceId.ApplicationContract, app);
+
+// After
+container.setSingleton(ApplicationServiceId.ApplicationContract, app);
+container.setSingleton(HttpApplicationServiceId.ApplicationContract, app);
+```
+
+Warning: an override that registers only the shared id causes no error. Http's id then
+resolves to the parent application, which all requests share.
+
 #### The entry points read the request body
 
-This change affects an application that overrides or calls `handle()` of `Http` or
-`WorkerHttp`, that has its own implementation of `HttpConfigContract`, or that receives a
-request body above 8 MiB.
+This change affects an application that overrides or calls `handle()` of an
+HTTP entry class, that has its own implementation of `HttpConfigContract`, or that
+receives a request body above 8 MiB.
 
 Version 26 gives a request with an empty body. The entry points now read the body before
 they start on the request, so `handle()` returns a promise. They answer a body above
@@ -114,7 +209,7 @@ they start on the request, so `handle()` returns a promise. They answer a body a
 Http.handle(config, nodeRequest, nodeResponse);
 
 // After
-await Http.handle(config, nodeRequest, nodeResponse);
+await App.handle(config, nodeRequest, nodeResponse);
 ```
 
 2. Pass the body on in an override of `getRequest()`.
@@ -136,7 +231,55 @@ static override getRequest(nodeRequest: IncomingMessage, body?: Uint8Array): Ser
    accepts a larger body. Generate the cached config again, because one without the
    setting has no limit.
 
-### Http
+#### Only an HTTP entry class registers `HttpConfigContract`
+
+This change affects an application whose entry class is not an HTTP one, and that resolves
+the HTTP config by its id. `HttpConfig` no longer has a static `id`, and the HTTP entry
+classes register the config.
+
+An application whose HTTP entry class extends `Application/Entry/Abstract/App.ts` extends
+`Http/Application/Entry/Abstract/App.ts` instead, and keeps its own `run()`. Another
+application registers the config in its entry class:
+
+```ts
+import { HttpApplicationServiceId } from '@valkyrjaio/valkyrja/Http/Application/Constant/HttpApplicationServiceId.ts';
+
+export class AppCli extends Cli {
+    static override bindConfig(config: ConfigContract, container: ContainerContract): void {
+        super.bindConfig(config, container);
+
+        container.setSingleton(HttpApplicationServiceId.HttpConfigContract, config);
+    }
+}
+```
+
+#### `HttpApplicationComponentProvider` names other components
+
+This change affects two applications:
+
+- A CLI application that lists `HttpApplicationComponentProvider` to get the `http:list`
+  command. The provider no longer names `HttpRoutingCliComponentProvider`, so add that
+  provider to the list. An application that lists `CliWithHttpApplicationComponentProvider`,
+  the default of `CliConfig`, changes nothing.
+- An application that lists both `HttpApplicationComponentProvider` and
+  `EventComponentProvider`. The first one now names the Event component, so remove the
+  second one.
+
+```ts
+// Before
+getComponentProviders(): ComponentProviderContract[] {
+    return [new CliApplicationComponentProvider(), new HttpApplicationComponentProvider()];
+}
+
+// After
+getComponentProviders(): ComponentProviderContract[] {
+    return [
+        new CliApplicationComponentProvider(),
+        new HttpApplicationComponentProvider(),
+        new HttpRoutingCliComponentProvider(),
+    ];
+}
+```
 
 #### The route stages of the middleware move to `Http/Routing/Middleware`
 

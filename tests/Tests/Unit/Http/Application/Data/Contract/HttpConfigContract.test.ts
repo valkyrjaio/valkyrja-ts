@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { HttpConfigContract } from '../../../../../../src/Valkyrja/Application/Data/Contract/HttpConfigContract.ts';
+import { HttpConfigContract } from '../../../../../../../src/Valkyrja/Http/Application/Data/Contract/HttpConfigContract.ts';
 
 describe('HttpConfigContract', () => {
     it('instanceOf is true for an object exposing requestReceivedMiddleware', () => {

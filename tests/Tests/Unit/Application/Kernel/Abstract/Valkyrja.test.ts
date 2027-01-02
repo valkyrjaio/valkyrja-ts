@@ -8,37 +8,37 @@
 
 import { describe, expect, it, vi } from 'vitest';
 
-import { Config } from '../../../../../src/Valkyrja/Application/Data/Config.ts';
-import { Valkyrja } from '../../../../../src/Valkyrja/Application/Kernel/Valkyrja.ts';
-import { ApplicationComponentProvider } from '../../../../../src/Valkyrja/Application/Provider/ApplicationComponentProvider.ts';
-import { CliWithHttpApplicationComponentProvider } from '../../../../../src/Valkyrja/Application/Provider/CliWithHttpApplicationComponentProvider.ts';
-import { ApplicationProviderCycleException } from '../../../../../src/Valkyrja/Application/Throwable/Exception/ApplicationProviderCycleException.ts';
-import { CliInteractionComponentProvider } from '../../../../../src/Valkyrja/Cli/Interaction/Provider/CliInteractionComponentProvider.ts';
-import { CliMiddlewareComponentProvider } from '../../../../../src/Valkyrja/Cli/Middleware/Provider/CliMiddlewareComponentProvider.ts';
-import { CliRoutingComponentProvider } from '../../../../../src/Valkyrja/Cli/Routing/Provider/CliRoutingComponentProvider.ts';
-import { CliServerComponentProvider } from '../../../../../src/Valkyrja/Cli/Server/Provider/CliServerComponentProvider.ts';
-import { ContainerComponentProvider } from '../../../../../src/Valkyrja/Container/Provider/ContainerComponentProvider.ts';
-import { EventComponentProvider } from '../../../../../src/Valkyrja/Event/Provider/EventComponentProvider.ts';
-import { Container } from '../../../../../src/Valkyrja/Container/Manager/Container.ts';
-import { HttpRoutingCliComponentProvider } from '../../../../../src/Valkyrja/Http/Routing/Provider/HttpRoutingCliComponentProvider.ts';
+import { Config } from '../../../../../../src/Valkyrja/Application/Data/Config.ts';
+import { Valkyrja } from '../../../../../../src/Valkyrja/Application/Kernel/Valkyrja.ts';
+import { ApplicationComponentProvider } from '../../../../../../src/Valkyrja/Application/Provider/ApplicationComponentProvider.ts';
+import { CliWithHttpApplicationComponentProvider } from '../../../../../../src/Valkyrja/Application/Provider/CliWithHttpApplicationComponentProvider.ts';
+import { ApplicationProviderCycleException } from '../../../../../../src/Valkyrja/Application/Throwable/Exception/ApplicationProviderCycleException.ts';
+import { CliInteractionComponentProvider } from '../../../../../../src/Valkyrja/Cli/Interaction/Provider/CliInteractionComponentProvider.ts';
+import { CliMiddlewareComponentProvider } from '../../../../../../src/Valkyrja/Cli/Middleware/Provider/CliMiddlewareComponentProvider.ts';
+import { CliRoutingComponentProvider } from '../../../../../../src/Valkyrja/Cli/Routing/Provider/CliRoutingComponentProvider.ts';
+import { CliServerComponentProvider } from '../../../../../../src/Valkyrja/Cli/Server/Provider/CliServerComponentProvider.ts';
+import { ContainerComponentProvider } from '../../../../../../src/Valkyrja/Container/Provider/ContainerComponentProvider.ts';
+import { EventComponentProvider } from '../../../../../../src/Valkyrja/Event/Provider/EventComponentProvider.ts';
+import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
+import { HttpRoutingCliComponentProvider } from '../../../../../../src/Valkyrja/Http/Routing/Provider/HttpRoutingCliComponentProvider.ts';
 
-import { CliComponentProviderFixture } from '../../../Fixtures/Application/Provider/CliComponentProviderFixture.ts';
-import { CliContainerDataProviderFixture } from '../../../Fixtures/Application/Provider/CliContainerDataProviderFixture.ts';
-import { CliRouteComponentProviderFixture } from '../../../Fixtures/Application/Provider/CliRouteComponentProviderFixture.ts';
-import { CliRouteProviderFixture } from '../../../Fixtures/Application/Provider/CliRouteProviderFixture.ts';
-import { CliRoutingDataProviderFixture } from '../../../Fixtures/Application/Provider/CliRoutingDataProviderFixture.ts';
-import { CycleComponentProviderFixture } from '../../../Fixtures/Application/Provider/CycleComponentProviderFixture.ts';
-import { ComponentProviderFixture } from '../../../Fixtures/Application/Provider/ComponentProviderFixture.ts';
-import { EventComponentProviderFixture } from '../../../Fixtures/Application/Provider/EventComponentProviderFixture.ts';
-import { HttpComponentProviderFixture } from '../../../Fixtures/Application/Provider/HttpComponentProviderFixture.ts';
-import { HttpContainerDataProviderFixture } from '../../../Fixtures/Application/Provider/HttpContainerDataProviderFixture.ts';
-import { HttpRouteComponentProviderFixture } from '../../../Fixtures/Application/Provider/HttpRouteComponentProviderFixture.ts';
-import { HttpRouteProviderFixture } from '../../../Fixtures/Application/Provider/HttpRouteProviderFixture.ts';
-import { HttpRoutingDataProviderFixture } from '../../../Fixtures/Application/Provider/HttpRoutingDataProviderFixture.ts';
-import { ListenerProviderFixture } from '../../../Fixtures/Event/Provider/ListenerProviderFixture.ts';
+import { CliComponentProviderFixture } from '../../../../Fixtures/Application/Provider/CliComponentProviderFixture.ts';
+import { CliContainerDataProviderFixture } from '../../../../Fixtures/Application/Provider/CliContainerDataProviderFixture.ts';
+import { CliRouteComponentProviderFixture } from '../../../../Fixtures/Application/Provider/CliRouteComponentProviderFixture.ts';
+import { CliRouteProviderFixture } from '../../../../Fixtures/Application/Provider/CliRouteProviderFixture.ts';
+import { CliRoutingDataProviderFixture } from '../../../../Fixtures/Application/Provider/CliRoutingDataProviderFixture.ts';
+import { CycleComponentProviderFixture } from '../../../../Fixtures/Application/Provider/CycleComponentProviderFixture.ts';
+import { ComponentProviderFixture } from '../../../../Fixtures/Application/Provider/ComponentProviderFixture.ts';
+import { EventComponentProviderFixture } from '../../../../Fixtures/Application/Provider/EventComponentProviderFixture.ts';
+import { HttpComponentProviderFixture } from '../../../../Fixtures/Application/Provider/HttpComponentProviderFixture.ts';
+import { HttpContainerDataProviderFixture } from '../../../../Fixtures/Application/Provider/HttpContainerDataProviderFixture.ts';
+import { HttpRouteComponentProviderFixture } from '../../../../Fixtures/Application/Provider/HttpRouteComponentProviderFixture.ts';
+import { HttpRouteProviderFixture } from '../../../../Fixtures/Application/Provider/HttpRouteProviderFixture.ts';
+import { HttpRoutingDataProviderFixture } from '../../../../Fixtures/Application/Provider/HttpRoutingDataProviderFixture.ts';
+import { ListenerProviderFixture } from '../../../../Fixtures/Event/Provider/ListenerProviderFixture.ts';
 
-import type { ApplicationContract } from '../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
-import type { ComponentProviderContract } from '../../../../../src/Valkyrja/Application/Provider/Contract/ComponentProviderContract.ts';
+import type { ApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
+import type { ComponentProviderContract } from '../../../../../../src/Valkyrja/Application/Provider/Contract/ComponentProviderContract.ts';
 
 // Config's constructor is positional; providers is the 10th argument and callbacks the 11th.
 const makeConfig = (

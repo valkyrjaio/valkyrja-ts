@@ -9,13 +9,13 @@
 import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 
-import { HttpApp } from './Abstract/HttpApp.ts';
-import { HttpServerServiceId } from '../../Http/Server/Constant/HttpServerServiceId.ts';
+import { App as AbstractApp } from './Abstract/App.ts';
+import { HttpServerServiceId } from '../../Server/Constant/HttpServerServiceId.ts';
 
 import type { HttpConfigContract } from '../Data/Contract/HttpConfigContract.ts';
-import type { RequestHandlerContract } from '../../Http/Server/Handler/Contract/RequestHandlerContract.ts';
+import type { RequestHandlerContract } from '../../Server/Handler/Contract/RequestHandlerContract.ts';
 
-export class Http extends HttpApp {
+export class App extends AbstractApp {
     static run(config: HttpConfigContract, port: number = 3000): void {
         const server = this.createServer((req, res) => {
             void this.handle(config, req, res);

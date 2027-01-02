@@ -8,4 +8,5 @@
 
 export class HttpApplicationServiceId {
     static readonly ApplicationContract = 'Valkyrja.Http.Application.Kernel.ApplicationContract' as const;
+    static readonly HttpConfigContract = 'Valkyrja.Http.Application.Data.HttpConfigContract' as const;
 }

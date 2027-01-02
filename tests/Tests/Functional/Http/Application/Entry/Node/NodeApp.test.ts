@@ -10,17 +10,18 @@ import { type IncomingMessage, Server, type ServerResponse } from 'node:http';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ApplicationServiceId } from '../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
-import { HttpConfig } from '../../../../../src/Valkyrja/Application/Data/HttpConfig.ts';
-import { HttpApplicationComponentProvider } from '../../../../../src/Valkyrja/Application/Provider/HttpApplicationComponentProvider.ts';
-import { Directory } from '../../../../../src/Valkyrja/Application/Directory/Directory.ts';
-import { WorkerHttp } from '../../../../../src/Valkyrja/Application/Entry/WorkerHttp.ts';
-import { ContainerServiceId } from '../../../../../src/Valkyrja/Container/Constant/ContainerServiceId.ts';
-import { Container } from '../../../../../src/Valkyrja/Container/Manager/Container.ts';
-import { StatusCode } from '../../../../../src/Valkyrja/Http/Message/Enum/StatusCode.ts';
-import { NodeServerRequestFixture } from '../../../Fixtures/Application/Entry/NodeServerRequestFixture.ts';
-import { NodeServerResponseFixture } from '../../../Fixtures/Application/Entry/NodeServerResponseFixture.ts';
-import { WelcomeComponentProviderFixture } from '../../../Fixtures/Application/Entry/WelcomeComponentProviderFixture.ts';
+import { HttpApplicationServiceId } from '../../../../../../../src/Valkyrja/Http/Application/Constant/HttpApplicationServiceId.ts';
+import { ApplicationServiceId } from '../../../../../../../src/Valkyrja/Application/Constant/ApplicationServiceId.ts';
+import { HttpConfig } from '../../../../../../../src/Valkyrja/Http/Application/Data/HttpConfig.ts';
+import { HttpApplicationComponentProvider } from '../../../../../../../src/Valkyrja/Http/Application/Provider/HttpApplicationComponentProvider.ts';
+import { Directory } from '../../../../../../../src/Valkyrja/Application/Directory/Directory.ts';
+import { NodeApp } from '../../../../../../../src/Valkyrja/Http/Application/Entry/Node/NodeApp.ts';
+import { ContainerServiceId } from '../../../../../../../src/Valkyrja/Container/Constant/ContainerServiceId.ts';
+import { Container } from '../../../../../../../src/Valkyrja/Container/Manager/Container.ts';
+import { StatusCode } from '../../../../../../../src/Valkyrja/Http/Message/Enum/StatusCode.ts';
+import { NodeServerRequestFixture } from '../../../../../Fixtures/Application/Entry/NodeServerRequestFixture.ts';
+import { NodeServerResponseFixture } from '../../../../../Fixtures/Application/Entry/NodeServerResponseFixture.ts';
+import { WelcomeComponentProviderFixture } from '../../../../../Fixtures/Application/Entry/WelcomeComponentProviderFixture.ts';
 
 // A debug config discovers routes at runtime, so it functions against an empty data cache.
 const welcomeConfig = (): HttpConfig =>
@@ -37,38 +38,39 @@ const welcomeConfig = (): HttpConfig =>
         [new HttpApplicationComponentProvider(), new WelcomeComponentProviderFixture()],
     );
 
-describe('WorkerHttp (functional)', () => {
+describe('NodeApp (functional)', () => {
     afterEach(() => {
         vi.restoreAllMocks();
     });
 
     it('bootstraps a worker application once and registers the core services', () => {
-        WorkerHttp.directory(Directory.basePath);
+        NodeApp.directory(Directory.basePath);
 
-        const app = WorkerHttp.bootstrap(welcomeConfig());
+        const app = NodeApp.bootstrap(welcomeConfig());
         const container = app.getContainer();
 
         expect(container).toBeInstanceOf(Container);
-        expect(container.has(ApplicationServiceId.HttpConfigContract)).toBe(true);
+        expect(container.has(HttpApplicationServiceId.HttpConfigContract)).toBe(true);
         expect(container.has(ApplicationServiceId.CliConfigContract)).toBe(false);
         expect(container.has(ContainerServiceId.Contract)).toBe(true);
-        expect(container.has(ApplicationServiceId.ApplicationContract)).toBe(true);
+        expect(container.getSingleton(ApplicationServiceId.ApplicationContract)).toBe(app);
+        expect(container.getSingleton(HttpApplicationServiceId.ApplicationContract)).toBe(app);
     });
 
     it('serves a live GET / end to end through run(), writing the response back', async () => {
-        WorkerHttp.directory(Directory.basePath);
+        NodeApp.directory(Directory.basePath);
 
         // Double only the runtime seams: capture the connection handler run()
         // registers and swallow the socket bind, so no real port is opened.
         let connectionHandler: ((request: IncomingMessage, response: ServerResponse) => void) | undefined;
-        vi.spyOn(WorkerHttp, 'createServer').mockImplementation((handler) => {
+        vi.spyOn(NodeApp, 'createServer').mockImplementation((handler) => {
             connectionHandler = handler;
 
             return new Server();
         });
-        vi.spyOn(WorkerHttp, 'listen').mockImplementation(() => {});
+        vi.spyOn(NodeApp, 'listen').mockImplementation(() => {});
 
-        WorkerHttp.run(welcomeConfig());
+        NodeApp.run(welcomeConfig());
 
         expect(connectionHandler).toBeDefined();
 
@@ -85,20 +87,20 @@ describe('WorkerHttp (functional)', () => {
     });
 
     it('bootstraps once and serves each request from an isolated child scope', async () => {
-        WorkerHttp.directory(Directory.basePath);
+        NodeApp.directory(Directory.basePath);
 
-        const bootstrapSpy = vi.spyOn(WorkerHttp, 'bootstrap');
-        const childContainers = vi.spyOn(WorkerHttp, 'getChildContainer');
+        const bootstrapSpy = vi.spyOn(NodeApp, 'bootstrap');
+        const childContainers = vi.spyOn(NodeApp, 'getChildContainer');
 
         let connectionHandler: ((request: IncomingMessage, response: ServerResponse) => void) | undefined;
-        vi.spyOn(WorkerHttp, 'createServer').mockImplementation((handler) => {
+        vi.spyOn(NodeApp, 'createServer').mockImplementation((handler) => {
             connectionHandler = handler;
 
             return new Server();
         });
-        vi.spyOn(WorkerHttp, 'listen').mockImplementation(() => {});
+        vi.spyOn(NodeApp, 'listen').mockImplementation(() => {});
 
-        WorkerHttp.run(welcomeConfig());
+        NodeApp.run(welcomeConfig());
 
         // Two live requests through the same booted worker.
         const first = new NodeServerResponseFixture();

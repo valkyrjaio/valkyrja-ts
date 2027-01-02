@@ -8,20 +8,45 @@
 
 import { finished } from 'node:stream';
 
+import { App as AbstractApp } from '../../../../Application/Entry/Abstract/App.ts';
+import { StatusCode } from '../../../Message/Enum/StatusCode.ts';
+import { RequestBodyFactory } from '../../../Message/Request/Factory/RequestBodyFactory.ts';
+import { RequestFactory } from '../../../Message/Request/Factory/RequestFactory.ts';
+import { HttpRequestBodyTooLargeException } from '../../../Message/Request/Throwable/Exception/HttpRequestBodyTooLargeException.ts';
+import { HttpRequestIncompleteBodyException } from '../../../Message/Request/Throwable/Exception/HttpRequestIncompleteBodyException.ts';
+import { HttpInvalidArgumentException } from '../../../Throwable/Exception/Abstract/HttpInvalidArgumentException.ts';
+import { HttpApplicationServiceId } from '../../Constant/HttpApplicationServiceId.ts';
+import { HttpConfigContract } from '../../Data/Contract/HttpConfigContract.ts';
+import { ApplicationContract as HttpApplicationContract } from '../../Kernel/Contract/ApplicationContract.ts';
+import { Valkyrja } from '../../Kernel/Valkyrja.ts';
+
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { ConfigContract } from '../../../../Application/Data/Contract/ConfigContract.ts';
+import type { ApplicationContract } from '../../../../Application/Kernel/Contract/ApplicationContract.ts';
+import type { ContainerContract } from '../../../../Container/Manager/Contract/ContainerContract.ts';
+import type { ServerRequestContract } from '../../../Message/Request/Contract/ServerRequestContract.ts';
 
-import { App } from './App.ts';
-import { StatusCode } from '../../../Http/Message/Enum/StatusCode.ts';
-import { RequestBodyFactory } from '../../../Http/Message/Request/Factory/RequestBodyFactory.ts';
-import { RequestFactory } from '../../../Http/Message/Request/Factory/RequestFactory.ts';
-import { HttpRequestBodyTooLargeException } from '../../../Http/Message/Request/Throwable/Exception/HttpRequestBodyTooLargeException.ts';
-import { HttpRequestIncompleteBodyException } from '../../../Http/Message/Request/Throwable/Exception/HttpRequestIncompleteBodyException.ts';
-import { HttpInvalidArgumentException } from '../../../Http/Throwable/Exception/Abstract/HttpInvalidArgumentException.ts';
+export abstract class App extends AbstractApp {
+    static override getApplication(container: ContainerContract, config: ConfigContract): HttpApplicationContract {
+        return new Valkyrja(container, config);
+    }
 
-import type { HttpConfigContract } from '../../Data/Contract/HttpConfigContract.ts';
-import type { ServerRequestContract } from '../../../Http/Message/Request/Contract/ServerRequestContract.ts';
+    static override bindConfig(config: ConfigContract, container: ContainerContract): void {
+        super.bindConfig(config, container);
 
-export abstract class HttpApp extends App {
+        if (HttpConfigContract.instanceOf(config)) {
+            container.setSingleton(HttpApplicationServiceId.HttpConfigContract, config);
+        }
+    }
+
+    static override bindApplication(app: ApplicationContract, container: ContainerContract): void {
+        super.bindApplication(app, container);
+
+        if (HttpApplicationContract.instanceOf(app)) {
+            container.setSingleton(HttpApplicationServiceId.ApplicationContract, app);
+        }
+    }
+
     /**
      * Receive a whole request, or answer a node request that no request can be built from.
      */

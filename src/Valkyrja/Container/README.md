@@ -379,7 +379,7 @@ four maps instead of merging.
 
 ## Child containers
 
-A child container is a per-request container. `WorkerHttp` builds one for each
+A child container is a per-request container. `NodeApp` builds one for each
 request, so request state never reaches the long-lived parent. The parent still
 publishes a deferred id, and caches a singleton, when it answers a lookup a
 child handed to it:
@@ -458,7 +458,7 @@ protected override getSingletonWithoutChecks<T extends object>(id: string): T | 
 }
 ```
 
-`WorkerHttp.bootstrapParentServices()` uses that rule. It resolves the route
+`WorkerApp.bootstrapParentServices()` uses that rule. It resolves the route
 collection once in the parent, so every child reads one collection:
 
 ```ts

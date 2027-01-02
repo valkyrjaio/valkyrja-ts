@@ -8,15 +8,15 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Config } from '../../../../../src/Valkyrja/Application/Data/Config.ts';
-import { ChildApplication } from '../../../../../src/Valkyrja/Application/Kernel/ChildApplication.ts';
-import { Valkyrja } from '../../../../../src/Valkyrja/Application/Kernel/Valkyrja.ts';
-import { ContainerData } from '../../../../../src/Valkyrja/Container/Data/ContainerData.ts';
-import { ChildContainer } from '../../../../../src/Valkyrja/Container/Manager/ChildContainer.ts';
-import { Container } from '../../../../../src/Valkyrja/Container/Manager/Container.ts';
-import { SingletonFixture } from '../../../Fixtures/Container/SingletonFixture.ts';
+import { Config } from '../../../../../../src/Valkyrja/Application/Data/Config.ts';
+import { ChildApplication } from '../../../../../../src/Valkyrja/Http/Application/Kernel/ChildApplication.ts';
+import { Valkyrja } from '../../../../../../src/Valkyrja/Application/Kernel/Valkyrja.ts';
+import { ContainerData } from '../../../../../../src/Valkyrja/Container/Data/ContainerData.ts';
+import { ChildContainer } from '../../../../../../src/Valkyrja/Container/Manager/ChildContainer.ts';
+import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
+import { SingletonFixture } from '../../../../Fixtures/Container/SingletonFixture.ts';
 
-import type { ApplicationContract } from '../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
+import type { ApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
 
 const SINGLETON_ID = 'SingletonFixture';
 

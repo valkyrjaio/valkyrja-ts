@@ -1,0 +1,85 @@
+/*
+ * This file is part of the Valkyrja Framework package.
+ *
+ * Copyright (c) 2016-present Melech Mizrachi
+ *
+ * Released under the MIT License. See LICENSE.md for details.
+ */
+
+import { App } from './App.ts';
+import { HttpApplicationServiceId } from '../../Constant/HttpApplicationServiceId.ts';
+import { ChildApplication } from '../../Kernel/ChildApplication.ts';
+import { ChildContainer } from '../../../../Container/Manager/ChildContainer.ts';
+import { ApplicationServiceId } from '../../../../Application/Constant/ApplicationServiceId.ts';
+import { ContainerServiceId } from '../../../../Container/Constant/ContainerServiceId.ts';
+import { HttpServerServiceId } from '../../../Server/Constant/HttpServerServiceId.ts';
+import { HttpRoutingServiceId } from '../../../Routing/Constant/HttpRoutingServiceId.ts';
+
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { ApplicationContract } from '../../../../Application/Kernel/Contract/ApplicationContract.ts';
+import type { ApplicationContract as HttpApplicationContract } from '../../Kernel/Contract/ApplicationContract.ts';
+import type { ContainerContract } from '../../../../Container/Manager/Contract/ContainerContract.ts';
+import type { ContainerData } from '../../../../Container/Data/ContainerData.ts';
+import type { HttpConfigContract } from '../../Data/Contract/HttpConfigContract.ts';
+import type { ServerRequestContract } from '../../../Message/Request/Contract/ServerRequestContract.ts';
+import type { RequestHandlerContract } from '../../../Server/Handler/Contract/RequestHandlerContract.ts';
+import type { RouteCollectionContract } from '../../../Routing/Collection/Contract/RouteCollectionContract.ts';
+
+export abstract class WorkerApp extends App {
+    static bootstrap(config: HttpConfigContract): ApplicationContract {
+        const app = this.start(config);
+        const container = app.getContainer();
+
+        this.bootstrapThrowableHandler(app, container);
+        this.bootstrapParentServices(app);
+
+        return app;
+    }
+
+    static async handle(
+        app: ApplicationContract,
+        data: ContainerData,
+        nodeRequest: IncomingMessage,
+        nodeResponse: ServerResponse,
+    ): Promise<void> {
+        const config = app.getContainer().getSingleton<HttpConfigContract>(HttpApplicationServiceId.HttpConfigContract);
+        const request = await this.receiveRequest(config, nodeRequest, nodeResponse);
+
+        if (request === undefined) {
+            return;
+        }
+
+        const childContainer = this.getChildContainer(app, data);
+        const childApp = this.getChildApplication(app, childContainer);
+
+        this.bootstrapChildContainer(childApp, childContainer);
+        this.handleRequest(childContainer, request, nodeResponse);
+    }
+
+    static getChildApplication(app: ApplicationContract, container: ContainerContract): HttpApplicationContract {
+        return new ChildApplication(app, container);
+    }
+
+    static getChildContainer(app: ApplicationContract, data: ContainerData): ContainerContract {
+        return new ChildContainer(app.getContainer(), data);
+    }
+
+    static bootstrapChildContainer(app: HttpApplicationContract, container: ContainerContract): void {
+        container.setSingleton(ApplicationServiceId.ApplicationContract, app);
+        container.setSingleton(HttpApplicationServiceId.ApplicationContract, app);
+        container.setSingleton(ContainerServiceId.Contract, container);
+    }
+
+    static handleRequest(
+        container: ContainerContract,
+        request: ServerRequestContract,
+        nodeResponse: ServerResponse,
+    ): void {
+        const handler = container.getSingleton<RequestHandlerContract>(HttpServerServiceId.RequestHandlerContract);
+        handler.run(request, nodeResponse);
+    }
+
+    static bootstrapParentServices(app: ApplicationContract): void {
+        app.getContainer().getSingleton<RouteCollectionContract>(HttpRoutingServiceId.RouteCollectionContract);
+    }
+}
