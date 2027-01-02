@@ -16,6 +16,6 @@ export interface OutputVectorContract {
     isQuiet?: boolean;
     isSilent?: boolean;
     exitCode?: string | number;
-    messages?: MessageVectorContract[];
+    messages?: (string | MessageVectorContract)[];
     times?: number;
 }

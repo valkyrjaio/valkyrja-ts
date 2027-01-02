@@ -74,7 +74,7 @@ describe('Message', () => {
         'get-formatted-text: $id',
         async (vectorCase, context) => {
             await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
-                InteractionVectorFixture.createMessage(input as MessageVectorContract).getFormattedText(),
+                InteractionVectorFixture.createMessage(input as string | MessageVectorContract).getFormattedText(),
             );
         },
     );
@@ -83,7 +83,7 @@ describe('Message', () => {
         'get-formatter: $id',
         async (vectorCase, context) => {
             await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
-                InteractionVectorFixture.createMessage(input as MessageVectorContract)
+                InteractionVectorFixture.createMessage(input as string | MessageVectorContract)
                     .getFormatter()
                     .getFormats()
                     .map((format) => InteractionVectorFixture.projectFormat(format)),

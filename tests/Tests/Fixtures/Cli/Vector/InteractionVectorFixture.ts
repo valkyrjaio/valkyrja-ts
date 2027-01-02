@@ -78,7 +78,7 @@ export class InteractionVectorFixture {
     /**
      * Create one message, with a formatter when the vector gives formats.
      */
-    static createMessage(message: MessageVectorContract): Message {
+    static createMessage(message: string | MessageVectorContract): Message {
         if (typeof message === 'string') {
             return new Message(message);
         }
@@ -92,7 +92,7 @@ export class InteractionVectorFixture {
     /**
      * Create one message for each message of the vector, in order.
      */
-    static createMessages(messages: MessageVectorContract[] = []): Message[] {
+    static createMessages(messages: (string | MessageVectorContract)[] = []): Message[] {
         return messages.map((message) => InteractionVectorFixture.createMessage(message));
     }
 

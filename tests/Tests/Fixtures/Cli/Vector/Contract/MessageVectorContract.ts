@@ -9,6 +9,9 @@
 import type { FormatVectorContract } from './FormatVectorContract.ts';
 
 /**
- * A message of a Cli vector: a text, or a text with formats.
+ * A message of a Cli vector, as an object with its text and its formats, if it has any.
  */
-export type MessageVectorContract = string | { text: string; formats?: FormatVectorContract[] };
+export interface MessageVectorContract {
+    text: string;
+    formats?: FormatVectorContract[];
+}
