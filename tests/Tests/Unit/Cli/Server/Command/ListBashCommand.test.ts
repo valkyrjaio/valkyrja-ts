@@ -16,6 +16,10 @@ import { ArgumentParameter } from '../../../../../../src/Valkyrja/Cli/Routing/Da
 import { Route } from '../../../../../../src/Valkyrja/Cli/Routing/Data/Route.ts';
 import { ListBashCommand } from '../../../../../../src/Valkyrja/Cli/Server/Command/ListBashCommand.ts';
 
+import { RouteVectorFixture } from '../../../../Fixtures/Cli/Vector/RouteVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
 import type { OutputContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Contract/OutputContract.ts';
 
 const handler = (): OutputContract => new OutputFactory().createOutput();
@@ -63,4 +67,24 @@ describe('ListBashCommand', () => {
     it('exposes help text', () => {
         expect(ListBashCommand.help().getText()).toContain('bash');
     });
+
+    it.for(VectorLoaderFixture.provide('cli.server.command.list-bash-command.run'))(
+        'run: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as { routes: string[]; namespace: string | null };
+                const route = RouteVectorFixture.createRoute({
+                    name: 'list:bash',
+                    arguments: [{ name: 'namespace', arguments: vector.namespace === null ? [] : [vector.namespace] }],
+                });
+                return textOf(
+                    new ListBashCommand(
+                        route,
+                        RouteVectorFixture.createCollection(vector.routes),
+                        outputFactory(),
+                    ).run(),
+                );
+            });
+        },
+    );
 });
