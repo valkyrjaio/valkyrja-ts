@@ -712,6 +712,9 @@ default is now `CliApplicationComponentProvider`, so the `http:list` command is 
 version 26 the command was listed, and it failed because no HTTP routing component was
 registered.
 
+`CliWithHttpApplicationComponentProvider` alone does not make the command work. It registers
+the command and no HTTP component, as in version 26, so `http:list` still fails.
+
 A command of yours that reads HTTP boots the HTTP application. See
 [The Cli Application](src/Valkyrja/Cli/Application/README.md#the-component-provider).
 
