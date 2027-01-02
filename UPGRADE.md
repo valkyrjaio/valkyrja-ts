@@ -397,6 +397,37 @@ const jsonRequest = request.withParsedJson(new ParsedJsonParamCollection(data));
 const params = jsonRequest.getParsedJson();
 ```
 
+#### `RequestFactory` rejects an HTTP version that does not exist
+
+This change affects an application that calls `RequestFactory.fromNodeRequest()` or
+`jsonFromNodeRequest()` itself, and an application with clients that send HTTP/0.9. Both
+methods now throw `HttpMessageInvalidProtocolVersionException` for a version other than 1.0,
+1.1, 2 and 3. In version 26 they read such a request as HTTP/1.1.
+
+An entry class of the framework answers such a request with a 400. Catch the exception where
+your own code builds the request:
+
+```ts
+// Before
+const request = RequestFactory.fromNodeRequest(nodeRequest, body);
+
+// After
+let request: ServerRequestContract;
+
+try {
+    request = RequestFactory.fromNodeRequest(nodeRequest, body);
+} catch (error) {
+    if (!(error instanceof HttpInvalidArgumentException)) {
+        throw error;
+    }
+
+    nodeResponse.writeHead(StatusCode.BAD_REQUEST, { connection: 'close' });
+    nodeResponse.end();
+
+    return;
+}
+```
+
 #### `UriFactory.fromString()` keeps the path as it is written
 
 In version 26 `UriFactory.fromString()` resolved a dot segment, such as the one in `/a/../b`,
