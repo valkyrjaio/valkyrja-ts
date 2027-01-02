@@ -17,6 +17,12 @@ import { SuccessMessage } from '../../../../../../src/Valkyrja/Cli/Interaction/M
 import { FileOutput } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/FileOutput.ts';
 import { CliInteractionFileWriteException } from '../../../../../../src/Valkyrja/Cli/Interaction/Throwable/Exception/CliInteractionFileWriteException.ts';
 
+import { InteractionVectorFixture } from '../../../../Fixtures/Cli/Vector/InteractionVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+import type { OutputVectorContract } from '../../../../Fixtures/Cli/Vector/Contract/OutputVectorContract.ts';
+
 const stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
 const directory = mkdtempSync(join(tmpdir(), 'valkyrja-file-output-'));
 
@@ -92,4 +98,22 @@ describe('FileOutput', () => {
         // writeMessage records the message after the write returns, so a failed write records none.
         expect(output.hasWrittenMessage()).toBe(false);
     });
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.output.file-output.write-messages'))(
+        'write-messages: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as OutputVectorContract & { file: string | { missingDirectory: true } };
+                const filepath =
+                    typeof vector.file === 'string' ? vector.file : join(directory, 'missing', 'output.log');
+                const output = InteractionVectorFixture.writeMessages(
+                    new FileOutput(filepath, ...InteractionVectorFixture.getOutputArguments(vector)),
+                );
+                return {
+                    fileAfter: readFileSync(filepath, 'utf8'),
+                    written: InteractionVectorFixture.projectMessages(output.getWrittenMessages()),
+                };
+            });
+        },
+    );
 });

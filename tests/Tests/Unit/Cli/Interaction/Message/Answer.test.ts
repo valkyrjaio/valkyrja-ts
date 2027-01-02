@@ -12,6 +12,12 @@ import { AnswerContract } from '../../../../../../src/Valkyrja/Cli/Interaction/M
 import { Answer } from '../../../../../../src/Valkyrja/Cli/Interaction/Message/Answer.ts';
 import { CliInteractionNoValidationCallableException } from '../../../../../../src/Valkyrja/Cli/Interaction/Throwable/Exception/CliInteractionNoValidationCallableException.ts';
 
+import { InteractionVectorFixture } from '../../../../Fixtures/Cli/Vector/InteractionVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+import type { AnswerVectorContract } from '../../../../Fixtures/Cli/Vector/Contract/AnswerVectorContract.ts';
+
 describe('Answer', () => {
     it('defaults the user response to the default response and includes it in allowed responses', () => {
         const answer = new Answer('yes');
@@ -129,4 +135,69 @@ describe('Answer', () => {
         expect(AnswerContract.instanceOf(null)).toBe(false);
         expect(AnswerContract.instanceOf({})).toBe(false);
     });
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.message.answer.construct'))(
+        'construct: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                InteractionVectorFixture.projectAnswer(
+                    InteractionVectorFixture.createAnswer(input as AnswerVectorContract),
+                ),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.message.answer.get-text'))(
+        'get-text: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                InteractionVectorFixture.createAnswer(input as AnswerVectorContract).getText(),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.message.answer.is-valid-response'))(
+        'is-valid-response: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                InteractionVectorFixture.createAnswer(input as AnswerVectorContract).isValidResponse(),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.message.answer.with-allowed-responses'))(
+        'with-allowed-responses: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as AnswerVectorContract & { newAllowed: string[] };
+                return InteractionVectorFixture.projectAnswer(
+                    InteractionVectorFixture.createAnswer(vector).withAllowedResponses(...vector.newAllowed),
+                );
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.message.answer.with-default-response'))(
+        'with-default-response: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as AnswerVectorContract & { newDefault: string };
+                return InteractionVectorFixture.projectAnswer(
+                    InteractionVectorFixture.createAnswer(vector).withDefaultResponse(vector.newDefault),
+                );
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.message.answer.with-user-response'))(
+        'with-user-response: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { defaultResponse, userResponse } = input as Required<AnswerVectorContract>;
+                return InteractionVectorFixture.projectAnswer(
+                    new Answer(defaultResponse).withUserResponse(userResponse),
+                );
+            });
+        },
+    );
 });

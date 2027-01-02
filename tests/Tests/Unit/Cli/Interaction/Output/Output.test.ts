@@ -14,8 +14,13 @@ import { OutputContract } from '../../../../../../src/Valkyrja/Cli/Interaction/O
 import { Output } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Output.ts';
 import { QuestionWriter } from '../../../../../../src/Valkyrja/Cli/Interaction/Writer/QuestionWriter.ts';
 
+import { InteractionVectorFixture } from '../../../../Fixtures/Cli/Vector/InteractionVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
 import type { MessageContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Message/Contract/MessageContract.ts';
 import type { WriterContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Writer/Contract/WriterContract.ts';
+import type { OutputVectorContract } from '../../../../Fixtures/Cli/Vector/Contract/OutputVectorContract.ts';
 
 const stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
 
@@ -155,4 +160,42 @@ describe('Output', () => {
         expect(OutputContract.instanceOf(null)).toBe(false);
         expect(OutputContract.instanceOf({})).toBe(false);
     });
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.output.output.construct'))(
+        'construct: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const output = new Output(
+                    ...InteractionVectorFixture.getOutputArguments(input as OutputVectorContract),
+                );
+                return {
+                    isInteractive: output.isInteractive(),
+                    isQuiet: output.isQuiet(),
+                    isSilent: output.isSilent(),
+                    exitCode: InteractionVectorFixture.projectExitCode(output.getExitCode()),
+                    written: output.getWrittenMessages().length,
+                    unwritten: output.getUnwrittenMessages().length,
+                };
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.output.output.write-messages'))(
+        'write-messages: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as OutputVectorContract;
+                stdoutSpy.mockClear();
+                const output = InteractionVectorFixture.writeMessages(
+                    new Output(...InteractionVectorFixture.getOutputArguments(vector)),
+                    vector.times,
+                );
+                return {
+                    stdout: stdoutSpy.mock.calls.map(([text]) => text).join(''),
+                    written: InteractionVectorFixture.projectMessages(output.getWrittenMessages()),
+                    unwritten: output.getUnwrittenMessages().length,
+                };
+            });
+        },
+    );
 });

@@ -13,6 +13,12 @@ import { TextColorFormat } from '../../../../../../src/Valkyrja/Cli/Interaction/
 import { FormatterContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Formatter/Contract/FormatterContract.ts';
 import { Formatter } from '../../../../../../src/Valkyrja/Cli/Interaction/Formatter/Formatter.ts';
 
+import { InteractionVectorFixture } from '../../../../Fixtures/Cli/Vector/InteractionVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+import type { FormatVectorContract } from '../../../../Fixtures/Cli/Vector/Contract/FormatVectorContract.ts';
+
 describe('Formatter', () => {
     it('returns the text unchanged when there are no formats', () => {
         const formatter = new Formatter();
@@ -44,4 +50,16 @@ describe('Formatter', () => {
         expect(FormatterContract.instanceOf(null)).toBe(false);
         expect(FormatterContract.instanceOf({})).toBe(false);
     });
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.formatter.formatter.format-text'))(
+        'format-text: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { formats, text } = input as { formats: FormatVectorContract[]; text: string };
+                return new Formatter(
+                    ...formats.map((format) => InteractionVectorFixture.createFormat(format)),
+                ).formatText(text);
+            });
+        },
+    );
 });

@@ -10,6 +10,9 @@ import { describe, expect, it } from 'vitest';
 
 import { ExitCode } from '../../../../../../src/Valkyrja/Cli/Interaction/Enum/ExitCode.ts';
 
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
 describe('ExitCode', () => {
     it.each([
         [ExitCode.SUCCESS, 0],
@@ -32,4 +35,13 @@ describe('ExitCode', () => {
     ])('holds its sysexits value', (code, value) => {
         expect(code).toBe(value);
     });
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.enum.exit-code.value'))(
+        'value: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                VectorAssertFixture.getNamedValue(ExitCode, input),
+            );
+        },
+    );
 });

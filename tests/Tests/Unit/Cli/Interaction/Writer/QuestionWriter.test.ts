@@ -13,10 +13,17 @@ import { Message } from '../../../../../../src/Valkyrja/Cli/Interaction/Message/
 import { Output } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Output.ts';
 import { CliInteractionExpectedQuestionOutputException } from '../../../../../../src/Valkyrja/Cli/Interaction/Throwable/Exception/CliInteractionExpectedQuestionOutputException.ts';
 import { QuestionWriter } from '../../../../../../src/Valkyrja/Cli/Interaction/Writer/QuestionWriter.ts';
+import { Question } from '../../../../../../src/Valkyrja/Cli/Interaction/Message/Question.ts';
+
+import { InteractionVectorFixture } from '../../../../Fixtures/Cli/Vector/InteractionVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { AnswerContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Message/Contract/AnswerContract.ts';
 import type { QuestionContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Message/Contract/QuestionContract.ts';
 import type { OutputContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Contract/OutputContract.ts';
+import type { AnswerVectorContract } from '../../../../Fixtures/Cli/Vector/Contract/AnswerVectorContract.ts';
+import type { OutputVectorContract } from '../../../../Fixtures/Cli/Vector/Contract/OutputVectorContract.ts';
 
 const stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
 
@@ -110,7 +117,11 @@ describe('QuestionWriter', () => {
         const callable = vi.fn((output: OutputContract) => output);
         const answer = new Answer('yes');
         const validResponse = answer.withUserResponse('yes');
-        const question = stubQuestion({ answer, callable, ask: () => validResponse });
+        const question = stubQuestion({
+            answer,
+            callable,
+            ask: () => validResponse,
+        });
 
         const output = new Output(true);
         new QuestionWriter().write(output, question);
@@ -134,4 +145,42 @@ describe('QuestionWriter', () => {
         expect(ask).toHaveBeenCalledTimes(2);
         expect(callable).toHaveBeenCalledTimes(1);
     });
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.writer.question-writer.should-write-message'))(
+        'should-write-message: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                new QuestionWriter().shouldWriteMessage(
+                    (input as { message: string }).message === 'question'
+                        ? new Question('Proceed?', (output) => output, new Answer('no'))
+                        : new Message('message'),
+                ),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.interaction.writer.question-writer.write'))(
+        'write: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as AnswerVectorContract & OutputVectorContract & { question: string };
+                let callbackResponse: string | null = null;
+                const question = new Question(
+                    vector.question,
+                    (output, answer) => {
+                        callbackResponse = answer.getUserResponse();
+                        return output;
+                    },
+                    InteractionVectorFixture.createAnswer(vector),
+                );
+                // A writer that asks here by mistake gets an answer that no case expects.
+                vi.spyOn(question, 'ask').mockImplementation(() => question.getAnswer().withUserResponse('yes'));
+                new QuestionWriter().write(
+                    new Output(...InteractionVectorFixture.getOutputArguments(vector)),
+                    question,
+                );
+                return { callbackResponse };
+            });
+        },
+    );
 });
