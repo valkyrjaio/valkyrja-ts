@@ -34,6 +34,13 @@ describe('CookieFactory', () => {
         expect(CookieFactory.parseCookieHeader(header)).toStrictEqual(cookies);
     });
 
+    it('reads each bare plus sign as a space, and an escaped one as a plus sign', () => {
+        expect(CookieFactory.parseCookieHeader('name=Jane+A+Doe; sum=1%2B1')).toStrictEqual({
+            name: ['Jane A Doe'],
+            sum: ['1+1'],
+        });
+    });
+
     it.each([
         ['that never closes', 'a="b'],
         ['that never opens', 'a=b"'],

@@ -679,6 +679,26 @@ const ids = request.getQueryParams().getValues('id');
 const query = new QueryParamCollection({ id: ['1'] });
 ```
 
+#### A bare plus sign in a received cookie is a space
+
+This change affects an application that reads a cookie whose value holds a plus sign, when the
+value was written without an escape. `Jane+Doe` now reads as `Jane Doe`. In version 26 it
+reads as `Jane+Doe`.
+
+A cookie that `Cookie` writes needs no change, because it writes a plus sign as `%2B`. Escape
+the value where other code writes the cookie, such as a script in the browser:
+
+```ts
+// Before
+document.cookie = `token=${token}`;
+
+// After
+document.cookie = `token=${encodeURIComponent(token)}`;
+```
+
+Warning: nothing reports a missed step. A token in Base64 can hold a plus sign, and it then
+does not match.
+
 #### Parsed JSON gives a collection for a nested value
 
 This change affects an application that reads an object or an array out of the JSON body
