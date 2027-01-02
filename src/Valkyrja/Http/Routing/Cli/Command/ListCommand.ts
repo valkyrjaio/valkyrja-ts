@@ -6,6 +6,7 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { DynamicRouteContract } from '../../Data/Contract/DynamicRouteContract.ts';
 import { ExitCode } from '../../../../Cli/Interaction/Enum/ExitCode.ts';
 import { TextColor } from '../../../../Cli/Interaction/Enum/TextColor.ts';
 import { TextColorFormat } from '../../../../Cli/Interaction/Format/TextColorFormat.ts';
@@ -23,7 +24,6 @@ import type { MessageContract } from '../../../../Cli/Interaction/Message/Contra
 import type { OutputContract } from '../../../../Cli/Interaction/Output/Contract/OutputContract.ts';
 import type { OutputFactoryContract } from '../../../../Cli/Interaction/Output/Factory/Contract/OutputFactoryContract.ts';
 import type { RouteContract as CliRouteContract } from '../../../../Cli/Routing/Data/Contract/RouteContract.ts';
-import type { DynamicRouteContract } from '../../Data/Contract/DynamicRouteContract.ts';
 import type { RouteContract } from '../../Data/Contract/RouteContract.ts';
 import type { RouteCollectionContract } from '../../Collection/Contract/RouteCollectionContract.ts';
 
@@ -74,11 +74,11 @@ export class ListCommand {
     }
 
     protected addDynamicRouteMessages(output: OutputContract, route: RouteContract): OutputContract {
-        if (!('getRegex' in route)) {
+        if (!DynamicRouteContract.instanceOf(route)) {
             return output;
         }
 
-        const regex = (route as DynamicRouteContract).getRegex();
+        const regex = route.getRegex();
 
         if (regex === '') {
             return output;

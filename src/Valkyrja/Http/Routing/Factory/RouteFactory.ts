@@ -6,12 +6,12 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { DynamicRouteContract } from '../Data/Contract/DynamicRouteContract.ts';
 import { DynamicRoute } from '../Data/DynamicRoute.ts';
 import { Route } from '../Data/Route.ts';
 
 import type { RequestStructContract } from '../../Struct/Request/Contract/RequestStructContract.ts';
 import type { ResponseStructContract } from '../../Struct/Response/Contract/ResponseStructContract.ts';
-import type { DynamicRouteContract } from '../Data/Contract/DynamicRouteContract.ts';
 import type { RouteContract } from '../Data/Contract/RouteContract.ts';
 
 export abstract class RouteFactory {
@@ -35,7 +35,7 @@ export abstract class RouteFactory {
             return new Route(route.getPath(), route.getName(), ...shared);
         }
 
-        const parameters = this.isDynamicRoute(route) ? route.getParameters() : [];
+        const parameters = DynamicRouteContract.instanceOf(route) ? route.getParameters() : [];
 
         // An empty pattern makes the processor build the pattern of the path
         return new DynamicRoute(route.getPath(), route.getName(), '', parameters, ...shared);
@@ -53,12 +53,5 @@ export abstract class RouteFactory {
      */
     static getResponseStructFromRoute(route: RouteContract): ResponseStructContract | null {
         return route.hasResponseStruct() ? route.getResponseStruct() : null;
-    }
-
-    /**
-     * Determine whether a route is dynamic.
-     */
-    protected static isDynamicRoute(route: RouteContract): route is DynamicRouteContract {
-        return 'getParameters' in route;
     }
 }
