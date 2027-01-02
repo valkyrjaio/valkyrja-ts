@@ -149,6 +149,22 @@ describe('RequestBodyFactory', () => {
         expect(parsed.files['a']).toHaveLength(1);
     });
 
+    it('reads a multipart body with a space before the parameters of its media type', async () => {
+        const parsed = await RequestBodyFactory.getParsed(
+            'multipart/form-data ; boundary=b',
+            multipart(part('name="a"', '1')),
+        );
+
+        expect(parsed.parsedBody).toStrictEqual({ a: ['1'] });
+    });
+
+    it('reads a part whose parameters have no quotes', async () => {
+        const disposition = "name=file; filename=photo.png; filename*=utf-8''photo.png";
+        const parsed = await RequestBodyFactory.getParsed(MULTIPART, multipart(part(disposition, '1')));
+
+        expect(parsed.files['file']?.map((file) => file.getClientFilename())).toStrictEqual(['photo.png']);
+    });
+
     it.each([
         ['another media type', 'text/plain', 'a=1'],
         ['no media type', '', 'a=1'],

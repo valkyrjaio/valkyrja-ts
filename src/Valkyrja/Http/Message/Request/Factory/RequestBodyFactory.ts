@@ -82,7 +82,7 @@ export abstract class RequestBodyFactory {
     }
 
     protected static isForm(contentType: string): boolean {
-        const mediaType = contentType.replace(/;.*$/s, '').trim().toLowerCase();
+        const mediaType = contentType.replace(/;.*$/, '').trim().toLowerCase();
 
         return (
             mediaType === ContentTypeValue.APPLICATION_X_WWW_FORM || mediaType === ContentTypeValue.MULTIPART_FORM_DATA
