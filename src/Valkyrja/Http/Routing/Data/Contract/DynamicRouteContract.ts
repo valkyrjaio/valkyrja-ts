@@ -28,3 +28,9 @@ export interface DynamicRouteContract extends RouteContract {
      */
     hasParameter(name: string): boolean;
 }
+
+export namespace DynamicRouteContract {
+    export function instanceOf(value: unknown): value is DynamicRouteContract {
+        return typeof value === 'object' && value !== null && 'getParameters' in value;
+    }
+}

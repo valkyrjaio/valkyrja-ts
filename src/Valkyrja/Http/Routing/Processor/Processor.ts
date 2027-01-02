@@ -6,10 +6,10 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+import { DynamicRouteContract } from '../Data/Contract/DynamicRouteContract.ts';
 import { Regex } from '../Constant/Regex.ts';
 import { HttpRoutingInvalidRoutePathException } from '../Throwable/Exception/HttpRoutingInvalidRoutePathException.ts';
 
-import type { DynamicRouteContract } from '../Data/Contract/DynamicRouteContract.ts';
 import type { ParameterContract } from '../Data/Contract/ParameterContract.ts';
 import type { RouteContract } from '../Data/Contract/RouteContract.ts';
 import type { ProcessorContract } from './Contract/ProcessorContract.ts';
@@ -28,7 +28,7 @@ export class Processor implements ProcessorContract {
     }
 
     protected isDynamicRoute(route: RouteContract): route is DynamicRouteContract {
-        return 'getRegex' in route && typeof (route as DynamicRouteContract).getRegex === 'function';
+        return DynamicRouteContract.instanceOf(route);
     }
 
     protected modifyRegex(route: DynamicRouteContract): RouteContract {
