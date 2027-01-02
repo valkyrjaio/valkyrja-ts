@@ -43,6 +43,20 @@ describe('RouteFactory', () => {
         expect((RouteFactory.fromRoute(route) as DynamicRouteContract).getRegex()).toBe('');
     });
 
+    it('keeps the parameters of another implementation of a dynamic route', () => {
+        const route = RouteVectorFixture.createRoute({
+            path: '/users/{id}',
+            name: 'user',
+            parameters: [{ name: 'id', regex: 'NUM' }],
+        }) as DynamicRouteContract;
+        const other = new Proxy(route, { getPrototypeOf: () => Object.prototype });
+
+        expect(other).not.toBeInstanceOf(DynamicRoute);
+        expect((RouteFactory.fromRoute(other) as DynamicRouteContract).getParameters()).toStrictEqual(
+            route.getParameters(),
+        );
+    });
+
     it('gives no structs to a route that has none', () => {
         const created = RouteFactory.fromRoute(RouteVectorFixture.createRoute({ path: '/users', name: 'users' }));
 

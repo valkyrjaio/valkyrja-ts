@@ -9,6 +9,9 @@
 import { DynamicRoute } from '../Data/DynamicRoute.ts';
 import { Route } from '../Data/Route.ts';
 
+import type { RequestStructContract } from '../../Struct/Request/Contract/RequestStructContract.ts';
+import type { ResponseStructContract } from '../../Struct/Response/Contract/ResponseStructContract.ts';
+import type { DynamicRouteContract } from '../Data/Contract/DynamicRouteContract.ts';
 import type { RouteContract } from '../Data/Contract/RouteContract.ts';
 
 export abstract class RouteFactory {
@@ -24,17 +27,38 @@ export abstract class RouteFactory {
             route.getThrowableCaughtMiddleware(),
             route.getSendingResponseMiddleware(),
             route.getResponseSentMiddleware(),
-            route.hasRequestStruct() ? route.getRequestStruct() : null,
-            route.hasResponseStruct() ? route.getResponseStruct() : null,
+            this.getRequestStructFromRoute(route),
+            this.getResponseStructFromRoute(route),
         ] as const;
 
         if (!route.getPath().includes('{')) {
             return new Route(route.getPath(), route.getName(), ...shared);
         }
 
-        const parameters = route instanceof DynamicRoute ? route.getParameters() : [];
+        const parameters = this.isDynamicRoute(route) ? route.getParameters() : [];
 
         // An empty pattern makes the processor build the pattern of the path
         return new DynamicRoute(route.getPath(), route.getName(), '', parameters, ...shared);
+    }
+
+    /**
+     * Get the request struct of a route, or null when the route has none.
+     */
+    static getRequestStructFromRoute(route: RouteContract): RequestStructContract | null {
+        return route.hasRequestStruct() ? route.getRequestStruct() : null;
+    }
+
+    /**
+     * Get the response struct of a route, or null when the route has none.
+     */
+    static getResponseStructFromRoute(route: RouteContract): ResponseStructContract | null {
+        return route.hasResponseStruct() ? route.getResponseStruct() : null;
+    }
+
+    /**
+     * Determine whether a route is dynamic.
+     */
+    protected static isDynamicRoute(route: RouteContract): route is DynamicRouteContract {
+        return 'getParameters' in route;
     }
 }
