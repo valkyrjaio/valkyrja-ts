@@ -11,9 +11,7 @@ import { RequestStruct } from './RequestStruct.ts';
 
 export abstract class ParsedBodyRequestStruct extends RequestStruct {
     protected getOnlyParamsFromRequest(request: ServerRequestContract, ...keys: string[]): Record<string, unknown> {
-        const params = request.getParsedBody().getOnly(...keys);
-
-        return Object.fromEntries(Object.entries(params).map(([name, values]) => [name, values[0]]));
+        return this.getDataFromValues(request.getParsedBody().getOnly(...keys));
     }
 
     protected getExceptParamsFromRequest(request: ServerRequestContract, ...keys: string[]): Record<string, unknown> {

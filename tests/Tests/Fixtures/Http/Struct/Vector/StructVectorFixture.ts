@@ -20,6 +20,13 @@ export class StructVectorFixture {
     }
 
     /**
+     * Get the names of the list fields that a request struct fixture declares, or undefined when it names none.
+     */
+    static getRequestListFields(path: string): string[] | undefined {
+        return (JSON.parse(readFileSync(path, 'utf8')) as { listFields?: string[] }).listFields;
+    }
+
+    /**
      * Get the output name of each field that a response struct fixture declares.
      */
     static getResponseFields(path: string): Record<string, string> {

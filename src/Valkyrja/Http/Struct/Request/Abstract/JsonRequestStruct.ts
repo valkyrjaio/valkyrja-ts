@@ -15,7 +15,15 @@ export abstract class JsonRequestStruct extends RequestStruct {
     protected getOnlyParamsFromRequest(request: ServerRequestContract, ...keys: string[]): Record<string, unknown> {
         this.ensureJsonRequest(request);
 
-        return request.getParsedJson().getOnly(...keys);
+        const parsedJson = request.getParsedJson();
+        const listFields = this.getListFields();
+
+        return Object.fromEntries(
+            Object.entries(parsedJson.getOnly(...keys)).map(([name, value]) => [
+                name,
+                listFields.includes(name) ? parsedJson.getValues(name) : value,
+            ]),
+        );
     }
 
     protected getExceptParamsFromRequest(request: ServerRequestContract, ...keys: string[]): Record<string, unknown> {
