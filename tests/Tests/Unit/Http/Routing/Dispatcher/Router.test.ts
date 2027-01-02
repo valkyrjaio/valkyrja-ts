@@ -13,12 +13,14 @@ import { RequestMethod } from '../../../../../../src/Valkyrja/Http/Message/Enum/
 import { StatusCode } from '../../../../../../src/Valkyrja/Http/Message/Enum/StatusCode.ts';
 import { Response } from '../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
 import { RouteCollection } from '../../../../../../src/Valkyrja/Http/Routing/Collection/RouteCollection.ts';
+import { HttpRoutingServiceId } from '../../../../../../src/Valkyrja/Http/Routing/Constant/HttpRoutingServiceId.ts';
 import { Regex } from '../../../../../../src/Valkyrja/Http/Routing/Constant/Regex.ts';
 import { DynamicRoute } from '../../../../../../src/Valkyrja/Http/Routing/Data/DynamicRoute.ts';
 import { Parameter } from '../../../../../../src/Valkyrja/Http/Routing/Data/Parameter.ts';
 import { Route } from '../../../../../../src/Valkyrja/Http/Routing/Data/Route.ts';
 import { Matcher } from '../../../../../../src/Valkyrja/Http/Routing/Matcher/Matcher.ts';
 import { Processor } from '../../../../../../src/Valkyrja/Http/Routing/Processor/Processor.ts';
+import { RouteMatchedHandler } from '../../../../../../src/Valkyrja/Http/Routing/Middleware/Handler/RouteMatchedHandler.ts';
 import { Router } from '../../../../../../src/Valkyrja/Http/Routing/Dispatcher/Router.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 import { RouterFixture } from '../../../../Fixtures/Http/Routing/Dispatcher/RouterFixture.ts';
@@ -52,6 +54,32 @@ function routerWith(...routes: RouteContract[]): { router: Router; container: Co
 }
 
 describe('Router', () => {
+    it('registers the route for its middleware, and then the route that the middleware gives', () => {
+        const container = new Container();
+        const getRoute = (): RouteContract => container.getSingleton<RouteContract>(HttpRoutingServiceId.RouteContract);
+        const handled: RouteContract[] = [];
+        const other = new Route('/other', 'other', () => {
+            handled.push(getRoute());
+
+            return new Response();
+        });
+        const matched = new Route('/matched', 'matched', () => new Response());
+        const routeMatchedHandler = new RouteMatchedHandler(container);
+
+        vi.spyOn(routeMatchedHandler, 'routeMatched').mockImplementation(() => {
+            handled.push(getRoute());
+
+            return other;
+        });
+
+        new Router(container, undefined, undefined, undefined, routeMatchedHandler).dispatchRoute(
+            request('/matched', RequestMethod.GET),
+            matched,
+        );
+
+        expect(handled.map((route) => route.getName())).toStrictEqual(['matched', 'other']);
+    });
+
     it('dispatches a matching route through its handler', () => {
         const response = new Response();
         const handler = vi.fn((): ResponseContract => response);
@@ -240,8 +268,8 @@ describe('Router', () => {
 
                 return {
                     status: response.getStatusCode(),
-                    route: container.has('RouteContract')
-                        ? container.getSingleton<RouteContract>('RouteContract').getName()
+                    route: container.has(HttpRoutingServiceId.RouteContract)
+                        ? container.getSingleton<RouteContract>(HttpRoutingServiceId.RouteContract).getName()
                         : null,
                     hasAllowHeader: response.getHeaders().has(HeaderName.ALLOW),
                 };
