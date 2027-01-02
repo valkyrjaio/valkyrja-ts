@@ -94,13 +94,13 @@ function vectorResponse(input: VectorResponseInput): Response {
 }
 
 /**
- * Construct the response that a vector sends, with its protocol, its reason phrase, and its cookies.
+ * Construct the response that a vector sends, with its reason phrase and its cookies.
  */
 function vectorSentResponse(input: VectorResponseInput): ResponseContract {
     let response: ResponseContract = vectorResponse(input);
 
-    if (input.protocol !== undefined) {
-        response = response.withProtocolVersion(input.protocol);
+    if (input.protocol !== undefined && input.protocol !== ProtocolVersion.V1_1) {
+        VectorAssertFixture.unsupported('Node writes HTTP/1.1 in every status line');
     }
 
     if (input.reason !== undefined) {
