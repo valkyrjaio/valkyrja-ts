@@ -10,6 +10,8 @@ import type { MessageContract } from '../Message/Contract/MessageContract.ts';
 import type { StreamOutputContract } from './Contract/StreamOutputContract.ts';
 import { ExitCode } from '../Enum/ExitCode.ts';
 import { Output } from './Output.ts';
+import { CliInteractionStreamWriteException } from '../Throwable/Exception/CliInteractionStreamWriteException.ts';
+import { CliInteractionUnwritableStreamException } from '../Throwable/Exception/CliInteractionUnwritableStreamException.ts';
 
 export class StreamOutput extends Output implements StreamOutputContract {
     constructor(
@@ -34,8 +36,16 @@ export class StreamOutput extends Output implements StreamOutputContract {
     }
 
     protected override outputMessage(message: MessageContract): void {
-        // A Node writable reports a failed write on an 'error' event rather than to this caller,
-        // so the application attaches that listener before it hands the stream over.
-        this.stream.write(message.getFormattedText());
+        if (!this.stream.writable) {
+            throw new CliInteractionUnwritableStreamException('The stream is closed');
+        }
+
+        try {
+            // A Node writable reports a write that fails later on an 'error' event rather than to this
+            // caller, so the application attaches that listener before it hands the stream over.
+            this.stream.write(message.getFormattedText());
+        } catch (throwable) {
+            throw new CliInteractionStreamWriteException('Unable to write to the stream', { cause: throwable });
+        }
     }
 }

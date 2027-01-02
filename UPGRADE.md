@@ -962,6 +962,24 @@ new PlainOutput().writeMessage(new Message('<b>Done</b>'));
 new PlainOutput().writeMessage(new Message('Done'));
 ```
 
+#### `StreamOutput` throws for a closed stream
+
+This change affects an application that gives a closed or an ended stream to `StreamOutput`.
+The write now throws `CliInteractionUnwritableStreamException`. In version 26 the output
+reports no failure, and the text is lost.
+
+Keep the stream open until the output has written its messages:
+
+```ts
+// Before
+stream.end();
+output.withStream(stream).writeMessages();
+
+// After
+output.withStream(stream).writeMessages();
+stream.end();
+```
+
 ### Event
 
 #### `setListenersForEvent()` replaces the listeners of the event
