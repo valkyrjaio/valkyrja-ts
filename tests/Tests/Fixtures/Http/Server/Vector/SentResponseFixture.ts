@@ -44,8 +44,15 @@ export class SentResponseFixture {
      * Send a response, and get each line of its head.
      */
     private static async send(response: ResponseContract): Promise<string[]> {
+        // The server calls back outside of this method, so a throwable of the operation has to be carried over
+        const failures: unknown[] = [];
         const server = createServer((_request, nodeResponse) => {
-            new RequestHandler().send(response, nodeResponse);
+            try {
+                new RequestHandler().send(response, nodeResponse);
+            } catch (throwable) {
+                failures.push(throwable);
+                nodeResponse.destroy();
+            }
         }).listen(0, '127.0.0.1');
 
         try {
@@ -60,9 +67,14 @@ export class SentResponseFixture {
             socket.write('GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n');
             await once(socket, 'close');
 
+            if (failures.length > 0) {
+                throw failures[0];
+            }
+
             return text.split('\r\n\r\n', 1)[0]?.split('\r\n') ?? [];
         } finally {
             server.close();
+            server.closeAllConnections();
         }
     }
 }
