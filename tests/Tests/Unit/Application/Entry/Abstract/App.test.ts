@@ -98,7 +98,7 @@ function boot(
         applicationContract: resolvesTo(container, ApplicationServiceId.ApplicationContract, app),
         httpConfigContract: resolvesTo(container, HttpApplicationServiceId.HttpConfigContract, config),
         cliConfigContract: resolvesTo(container, CliApplicationServiceId.CliConfigContract, config),
-        // This port has no Grpc and no Queue config contract.
+        // The field is false in a port that does not have the contract.
         grpcConfigContract: false,
         queueConfigContract: false,
         basePath: Directory.basePath,

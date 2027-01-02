@@ -125,7 +125,7 @@ describe('ComponentProviderContract', () => {
                     cli: CliComponentProviderContract.instanceOf(component)
                         ? FrameworkProviderFixture.namesOf(component.getCliProviders(app))
                         : null,
-                    // This port has no component provider contract for Grpc and Queue.
+                    // The field is null in a port that does not have the contract.
                     grpc: null,
                     queue: null,
                 };
