@@ -41,7 +41,12 @@ describe('RouteCollection', () => {
         const test = new Route('test', 'desc', handler);
         const collection = new RouteCollection().add(build, test);
 
-        expect(collection.all()).toStrictEqual({ build, test });
+        expect(collection.all()).toStrictEqual(
+            new Map([
+                ['build', build],
+                ['test', test],
+            ]),
+        );
     });
 
     it('round-trips routes through data', () => {

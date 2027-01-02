@@ -15,7 +15,7 @@ export interface RouteCollectionContract {
     add(...commands: RouteContract[]): this;
     get(name: string): RouteContract;
     has(name: string): boolean;
-    all(): Record<string, RouteContract>;
+    all(): Map<string, RouteContract>;
 }
 
 export namespace RouteCollectionContract {

@@ -36,7 +36,7 @@ export class ListCommand {
     }
 
     run(): OutputContract {
-        let routes = Object.values(this.collection.all());
+        let routes = [...this.collection.all().values()];
         const namespace = this.route.getOptionValue('namespace');
 
         if (namespace !== '') {

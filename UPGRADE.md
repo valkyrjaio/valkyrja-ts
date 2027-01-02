@@ -896,6 +896,25 @@ bin/app import users.csv
 [[ $? -eq 66 ]] && echo 'The file does not exist.'
 ```
 
+#### `RouteCollectionContract.all()` of Cli returns a `Map`
+
+This change affects code that reads every command from the collection, a class that
+implements `RouteCollectionContract` of `Cli/Routing`, and a subclass of `RouteCollection`
+that reads `this.routes`, which is now a `Map` too. A command with the name of an object
+member, such as `constructor`, no longer resolves when no route has that name.
+
+Read the routes from the `Map`:
+
+```ts
+// Before
+const names = Object.keys(collection.all());
+const route = collection.all()['users:import'];
+
+// After
+const names = [...collection.all().keys()];
+const route = collection.all().get('users:import');
+```
+
 #### `PlainOutput` keeps angle brackets
 
 This change affects an application that gives a message with tags to `PlainOutput`. The output
