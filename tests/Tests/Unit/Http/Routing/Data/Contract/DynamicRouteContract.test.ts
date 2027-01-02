@@ -11,13 +11,15 @@ import { describe, expect, it } from 'vitest';
 import { DynamicRouteContract } from '../../../../../../../src/Valkyrja/Http/Routing/Data/Contract/DynamicRouteContract.ts';
 
 describe('DynamicRouteContract', () => {
-    it('instanceOf is true for an object exposing getRegex', () => {
-        expect(DynamicRouteContract.instanceOf({ getRegex: (): undefined => undefined })).toBe(true);
+    it('instanceOf is true for an object exposing getParameters', () => {
+        expect(DynamicRouteContract.instanceOf({ getParameters: (): undefined => undefined })).toBe(true);
     });
 
     it('instanceOf is false for non-matching values', () => {
         expect(DynamicRouteContract.instanceOf(null)).toBe(false);
         expect(DynamicRouteContract.instanceOf({})).toBe(false);
-        expect(DynamicRouteContract.instanceOf('getRegex')).toBe(false);
+        // A parameter has a pattern too
+        expect(DynamicRouteContract.instanceOf({ getRegex: (): undefined => undefined })).toBe(false);
+        expect(DynamicRouteContract.instanceOf('getParameters')).toBe(false);
     });
 });

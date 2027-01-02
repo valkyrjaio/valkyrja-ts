@@ -31,6 +31,6 @@ export interface DynamicRouteContract extends RouteContract {
 
 export namespace DynamicRouteContract {
     export function instanceOf(value: unknown): value is DynamicRouteContract {
-        return typeof value === 'object' && value !== null && 'getRegex' in value;
+        return typeof value === 'object' && value !== null && 'getParameters' in value;
     }
 }
