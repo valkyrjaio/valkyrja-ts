@@ -12,6 +12,7 @@ import { Checkout } from '@valkyrjaio/ci-forseti/Checkout/Checkout.ts';
 import { Manifest } from '@valkyrjaio/ci-forseti/Manifest/Manifest.ts';
 import { TemporaryCopy } from '@valkyrjaio/ci-forseti/Support/TemporaryCopy.ts';
 import { VectorLoader } from '@valkyrjaio/ci-forseti/Vector/VectorLoader.ts';
+import { afterAll } from 'vitest';
 
 import type { VectorCase } from '@valkyrjaio/ci-forseti/Vector/Data/VectorCase.ts';
 
@@ -20,7 +21,7 @@ import type { VectorCase } from '@valkyrjaio/ci-forseti/Vector/Data/VectorCase.t
  */
 export class VectorLoaderFixture {
     static {
-        process.on('exit', () => {
+        afterAll(() => {
             TemporaryCopy.removeAll();
         });
     }

@@ -6,7 +6,7 @@
     },
     "devDependencies": {
         "@types/node": "^25.9.13",
-        "@valkyrjaio/ci-forseti": "github:valkyrjaio/ci-forseti-ts#be16d606f9e8227f5ac2828f62ac93a094e6088a",
+        "@valkyrjaio/ci-forseti": "github:valkyrjaio/ci-forseti-ts#89c8eef310398ae2e7f52126c4275814a5c565f0",
         "typescript": "^6.0.3",
         "vitest": "^4.1.12"
     }
