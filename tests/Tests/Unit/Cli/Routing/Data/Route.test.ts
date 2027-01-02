@@ -18,7 +18,12 @@ import { CliRoutingInvalidArgumentNameException } from '../../../../../../src/Va
 import { CliRoutingInvalidOptionNameException } from '../../../../../../src/Valkyrja/Cli/Routing/Throwable/Exception/CliRoutingInvalidOptionNameException.ts';
 import { CliRoutingNoHelpTextException } from '../../../../../../src/Valkyrja/Cli/Routing/Throwable/Exception/CliRoutingNoHelpTextException.ts';
 
+import { RouteVectorFixture } from '../../../../Fixtures/Cli/Vector/RouteVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
 import type { OutputContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Contract/OutputContract.ts';
+import type { RouteVectorContract } from '../../../../Fixtures/Cli/Vector/Contract/RouteVectorContract.ts';
 
 const handler = (): OutputContract => ({}) as unknown as OutputContract;
 
@@ -208,4 +213,192 @@ describe('Route', () => {
         expect(route.getThrowableCaughtMiddleware()).toStrictEqual([]);
         expect(route.getProcessExitingMiddleware()).toStrictEqual([]);
     });
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.route.get-argument'))(
+        'get-argument: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as Pick<RouteVectorContract, 'arguments' | 'options'> & {
+                    name: string;
+                    default?: string | null;
+                };
+                const route = RouteVectorFixture.createRoute({ ...vector, name: 'route' });
+                return route.getArgument(vector.name).getName();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.route.get-argument-value'))(
+        'get-argument-value: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as Pick<RouteVectorContract, 'arguments' | 'options'> & {
+                    name: string;
+                    default?: string | null;
+                };
+                const route = RouteVectorFixture.createRoute({ ...vector, name: 'route' });
+                return route.getArgumentValue(vector.name, vector.default ?? undefined);
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.route.has-provided-argument'))(
+        'has-provided-argument: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as Pick<RouteVectorContract, 'arguments' | 'options'> & {
+                    name: string;
+                    default?: string | null;
+                };
+                const route = RouteVectorFixture.createRoute({ ...vector, name: 'route' });
+                return route.hasProvidedArgument(vector.name);
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.route.get-option'))(
+        'get-option: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as Pick<RouteVectorContract, 'arguments' | 'options'> & {
+                    name: string;
+                    default?: string | null;
+                };
+                const route = RouteVectorFixture.createRoute({ ...vector, name: 'route' });
+                return route.getOption(vector.name).getName();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.route.get-option-value'))(
+        'get-option-value: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as Pick<RouteVectorContract, 'arguments' | 'options'> & {
+                    name: string;
+                    default?: string | null;
+                };
+                const route = RouteVectorFixture.createRoute({ ...vector, name: 'route' });
+                return route.getOptionValue(vector.name, vector.default);
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.route.has-provided-option'))(
+        'has-provided-option: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const vector = input as Pick<RouteVectorContract, 'arguments' | 'options'> & {
+                    name: string;
+                    default?: string | null;
+                };
+                const route = RouteVectorFixture.createRoute({ ...vector, name: 'route' });
+                return route.hasProvidedOption(vector.name);
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.route.with-route-matched-middleware'))(
+        'with-route-matched-middleware: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { middleware, replacement } = input as { middleware: string[]; replacement: string[] };
+                return RouteVectorFixture.createRoute('route')
+                    .withRouteMatchedMiddleware(...middleware)
+                    .withRouteMatchedMiddleware(...replacement)
+                    .getRouteMatchedMiddleware();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.route.with-added-route-matched-middleware'))(
+        'with-added-route-matched-middleware: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { middleware, added } = input as { middleware: string[]; added: string[] };
+                return RouteVectorFixture.createRoute('route')
+                    .withRouteMatchedMiddleware(...middleware)
+                    .withAddedRouteMatchedMiddleware(...added)
+                    .getRouteMatchedMiddleware();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.route.with-route-dispatched-middleware'))(
+        'with-route-dispatched-middleware: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { middleware, replacement } = input as { middleware: string[]; replacement: string[] };
+                return RouteVectorFixture.createRoute('route')
+                    .withRouteDispatchedMiddleware(...middleware)
+                    .withRouteDispatchedMiddleware(...replacement)
+                    .getRouteDispatchedMiddleware();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.route.with-added-route-dispatched-middleware'))(
+        'with-added-route-dispatched-middleware: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { middleware, added } = input as { middleware: string[]; added: string[] };
+                return RouteVectorFixture.createRoute('route')
+                    .withRouteDispatchedMiddleware(...middleware)
+                    .withAddedRouteDispatchedMiddleware(...added)
+                    .getRouteDispatchedMiddleware();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.route.with-throwable-caught-middleware'))(
+        'with-throwable-caught-middleware: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { middleware, replacement } = input as { middleware: string[]; replacement: string[] };
+                return RouteVectorFixture.createRoute('route')
+                    .withThrowableCaughtMiddleware(...middleware)
+                    .withThrowableCaughtMiddleware(...replacement)
+                    .getThrowableCaughtMiddleware();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.route.with-added-throwable-caught-middleware'))(
+        'with-added-throwable-caught-middleware: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { middleware, added } = input as { middleware: string[]; added: string[] };
+                return RouteVectorFixture.createRoute('route')
+                    .withThrowableCaughtMiddleware(...middleware)
+                    .withAddedThrowableCaughtMiddleware(...added)
+                    .getThrowableCaughtMiddleware();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.route.with-process-exiting-middleware'))(
+        'with-process-exiting-middleware: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { middleware, replacement } = input as { middleware: string[]; replacement: string[] };
+                return RouteVectorFixture.createRoute('route')
+                    .withProcessExitingMiddleware(...middleware)
+                    .withProcessExitingMiddleware(...replacement)
+                    .getProcessExitingMiddleware();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.route.with-added-process-exiting-middleware'))(
+        'with-added-process-exiting-middleware: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { middleware, added } = input as { middleware: string[]; added: string[] };
+                return RouteVectorFixture.createRoute('route')
+                    .withProcessExitingMiddleware(...middleware)
+                    .withAddedProcessExitingMiddleware(...added)
+                    .getProcessExitingMiddleware();
+            });
+        },
+    );
 });

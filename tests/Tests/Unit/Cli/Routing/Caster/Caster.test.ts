@@ -18,6 +18,12 @@ import { ContainerInvalidReferenceException } from '../../../../../../src/Valkyr
 import { Cast } from '../../../../../../src/Valkyrja/Type/Data/Cast.ts';
 import { TypeFixture } from '../../../../Fixtures/Type/TypeFixture.ts';
 
+import { RouteVectorFixture } from '../../../../Fixtures/Cli/Vector/RouteVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+import type { ArgumentParameterVectorContract } from '../../../../Fixtures/Cli/Vector/Contract/ArgumentParameterVectorContract.ts';
+
 const TYPE_ID = 'Tests.Fixtures.Type.TypeFixture';
 
 describe('Caster', () => {
@@ -96,4 +102,15 @@ describe('Caster', () => {
 
         expect(() => new Caster(container).getCastValues(parameter)).toThrow(ContainerInvalidReferenceException);
     });
+
+    it.for(VectorLoaderFixture.provide('cli.routing.caster.caster.get-cast-values'))(
+        'get-cast-values: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                new Caster(new Container()).getCastValues(
+                    RouteVectorFixture.createArgumentParameter(input as ArgumentParameterVectorContract),
+                ),
+            );
+        },
+    );
 });

@@ -13,6 +13,10 @@ import { Output } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Ou
 import { ProcessExitingHandler } from '../../../../../../src/Valkyrja/Cli/Middleware/Handler/ProcessExitingHandler.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 
+import { LabelMiddlewareFixture } from '../../../../Fixtures/Cli/Vector/LabelMiddlewareFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
 describe('ProcessExitingHandler', () => {
     it('does nothing when there is no middleware', () => {
         expect(() => {
@@ -29,4 +33,15 @@ describe('ProcessExitingHandler', () => {
 
         expect(middleware.processExiting).toHaveBeenCalledTimes(1);
     });
+
+    it.for(VectorLoaderFixture.provide('cli.middleware.handler.process-exiting-handler.process-exiting'))(
+        'process-exiting: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                LabelMiddlewareFixture.run(input, ProcessExitingHandler, (handler) => {
+                    handler.processExiting(new Input(), new Output());
+                }),
+            );
+        },
+    );
 });

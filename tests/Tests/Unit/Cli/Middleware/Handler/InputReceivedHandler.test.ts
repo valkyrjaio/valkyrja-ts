@@ -13,6 +13,10 @@ import { Output } from '../../../../../../src/Valkyrja/Cli/Interaction/Output/Ou
 import { InputReceivedHandler } from '../../../../../../src/Valkyrja/Cli/Middleware/Handler/InputReceivedHandler.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 
+import { LabelMiddlewareFixture } from '../../../../Fixtures/Cli/Vector/LabelMiddlewareFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
 import type { InputContract } from '../../../../../../src/Valkyrja/Cli/Interaction/Input/Contract/InputContract.ts';
 import type { InputReceivedHandlerContract } from '../../../../../../src/Valkyrja/Cli/Middleware/Handler/Contract/InputReceivedHandlerContract.ts';
 
@@ -64,4 +68,15 @@ describe('InputReceivedHandler', () => {
         expect(handler.inputReceived(input)).toBe(input);
         expect(calls).toStrictEqual(['first', 'second', 'first']);
     });
+
+    it.for(VectorLoaderFixture.provide('cli.middleware.handler.input-received-handler.input-received'))(
+        'input-received: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                LabelMiddlewareFixture.run(input, InputReceivedHandler, (handler) => {
+                    handler.inputReceived(new Input());
+                }),
+            );
+        },
+    );
 });

@@ -15,6 +15,14 @@ import { OptionValueMode } from '../../../../../../src/Valkyrja/Cli/Routing/Enum
 import { CliRoutingInvalidOptionWithValueException } from '../../../../../../src/Valkyrja/Cli/Routing/Throwable/Exception/CliRoutingInvalidOptionWithValueException.ts';
 import { CliRoutingOptionValuesValidationException } from '../../../../../../src/Valkyrja/Cli/Routing/Throwable/Exception/CliRoutingOptionValuesValidationException.ts';
 
+import { InteractionVectorFixture } from '../../../../Fixtures/Cli/Vector/InteractionVectorFixture.ts';
+import { RouteVectorFixture } from '../../../../Fixtures/Cli/Vector/RouteVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
+
+import type { OptionParameterVectorContract } from '../../../../Fixtures/Cli/Vector/Contract/OptionParameterVectorContract.ts';
+import type { OptionVectorContract } from '../../../../Fixtures/Cli/Vector/Contract/OptionVectorContract.ts';
+
 describe('OptionParameter', () => {
     it('defaults to an optional, single-value parameter with empty collections', () => {
         const parameter = new OptionParameter('name', 'description');
@@ -172,4 +180,134 @@ describe('OptionParameter', () => {
         expect(() => flag.withOptions(new Option('source', 'a'))).toThrow('source');
         expect(() => flag.withAddedOptions(new Option('source', 'a'))).toThrow('source');
     });
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.option-parameter.construct'))(
+        'construct: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const parameter = RouteVectorFixture.createOptionParameter(input as OptionParameterVectorContract);
+                return {
+                    name: parameter.getName(),
+                    description: parameter.getDescription(),
+                    mode: parameter.getMode(),
+                    valueMode: parameter.getValueMode(),
+                    shortNames: parameter.getShortNames(),
+                    validValues: parameter.getValidValues(),
+                    defaultValue: parameter.getDefaultValue(),
+                    hasDefaultValue: parameter.hasDefaultValue(),
+                    valueDisplayName: parameter.getValueDisplayName(),
+                    hasValueDisplayName: parameter.hasValueDisplayName(),
+                    hasCast: parameter.hasCast(),
+                };
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.option-parameter.get-cast'))(
+        'get-cast: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                RouteVectorFixture.createOptionParameter(input as OptionParameterVectorContract).getCast(),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.option-parameter.get-first-value'))(
+        'get-first-value: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                RouteVectorFixture.projectValues(
+                    RouteVectorFixture.createOptionParameter(input as OptionParameterVectorContract),
+                ),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.option-parameter.are-values-valid'))(
+        'are-values-valid: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                RouteVectorFixture.createOptionParameter(input as OptionParameterVectorContract).areValuesValid(),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.option-parameter.validate-values'))(
+        'validate-values: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                RouteVectorFixture.createOptionParameter(input as OptionParameterVectorContract)
+                    .validateValues()
+                    .getValues(),
+            );
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.option-parameter.with-options'))(
+        'with-options: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { valueMode, existing, options } = input as {
+                    valueMode: string;
+                    existing?: OptionVectorContract[];
+                    options: OptionVectorContract[];
+                };
+                return RouteVectorFixture.createOptionParameter({ valueMode, options: existing ?? [] })
+                    .withOptions(...InteractionVectorFixture.createOptions(options))
+                    .getValues();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.option-parameter.with-added-options'))(
+        'with-added-options: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { valueMode, existing, options } = input as {
+                    valueMode: string;
+                    existing?: OptionVectorContract[];
+                    options: OptionVectorContract[];
+                };
+                return RouteVectorFixture.createOptionParameter({ valueMode, options: existing ?? [] })
+                    .withAddedOptions(...InteractionVectorFixture.createOptions(options))
+                    .getValues();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.option-parameter.with-short-names'))(
+        'with-short-names: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { shortNames, replacement } = input as { shortNames: string[]; replacement: string[] };
+                return RouteVectorFixture.createOptionParameter({ shortNames })
+                    .withShortNames(...replacement)
+                    .getShortNames();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.option-parameter.with-added-short-names'))(
+        'with-added-short-names: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { shortNames, added } = input as { shortNames: string[]; added: string[] };
+                return RouteVectorFixture.createOptionParameter({ shortNames })
+                    .withAddedShortNames(...added)
+                    .getShortNames();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('cli.routing.data.option-parameter.with-added-valid-values'))(
+        'with-added-valid-values: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { validValues, added } = input as { validValues: string[]; added: string[] };
+                return RouteVectorFixture.createOptionParameter({ validValues })
+                    .withAddedValidValues(...added)
+                    .getValidValues();
+            });
+        },
+    );
 });
