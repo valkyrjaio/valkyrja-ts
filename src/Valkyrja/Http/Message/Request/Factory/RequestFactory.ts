@@ -115,7 +115,12 @@ export abstract class RequestFactory {
         const hasHost = target !== rawUrl || req.method === (RequestMethod.CONNECT as string);
 
         // The uri percent-encodes the other characters of a host, so a host that is not valid stops here
-        const authority = hasHost ? target.replace(/[/?#].*$/s, '').replace(/^[^@\\]*@/, '') : host;
+        const authority = hasHost
+            ? target
+                  .split(/[/?#]/, 1)
+                  .join('')
+                  .replace(/^[^@\\]*@/, '')
+            : host;
 
         if (!MarshalUriFactory.HOST.test(authority)) {
             throw new HttpUriInvalidFromStringException(`Invalid host \`${authority}\` provided`);
