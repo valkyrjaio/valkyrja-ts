@@ -17,6 +17,7 @@ import { Header } from '../../../../../../src/Valkyrja/Http/Message/Header/Heade
 import { Cookie } from '../../../../../../src/Valkyrja/Http/Message/Header/Value/Cookie.ts';
 import { Response } from '../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
 import { Stream } from '../../../../../../src/Valkyrja/Http/Message/Stream/Stream.ts';
+import { SentResponseFixture } from '../../../../Fixtures/Http/Server/Vector/SentResponseFixture.ts';
 import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
 import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
@@ -92,6 +93,27 @@ function vectorResponse(input: VectorResponseInput): Response {
     );
 }
 
+/**
+ * Construct the response that a vector sends, with its protocol, its reason phrase, and its cookies.
+ */
+function vectorSentResponse(input: VectorResponseInput): ResponseContract {
+    let response: ResponseContract = vectorResponse(input);
+
+    if (input.protocol !== undefined) {
+        response = response.withProtocolVersion(input.protocol);
+    }
+
+    if (input.reason !== undefined) {
+        response = response.withReasonPhrase(input.reason);
+    }
+
+    for (const cookie of input.cookies ?? []) {
+        response = response.withCookie(new Cookie(cookie.name, cookie.value));
+    }
+
+    return response;
+}
+
 describe('Response', () => {
     it('defaults to a 200 OK response', () => {
         const response = new Response();
@@ -162,10 +184,8 @@ describe('Response', () => {
     it.for(VectorLoaderFixture.provide('http.message.response.response.send-headers'))(
         'send-headers: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (): unknown =>
-                VectorAssertFixture.unsupported(
-                    'TS has no Response.sendHeaders; RequestHandler.send writes the headers to a Node ServerResponse',
-                ),
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                SentResponseFixture.getHeaderLines(vectorSentResponse(input as VectorResponseInput)),
             );
         },
     );
@@ -173,10 +193,8 @@ describe('Response', () => {
     it.for(VectorLoaderFixture.provide('http.message.response.response.send-http-line'))(
         'send-http-line: $id',
         async (vectorCase, context) => {
-            await VectorAssertFixture.assertVector(vectorCase, context, (): unknown =>
-                VectorAssertFixture.unsupported(
-                    'TS has no Response.sendHttpLine; RequestHandler.send writes the status to a Node ServerResponse',
-                ),
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                SentResponseFixture.getStatusLine(vectorSentResponse(input as VectorResponseInput)),
             );
         },
     );

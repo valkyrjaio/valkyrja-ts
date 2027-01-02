@@ -64,6 +64,17 @@ function vectorJsonServerRequest(input: VectorJsonRequestInput): JsonServerReque
     );
 }
 
+/**
+ * Count the levels that parsed JSON nests, where each object and each array is one level.
+ */
+function countLevels(value: unknown): number {
+    if (!(value instanceof ParsedJsonParamCollection)) {
+        return 0;
+    }
+
+    return 1 + Math.max(0, ...Object.values(value.getAll()).map(countLevels));
+}
+
 describe('JsonServerRequest', () => {
     it('parses a JSON body when the content type is JSON', () => {
         expect(jsonRequest('{"a":1}').getParsedJson().get('a')).toBe(1);
@@ -172,6 +183,15 @@ describe('JsonServerRequest', () => {
                     parsedJson: request.getParsedJson().getAll(),
                 };
             });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.message.request.json-server-request.get-parsed-json'))(
+        'get-parsed-json: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) =>
+                countLevels(vectorJsonServerRequest(input as VectorJsonRequestInput).getParsedJson()),
+            );
         },
     );
 });

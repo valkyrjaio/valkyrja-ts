@@ -33,6 +33,7 @@ import { UploadedFileUnableToWriteFileException } from '../../../../../../src/Va
 import { UploadError } from '../../../../../../src/Valkyrja/Http/Message/File/Enum/UploadError.ts';
 import { UploadedFileUploadErrorException } from '../../../../../../src/Valkyrja/Http/Message/File/Throwable/Exception/UploadedFileUploadErrorException.ts';
 import { InvalidUploadedFileExceptionFixture } from '../../../../Fixtures/Http/Message/File/InvalidUploadedFileExceptionFixture.ts';
+import { VectorBytesFixture } from '../../../../Fixtures/Http/Message/Vector/VectorBytesFixture.ts';
 import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
 import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
@@ -94,8 +95,10 @@ afterEach(() => {
 /**
  * Read a file that the operation should leave in place, or null when the operation left none.
  */
-function readVectorFile(path: string): string | null {
-    return statSync(path, { throwIfNoEntry: false })?.isFile() === true ? readFileSync(path, 'utf8') : null;
+function readVectorFile(path: string): string | { hex: string } | null {
+    return statSync(path, { throwIfNoEntry: false })?.isFile() === true
+        ? VectorBytesFixture.writeContent(readFileSync(path))
+        : null;
 }
 
 describe('UploadedFile', () => {
@@ -282,7 +285,7 @@ describe('UploadedFile', () => {
 
 interface VectorUploadedFileInput {
     file?: string;
-    stream?: string;
+    stream?: unknown;
     error?: string;
     size?: number;
     fileName?: string;
@@ -301,7 +304,14 @@ function createVectorStream(input: VectorUploadedFileInput): Stream | null {
     }
 
     const stream = new Stream();
-    stream.write(input.stream);
+    const content = VectorBytesFixture.read(input.stream);
+
+    if (content instanceof Uint8Array) {
+        stream.writeBytes(content);
+    } else {
+        stream.write(content as string);
+    }
+
     stream.rewind();
 
     return stream;
