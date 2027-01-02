@@ -416,7 +416,7 @@ const params = request.getParsedJson();
 // After
 const body = request.getBody().toString();
 const data = body === '' ? {} : (JSON.parse(body) as Record<string, unknown>);
-const jsonRequest = request.withParsedJson(new ParsedJsonParamCollection(data));
+const jsonRequest = request.withParsedJson(ParsedJsonParamCollection.fromArray(data));
 const params = jsonRequest.getParsedJson();
 ```
 
@@ -668,8 +668,8 @@ last value of a repeated cookie.
    `withAdded()`. An empty list throws an exception.
 3. Read a list for each name from `getAll()`, `getOnly()`, `getAllExcept()` and
    `CookieFactory.parseCookieHeader()`.
-4. Use `getValues()` of the collection in place of a struct for a field that repeats. A
-   struct of the query or of the parsed body reads the first value of each field.
+4. Name each field that repeats in `getListFields()` of its struct. [A request struct
+   refuses a repeated name](#a-request-struct-refuses-a-repeated-name) describes this.
 5. Add `getValues()` to your own implementation, and change the types of the other
    methods.
 
@@ -705,6 +705,37 @@ document.cookie = `token=${encodeURIComponent(token)}`;
 Warning: nothing reports a missed step. A token in Base64 can hold a plus sign, and it then
 does not match.
 
+#### A request struct refuses a repeated name
+
+This change affects an application with a `QueryRequestStruct` or a
+`ParsedBodyRequestStruct`, if a client can repeat a name, such as `id=1&id=2`. Version 26
+gave an array for such a field, so the client decided the type.
+
+1. Override `getListFields()` in the struct, and return the name of each field that holds a
+   list. Read such a field as an array, also for one value.
+2. Declare a field of a form with the literal name that the form sends, such as `tags[]`.
+   The data holds the field under that name.
+3. Expect the status code 400 for any other repeated name. Override `validateOneValue()`
+   where the application must accept the request. The field then takes the first value.
+
+```ts
+// Before
+class SearchRequestStruct extends QueryRequestStruct {
+    readonly name = 'search';
+    readonly value = null;
+}
+
+// After
+class SearchRequestStruct extends QueryRequestStruct {
+    readonly name = 'search';
+    readonly value = null;
+
+    protected override getListFields(): string[] {
+        return ['id'];
+    }
+}
+```
+
 #### Parsed JSON gives a collection for a nested value
 
 This change affects an application that reads an object or an array out of the JSON body
@@ -714,8 +745,8 @@ application that has its own implementation of `ParamCollectionContract`.
 1. Read a member of a nested object with `get()` of the nested collection.
 2. Read the elements of an array with the new `getValues()`. An object in the array is a
    collection too.
-3. Use `getValues()` of the parsed JSON in place of a struct for a field that holds an
-   array.
+3. Name each field that holds an array in `getListFields()` of its struct. The data then
+   holds the elements. Any other field gives a collection for an array.
 4. Parse the body of the request where your code stores a nested value or gives it to
    `JSON.stringify()`. The JSON of a collection is not the JSON of the body.
 5. Add `getValues()` to your own implementation of `ParamCollectionContract`.

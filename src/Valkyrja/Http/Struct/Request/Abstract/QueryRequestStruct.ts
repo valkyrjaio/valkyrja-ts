@@ -11,9 +11,7 @@ import { RequestStruct } from './RequestStruct.ts';
 
 export abstract class QueryRequestStruct extends RequestStruct {
     protected getOnlyParamsFromRequest(request: ServerRequestContract, ...keys: string[]): Record<string, unknown> {
-        const params = request.getQueryParams().getOnly(...keys);
-
-        return Object.fromEntries(Object.entries(params).map(([name, values]) => [name, values[0]]));
+        return this.getDataFromValues(request.getQueryParams().getOnly(...keys));
     }
 
     protected getExceptParamsFromRequest(request: ServerRequestContract, ...keys: string[]): Record<string, unknown> {

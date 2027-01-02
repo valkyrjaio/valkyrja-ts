@@ -340,8 +340,7 @@ query.withAdded({ id: ['44'] }).getValues('id'); // ['42', '43', '44']
 ```
 
 `get()` returns `undefined` for a missing name, and `getValues()` returns an
-empty list. A struct of the query or of the parsed body reads the first value of
-each field.
+empty list. [Structs](#structs) says how a struct reads a repeated name.
 
 The server parameters, the attributes, and the parsed JSON hold one value for
 each name. Parsed JSON keeps its tree: `get()` returns a nested collection for an
@@ -515,6 +514,48 @@ Warning: `JsonRequestStruct` throws
 `HttpStructJsonServerRequestExpectedException` for a request that is not a
 `JsonServerRequest`.
 
+### A field that holds a list
+
+A field takes one value by default. Override `getListFields()` to name each field
+that holds a list. A client then cannot decide whether your code gets a string or
+an array:
+
+```ts
+class SearchRequestStruct extends QueryRequestStruct {
+    readonly name = 'search';
+    readonly value = null;
+
+    constructor() {
+        super(['term', 'id', 'tags[]']);
+    }
+
+    protected override getListFields(): string[] {
+        return ['id', 'tags[]'];
+    }
+}
+
+// ?term=a&id=42&id=43&tags[]=red
+new SearchRequestStruct().getDataFromRequest(request);
+// { term: 'a', id: ['42', '43'], 'tags[]': ['red'] }
+```
+
+A list field gives an array for one value too. In a JSON request it takes the
+elements of the array. The data leaves out a field that the request does not hold.
+Declare a field with the literal name that a form sends, such as `tags[]`. The
+brackets alone do not declare a list.
+
+**A struct refuses a query or a form that repeats any other field.** In the
+example, `?term=a&term=b` throws `HttpStructRepeatedFieldException`, and the client
+gets a 400. To accept such a request, override `validateOneValue()`. The field then
+takes the first value:
+
+```ts
+protected override validateOneValue(): void {}
+```
+
+`JsonRequestStruct` makes no such check, because a name has one value there. That
+value can be an array, so check its type in your own code.
+
 ## The middleware pipeline
 
 These stages run in one request. Each stage has a middleware contract and a
@@ -671,7 +712,7 @@ root ship those two and no concrete exception. The rest add their own:
 | `Message/Uri`      | An invalid path, port, or query                                                                        |
 | `Message/File`     | Every uploaded file failure                                                                            |
 | `Routing`          | An invalid path, regex, parameter, or route name                                                       |
-| `Struct`           | The JSON request expectation                                                                           |
+| `Struct`           | The JSON request expectation, and a repeated field                                                     |
 
 `HttpResponseException`, `HttpNotFoundResponseException`, and
 `HttpRedirectResponseException` sit at the `Message` root, and not under

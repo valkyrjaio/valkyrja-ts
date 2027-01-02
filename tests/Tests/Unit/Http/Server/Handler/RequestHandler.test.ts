@@ -25,6 +25,8 @@ import { RequestHandler } from '../../../../../../src/Valkyrja/Http/Server/Handl
 import { HttpMessageServiceId } from '../../../../../../src/Valkyrja/Http/Message/Constant/HttpMessageServiceId.ts';
 import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Container.ts';
 import { ServerRequest } from '../../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
+import { QueryParamCollection } from '../../../../../../src/Valkyrja/Http/Message/Param/QueryParamCollection.ts';
+import { QueryRequestStruct } from '../../../../../../src/Valkyrja/Http/Struct/Request/Abstract/QueryRequestStruct.ts';
 import { UriFactory } from '../../../../../../src/Valkyrja/Http/Message/Uri/Factory/UriFactory.ts';
 import { RequestReceivedHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/RequestReceivedHandler.ts';
 import { ResponseSentHandler } from '../../../../../../src/Valkyrja/Http/Middleware/Handler/ResponseSentHandler.ts';
@@ -130,6 +132,27 @@ describe('RequestHandler', () => {
 
         expect(response.getStatusCode()).toBe(StatusCode.INTERNAL_SERVER_ERROR);
         expect(response.getBody().getContents()).toBe('Unknown Server Error Occurred');
+    });
+
+    it('answers a repeated field of a request struct with a 400', () => {
+        class IdStruct extends QueryRequestStruct {
+            readonly name = 'id';
+            readonly value = null;
+        }
+
+        // The route has no request struct, so only the struct itself can refuse the request
+        const { handler } = build({
+            router: {
+                dispatch: (received: ServerRequestContract) => {
+                    new IdStruct(['id']).getDataFromRequest(received);
+
+                    return new Response();
+                },
+            } as unknown as RouterContract,
+        });
+        const repeated = new ServerRequest().withQueryParams(new QueryParamCollection({ id: ['1', '2'] }));
+
+        expect(handler.handle(repeated).getStatusCode()).toBe(StatusCode.BAD_REQUEST);
     });
 
     it('keeps the error response when a throwable-caught middleware throws', () => {

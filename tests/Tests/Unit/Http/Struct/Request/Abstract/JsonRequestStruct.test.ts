@@ -31,6 +31,26 @@ class TestJsonStruct extends JsonRequestStruct {
     readonly value = null;
 }
 
+class ListJsonStruct extends TestJsonStruct {
+    constructor(
+        fields: string[],
+        private readonly listFields: string[],
+    ) {
+        super(fields);
+    }
+
+    protected override getListFields(): string[] {
+        return this.listFields;
+    }
+}
+
+const createStruct = (path: string): TestJsonStruct => {
+    const fields = StructVectorFixture.getRequestFields(path);
+    const listFields = StructVectorFixture.getRequestListFields(path);
+
+    return listFields === undefined ? new TestJsonStruct(fields) : new ListJsonStruct(fields, listFields);
+};
+
 const jsonRequest = new JsonServerRequest().withParsedJson(new ParsedJsonParamCollection({ a: 1, b: 2 }));
 
 describe('JsonRequestStruct', () => {
@@ -58,6 +78,19 @@ describe('JsonRequestStruct', () => {
         );
     });
 
+    it('reads the elements of an array for a list field only', () => {
+        const request = new JsonServerRequest().withParsedJson(
+            ParsedJsonParamCollection.fromArray({ a: [1, 2], b: [3, 4], c: 5 }),
+        );
+        const data = new ListJsonStruct(['a', 'b', 'c', 'd'], ['a', 'c', 'd']).getDataFromRequest(request);
+
+        // A validation rule checks the type of b, so the struct does not refuse its array
+        expect(Object.keys(data)).toStrictEqual(['a', 'b', 'c']);
+        expect(data.a).toStrictEqual([1, 2]);
+        expect((data.b as ParsedJsonParamCollection).getValues('1')).toStrictEqual([4]);
+        expect(data.c).toStrictEqual([5]);
+    });
+
     it.for(
         VectorLoaderFixture.provide('http.struct.request.json-request-struct.determine-if-request-contains-extra-data'),
     )('determine-if-request-contains-extra-data: $id', async (vectorCase, context) => {
@@ -68,9 +101,7 @@ describe('JsonRequestStruct', () => {
                     ? new ServerRequest().withQueryParams(new QueryParamCollection(query))
                     : new JsonServerRequest().withParsedJson(ParsedJsonParamCollection.fromArray(parsedJson));
 
-            return new TestJsonStruct(StructVectorFixture.getRequestFields(struct)).determineIfRequestContainsExtraData(
-                request,
-            );
+            return createStruct(struct).determineIfRequestContainsExtraData(request);
         });
     });
 
@@ -84,7 +115,7 @@ describe('JsonRequestStruct', () => {
                         ? new ServerRequest().withQueryParams(new QueryParamCollection(query))
                         : new JsonServerRequest().withParsedJson(ParsedJsonParamCollection.fromArray(parsedJson));
 
-                return new TestJsonStruct(StructVectorFixture.getRequestFields(struct)).getDataFromRequest(request);
+                return createStruct(struct).getDataFromRequest(request);
             });
         },
     );
