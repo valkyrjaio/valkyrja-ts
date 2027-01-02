@@ -21,10 +21,21 @@ import { Container } from '../../../../../../src/Valkyrja/Container/Manager/Cont
 import { ContainerInvalidReferenceException } from '../../../../../../src/Valkyrja/Container/Throwable/Exception/ContainerInvalidReferenceException.ts';
 import { Cast } from '../../../../../../src/Valkyrja/Type/Data/Cast.ts';
 import { TypeFixture } from '../../../../Fixtures/Type/TypeFixture.ts';
+import { RouteVectorFixture } from '../../../../Fixtures/Http/Routing/Vector/RouteVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { DynamicRouteContract } from '../../../../../../src/Valkyrja/Http/Routing/Data/Contract/DynamicRouteContract.ts';
 import type { RouteContract } from '../../../../../../src/Valkyrja/Http/Routing/Data/Contract/RouteContract.ts';
 import type { ResponseContract } from '../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
+import type { RouteVectorContract } from '../../../../Fixtures/Http/Routing/Vector/Contract/RouteVectorContract.ts';
+
+interface MatchInput {
+    routes: RouteVectorContract[];
+    path: string;
+    method: RequestMethod;
+    castTypesBound?: boolean;
+}
 
 const handler = (): ResponseContract => ({}) as unknown as ResponseContract;
 
@@ -317,4 +328,49 @@ describe('Matcher', () => {
 
         expect(paramValue(route, 'id')).toBeNull();
     });
+
+    it.for(VectorLoaderFixture.provide('http.routing.matcher.matcher.match'))(
+        'match: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { routes, path, method, castTypesBound } = input as MatchInput;
+                const matcher = new Matcher(
+                    RouteVectorFixture.createCollection(routes),
+                    RouteVectorFixture.createContainer(castTypesBound),
+                );
+
+                return RouteVectorFixture.getMatch(matcher.match(path, method));
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.routing.matcher.matcher.match-static'))(
+        'match-static: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { routes, path, method, castTypesBound } = input as MatchInput;
+                const matcher = new Matcher(
+                    RouteVectorFixture.createCollection(routes),
+                    RouteVectorFixture.createContainer(castTypesBound),
+                );
+
+                return RouteVectorFixture.getMatch(matcher.matchStatic(path, method));
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.routing.matcher.matcher.match-dynamic'))(
+        'match-dynamic: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { routes, path, method, castTypesBound } = input as MatchInput;
+                const matcher = new Matcher(
+                    RouteVectorFixture.createCollection(routes),
+                    RouteVectorFixture.createContainer(castTypesBound),
+                );
+
+                return RouteVectorFixture.getMatch(matcher.matchDynamic(path, method));
+            });
+        },
+    );
 });

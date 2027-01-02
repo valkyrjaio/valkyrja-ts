@@ -14,9 +14,13 @@ import { Parameter } from '../../../../../../src/Valkyrja/Http/Routing/Data/Para
 import { Route } from '../../../../../../src/Valkyrja/Http/Routing/Data/Route.ts';
 import { Processor } from '../../../../../../src/Valkyrja/Http/Routing/Processor/Processor.ts';
 import { HttpRoutingInvalidRoutePathException } from '../../../../../../src/Valkyrja/Http/Routing/Throwable/Exception/HttpRoutingInvalidRoutePathException.ts';
+import { RouteVectorFixture } from '../../../../Fixtures/Http/Routing/Vector/RouteVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { DynamicRouteContract } from '../../../../../../src/Valkyrja/Http/Routing/Data/Contract/DynamicRouteContract.ts';
 import type { ResponseContract } from '../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
+import type { RouteVectorContract } from '../../../../Fixtures/Http/Routing/Vector/Contract/RouteVectorContract.ts';
 
 const handler = (): ResponseContract => ({}) as unknown as ResponseContract;
 
@@ -198,4 +202,20 @@ describe('Processor', () => {
             '/users/{id} is missing {other}',
         );
     });
+
+    it.for(VectorLoaderFixture.provide('http.routing.processor.processor.route'))(
+        'route: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const route = processor.route(RouteVectorFixture.createRoute(input as RouteVectorContract));
+                const dynamicRoute = route instanceof DynamicRoute ? route : null;
+
+                return {
+                    path: route.getPath(),
+                    dynamic: dynamicRoute !== null,
+                    hasRegex: dynamicRoute !== null ? dynamicRoute.getRegex() !== '' : null,
+                };
+            });
+        },
+    );
 });

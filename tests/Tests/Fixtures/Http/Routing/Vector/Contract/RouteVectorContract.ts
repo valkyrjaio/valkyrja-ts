@@ -21,4 +21,25 @@ export interface RouteVectorContract {
      * The parameters of a dynamic route.
      */
     readonly parameters?: ParameterVectorContract[];
+
+    /**
+     * The values of the request methods.
+     */
+    readonly methods?: string[];
+
+    /**
+     * The id of the request struct.
+     */
+    readonly requestStruct?: string;
+
+    /**
+     * The id of the response struct.
+     */
+    readonly responseStruct?: string;
+
+    readonly routeMatchedMiddleware?: string[];
+    readonly routeDispatchedMiddleware?: string[];
+    readonly throwableCaughtMiddleware?: string[];
+    readonly sendingResponseMiddleware?: string[];
+    readonly responseSentMiddleware?: string[];
 }

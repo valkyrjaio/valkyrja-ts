@@ -19,8 +19,12 @@ import { HttpRoutingInvalidRouteNameException } from '../../../../../../src/Valk
 import { HttpRoutingInvalidRoutePathException } from '../../../../../../src/Valkyrja/Http/Routing/Throwable/Exception/HttpRoutingInvalidRoutePathException.ts';
 import { HttpRoutingInvalidRouteRegexException } from '../../../../../../src/Valkyrja/Http/Routing/Throwable/Exception/HttpRoutingInvalidRouteRegexException.ts';
 import { CollectionFixture } from '../../../../Fixtures/Http/Routing/Collection/CollectionFixture.ts';
+import { RouteVectorFixture } from '../../../../Fixtures/Http/Routing/Vector/RouteVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { ResponseContract } from '../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
+import type { RouteVectorContract } from '../../../../Fixtures/Http/Routing/Vector/Contract/RouteVectorContract.ts';
 
 const handler = (): ResponseContract => ({}) as unknown as ResponseContract;
 
@@ -256,4 +260,81 @@ describe('RouteCollection', () => {
         ]);
         expect(Object.keys(collection.getPaths(RequestMethod.ANY))).toStrictEqual(['/users', '/posts', '/users/{id}']);
     });
+
+    it.for(VectorLoaderFixture.provide('http.routing.collection.route-collection.has-name'))(
+        'has-name: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { routes, name } = input as { routes: RouteVectorContract[]; name: string };
+
+                return RouteVectorFixture.createCollection(routes).hasName(name);
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.routing.collection.route-collection.get-by-name'))(
+        'get-by-name: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { routes, name } = input as { routes: RouteVectorContract[]; name: string };
+
+                return RouteVectorFixture.createCollection(routes).getByName(name).getPath();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.routing.collection.route-collection.has-path'))(
+        'has-path: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { routes, path, method } = input as {
+                    routes: RouteVectorContract[];
+                    path: string;
+                    method: RequestMethod;
+                };
+
+                return RouteVectorFixture.createCollection(routes).hasPath(path, method);
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.routing.collection.route-collection.get-by-path'))(
+        'get-by-path: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { routes, path, method } = input as {
+                    routes: RouteVectorContract[];
+                    path: string;
+                    method: RequestMethod;
+                };
+
+                return RouteVectorFixture.createCollection(routes).getByPath(path, method).getName();
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.routing.collection.route-collection.get-paths'))(
+        'get-paths: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { routes, method } = input as { routes: RouteVectorContract[]; method: RequestMethod };
+
+                return RouteVectorFixture.createCollection(routes).getPaths(method);
+            });
+        },
+    );
+
+    it.for(VectorLoaderFixture.provide('http.routing.collection.route-collection.get-all'))(
+        'get-all: $id',
+        async (vectorCase, context) => {
+            // The case compares the names as a set
+            const sorted = (vectorCase.expect as string[]).toSorted();
+
+            await VectorAssertFixture.assertVector({ ...vectorCase, expect: sorted }, context, (input) => {
+                const { routes, method } = input as { routes: RouteVectorContract[]; method: RequestMethod };
+
+                return Object.keys(RouteVectorFixture.createCollection(routes).getAll(method)).toSorted();
+            });
+        },
+    );
 });

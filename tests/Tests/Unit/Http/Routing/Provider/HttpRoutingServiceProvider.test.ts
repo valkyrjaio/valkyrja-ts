@@ -41,6 +41,8 @@ import { HtmlResponse } from '../../../../../../src/Valkyrja/Http/Message/Respon
 import { Route as RouteAttribute } from '../../../../../../src/Valkyrja/Http/Routing/Attribute/Route.ts';
 import { Handler } from '../../../../../../src/Valkyrja/Http/Routing/Attribute/Route/Handler.ts';
 import { attachMetadata, methodDecoratorContext } from '../../../../Fixtures/Attribute/DecoratorContextFixture.ts';
+import { VectorAssertFixture } from '../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { ApplicationContract } from '../../../../../../src/Valkyrja/Application/Kernel/Contract/ApplicationContract.ts';
 import type { DynamicRouteContract } from '../../../../../../src/Valkyrja/Http/Routing/Data/Contract/DynamicRouteContract.ts';
@@ -282,4 +284,18 @@ describe('HttpRoutingServiceProvider', () => {
 
         expect(container.getSingleton(id)).toBeInstanceOf(handlerClass);
     });
+
+    it.for(VectorLoaderFixture.provide('http.routing.provider.http-routing-service-provider.publishers'))(
+        'publishers: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { key } = input as { key: string };
+
+                // A binding key ends in the name of its contract
+                return Object.keys(new HttpRoutingServiceProvider().publishers()).some(
+                    (id) => id.split('.').at(-1) === key,
+                );
+            });
+        },
+    );
 });
