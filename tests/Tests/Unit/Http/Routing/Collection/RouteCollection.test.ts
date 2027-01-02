@@ -328,9 +328,9 @@ describe('RouteCollection', () => {
         'get-all: $id',
         async (vectorCase, context) => {
             // The case compares the names as a set
-            const expect = (vectorCase.expect as string[]).toSorted();
+            const sorted = (vectorCase.expect as string[]).toSorted();
 
-            await VectorAssertFixture.assertVector({ ...vectorCase, expect }, context, (input) => {
+            await VectorAssertFixture.assertVector({ ...vectorCase, expect: sorted }, context, (input) => {
                 const { routes, method } = input as { routes: RouteVectorContract[]; method: RequestMethod };
 
                 return Object.keys(RouteVectorFixture.createCollection(routes).getAll(method)).toSorted();
