@@ -313,7 +313,9 @@ const jsonRequest = RequestFactory.jsonFromNodeRequest(nodeRequest, body);
 
 The factory joins a repeated header with `', '`, reads the scheme from the
 socket's `encrypted` flag, parses the cookie header, and reads the query from
-the parsed `Uri`.
+the parsed `Uri`. It takes the host and the port from the target of a `CONNECT` request. It
+throws `HttpMessageInvalidProtocolVersionException` for an HTTP version that does not exist,
+such as `2.1`.
 
 The query, the parsed body, and the cookies map each name to the list of its
 values, because a name can repeat. A name is a literal string, so `filter[tag]`
