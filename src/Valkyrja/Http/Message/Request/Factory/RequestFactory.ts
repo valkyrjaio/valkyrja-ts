@@ -7,6 +7,7 @@
  */
 
 import type { ProtocolVersion } from '../../Enum/ProtocolVersion.ts';
+import type { UriContract } from '../../Uri/Contract/UriContract.ts';
 import type { IncomingMessage } from 'node:http';
 import { ServerRequest } from '../ServerRequest.ts';
 import { ParsedRequestBody } from '../Data/ParsedRequestBody.ts';
@@ -61,7 +62,7 @@ export abstract class RequestFactory {
         body: Uint8Array = new Uint8Array(),
         parsedBody: ParsedRequestBody = new ParsedRequestBody(),
     ): ServerRequest {
-        const address = this.getRequestAddress(req);
+        const uri = this.getRequestUri(req);
         const host = MarshalUriFactory.getHostFromFullUriTarget(req.url ?? '');
 
         // RFC 9112, section 3.2.2: the host of a full uri target replaces the Host header
@@ -77,8 +78,6 @@ export abstract class RequestFactory {
         }
 
         const headerCollection = new HeaderCollection(...headers);
-
-        const uri = UriFactory.fromString(address);
 
         const cookieHeader = rawHeaders.cookie ?? '';
         const cookies = cookieHeader ? CookieFactory.parseCookieHeader(cookieHeader) : {};
@@ -112,6 +111,29 @@ export abstract class RequestFactory {
     }
 
     /**
+     * Get the uri of a request.
+     */
+    protected static getRequestUri(req: IncomingMessage): UriContract {
+        const uri = UriFactory.fromString(this.getRequestAddress(req));
+        const target = req.url ?? '/';
+
+        if (!this.isOtherTarget(req, target)) {
+            return uri;
+        }
+
+        const [path, query] = [target.replace(/\?.*/s, ''), target.replace(/^[^?]*\??/, '')];
+
+        return uri.withPath(path).withQuery(query);
+    }
+
+    /**
+     * Determine whether a target is no path, no full uri, and no host, such as the `*` of `OPTIONS *`.
+     */
+    protected static isOtherTarget(req: IncomingMessage, target: string): boolean {
+        return !/^(?:\/|https?:\/\/|$)/i.test(target) && req.method !== (RequestMethod.CONNECT as string);
+    }
+
+    /**
      * Get the full address that a request names.
      */
     protected static getRequestAddress(req: IncomingMessage): string {
@@ -129,7 +151,10 @@ export abstract class RequestFactory {
             throw new HttpUriInvalidFromStringException(`Invalid host \`${host}\` provided`);
         }
 
-        return `${scheme}://${host}${isHost ? '' : MarshalUriFactory.stripHostFromTarget(target)}`;
+        // Any other target would become a part of the host here
+        const hasPath = !isHost && !this.isOtherTarget(req, target);
+
+        return `${scheme}://${host}${hasPath ? MarshalUriFactory.stripHostFromTarget(target) : ''}`;
     }
 
     protected static getProtocolVersion(httpVersion: string): ProtocolVersion {

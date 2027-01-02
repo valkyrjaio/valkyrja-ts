@@ -66,6 +66,11 @@ describe('MarshalUriFactory', () => {
         expect(marshal('/cart?next=http://shop.example/')).toBe('http://other.example/cart');
     });
 
+    it('gives no slash to a target that has no host', () => {
+        expect(MarshalUriFactory.stripHostFromTarget('*')).toBe('*');
+        expect(MarshalUriFactory.stripHostFromTarget('http://shop.example')).toBe('/');
+    });
+
     it('takes no port from a host header that ends in a colon', () => {
         const uri = MarshalUriFactory.marshalUriFromServer({}, headersOf({ Host: 'example.com:' }));
 
