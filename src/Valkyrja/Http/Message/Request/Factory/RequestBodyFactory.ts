@@ -91,9 +91,12 @@ export abstract class RequestBodyFactory {
 
     protected static async getFormData(contentType: string, body: Uint8Array): Promise<FormData> {
         try {
-            return await new Response(body as Uint8Array<ArrayBuffer>, {
+            const response = new Response(body as Uint8Array<ArrayBuffer>, {
                 headers: { 'content-type': contentType },
-            }).formData();
+            });
+
+            // eslint-disable-next-line @typescript-eslint/no-deprecated -- the body limit bounds the memory it uses
+            return await response.formData();
         } catch (error) {
             throw new HttpRequestInvalidFormBodyException('The request body is not a valid form', { cause: error });
         }
