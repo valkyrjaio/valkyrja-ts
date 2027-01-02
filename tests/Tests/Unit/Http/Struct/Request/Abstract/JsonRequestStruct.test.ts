@@ -12,6 +12,10 @@ import { ParsedJsonParamCollection } from '../../../../../../../src/Valkyrja/Htt
 import { JsonServerRequest } from '../../../../../../../src/Valkyrja/Http/Message/Request/JsonServerRequest.ts';
 import { JsonRequestStruct } from '../../../../../../../src/Valkyrja/Http/Struct/Request/Abstract/JsonRequestStruct.ts';
 import { HttpStructJsonServerRequestExpectedException } from '../../../../../../../src/Valkyrja/Http/Struct/Throwable/Exception/HttpStructJsonServerRequestExpectedException.ts';
+import { ServerRequest } from '../../../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
+import { StructVectorFixture } from '../../../../../Fixtures/Http/Struct/Vector/StructVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { ServerRequestContract } from '../../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
 
@@ -46,4 +50,35 @@ describe('JsonRequestStruct', () => {
             HttpStructJsonServerRequestExpectedException,
         );
     });
+
+    it.for(
+        VectorLoaderFixture.provide('http.struct.request.json-request-struct.determine-if-request-contains-extra-data'),
+    )('determine-if-request-contains-extra-data: $id', async (vectorCase, context) => {
+        await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+            const { struct, parsedJson } = input as { struct: string; parsedJson?: Record<string, unknown> };
+            const request =
+                parsedJson === undefined
+                    ? new ServerRequest()
+                    : new JsonServerRequest().withParsedJson(ParsedJsonParamCollection.fromArray(parsedJson));
+
+            return new TestJsonStruct(StructVectorFixture.getRequestFields(struct)).determineIfRequestContainsExtraData(
+                request,
+            );
+        });
+    });
+
+    it.for(VectorLoaderFixture.provide('http.struct.request.json-request-struct.get-data-from-request'))(
+        'get-data-from-request: $id',
+        async (vectorCase, context) => {
+            await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+                const { struct, parsedJson } = input as { struct: string; parsedJson?: Record<string, unknown> };
+                const request =
+                    parsedJson === undefined
+                        ? new ServerRequest()
+                        : new JsonServerRequest().withParsedJson(ParsedJsonParamCollection.fromArray(parsedJson));
+
+                return new TestJsonStruct(StructVectorFixture.getRequestFields(struct)).getDataFromRequest(request);
+            });
+        },
+    );
 });

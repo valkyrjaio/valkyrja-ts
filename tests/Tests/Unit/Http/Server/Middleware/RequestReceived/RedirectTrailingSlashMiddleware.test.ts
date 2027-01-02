@@ -14,6 +14,10 @@ import { RedirectResponse } from '../../../../../../../src/Valkyrja/Http/Message
 import { Scheme } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Enum/Scheme.ts';
 import { Uri } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Uri.ts';
 import { RedirectTrailingSlashMiddleware } from '../../../../../../../src/Valkyrja/Http/Server/Middleware/RequestReceived/RedirectTrailingSlashMiddleware.ts';
+import { ServerRequest } from '../../../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
+import { RequestReceivedHandler } from '../../../../../../../src/Valkyrja/Http/Middleware/Handler/RequestReceivedHandler.ts';
+import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { ServerRequestContract } from '../../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
 import type { ResponseContract } from '../../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
@@ -25,6 +29,17 @@ const handler = {
 
 function requestForPath(path: string): ServerRequestContract {
     return { getUri: () => new Uri(Scheme.HTTP, '', '', 'example.com', 0, path) } as unknown as ServerRequestContract;
+}
+
+interface RedirectInput {
+    scheme?: Scheme;
+    username?: string;
+    password?: string;
+    host?: string;
+    port?: number;
+    path: string;
+    query?: string;
+    fragment?: string;
 }
 
 describe('RedirectTrailingSlashMiddleware', () => {
@@ -60,5 +75,27 @@ describe('RedirectTrailingSlashMiddleware', () => {
 
         expect(result.getStatusCode()).toBe(StatusCode.FOUND);
         expect(result.getHeaders().getHeaderLine(HeaderName.LOCATION)).toBe(`${location}?a=1#top`);
+    });
+
+    it.for(
+        VectorLoaderFixture.provide(
+            'http.server.middleware.request-received.redirect-trailing-slash-middleware.request-received',
+        ),
+    )('request-received: $id', async (vectorCase, context) => {
+        await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+            const { scheme, username, password, host, port, path, query, fragment } = input as RedirectInput;
+            const uri = new Uri(scheme, username, password, host, port, path, query, fragment);
+            const result = new RedirectTrailingSlashMiddleware().requestReceived(
+                new ServerRequest(uri),
+                new RequestReceivedHandler(),
+            );
+            const response = result instanceof RedirectResponse ? result : null;
+
+            return {
+                redirected: response !== null,
+                status: response?.getStatusCode() ?? null,
+                location: response?.getHeaders().getHeaderLine(HeaderName.LOCATION) ?? null,
+            };
+        });
     });
 });

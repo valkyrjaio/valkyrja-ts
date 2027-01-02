@@ -11,6 +11,12 @@ import { describe, expect, it } from 'vitest';
 import { HeaderName } from '../../../../../../../src/Valkyrja/Http/Message/Constant/HeaderName.ts';
 import { Response } from '../../../../../../../src/Valkyrja/Http/Message/Response/Response.ts';
 import { NoCacheResponseMiddleware } from '../../../../../../../src/Valkyrja/Http/Server/Middleware/SendingResponse/NoCacheResponseMiddleware.ts';
+import { HeaderCollection } from '../../../../../../../src/Valkyrja/Http/Message/Header/Collection/HeaderCollection.ts';
+import { Header } from '../../../../../../../src/Valkyrja/Http/Message/Header/Header.ts';
+import { ServerRequest } from '../../../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
+import { SendingResponseHandler } from '../../../../../../../src/Valkyrja/Http/Middleware/Handler/SendingResponseHandler.ts';
+import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { ServerRequestContract } from '../../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
 import type { ResponseContract } from '../../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
@@ -31,5 +37,27 @@ describe('NoCacheResponseMiddleware', () => {
             'no-store, no-cache, must-revalidate, post-check=0, pre-check=0',
         );
         expect(headers.getHeaderLine(HeaderName.PRAGMA)).toBe('no-cache');
+    });
+
+    it.for(
+        VectorLoaderFixture.provide(
+            'http.server.middleware.sending-response.no-cache-response-middleware.sending-response',
+        ),
+    )('sending-response: $id', async (vectorCase, context) => {
+        await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+            const { headers } = input as { headers: Record<string, string> };
+            const response = new Response().withHeaders(
+                new HeaderCollection(...Object.entries(headers).map(([name, value]) => new Header(name, value))),
+            );
+            const result = new NoCacheResponseMiddleware()
+                .sendingResponse(new ServerRequest(), response, new SendingResponseHandler())
+                .getHeaders();
+
+            return {
+                Expires: result.getHeaderLine(HeaderName.EXPIRES),
+                'Cache-Control': result.getHeaderLine(HeaderName.CACHE_CONTROL),
+                Pragma: result.getHeaderLine(HeaderName.PRAGMA),
+            };
+        });
     });
 });
