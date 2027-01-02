@@ -401,8 +401,9 @@ const params = jsonRequest.getParsedJson();
 
 This change affects an application that calls `RequestFactory.fromNodeRequest()` or
 `jsonFromNodeRequest()` itself, and an application with clients that send HTTP/0.9. Both
-methods now throw `HttpMessageInvalidProtocolVersionException` for a version other than 1.0,
-1.1, 2 and 3. In version 26 they read such a request as HTTP/1.1.
+methods now throw `HttpMessageInvalidProtocolVersionException` for a version that does not
+exist. In version 26 they read such a request as HTTP/1.1. The versions 1.0, 1.1, 2 and 3
+still work, and so do 2.0, which Node reports for HTTP/2, and 3.0.
 
 An entry class of the framework answers such a request with a 400. Catch the exception where
 your own code builds the request:
