@@ -374,6 +374,10 @@ A host that is not a name or an IP literal with an optional port throws the same
 exception, for example a `Host` header such as `a b`, `a/b` or `user@a`. An empty
 `Host` header counts as a missing one, and the host is then `localhost`.
 
+A target that is no path, no full address, and no host of a `CONNECT` request becomes
+the path of the uri. For `OPTIONS *`, the path is `*` and the host is that of the `Host`
+header.
+
 Warning: the factory does not resolve a dot segment, so the path of `/a/../b` is
 `/a/../b`. A backslash does not become a slash, so the path of `/a\b` is `/a%5Cb`.
 
@@ -388,6 +392,30 @@ value names.
 
 Warning: `requestMethodFrom()` throws `HttpRequestInvalidMethodException` for an
 unknown value.
+
+`RequestFactory` also builds a request from the server variables that a CGI server or
+a proxy gives:
+
+```ts
+const server: Record<string, string> = {
+    REQUEST_METHOD: 'GET',
+    REQUEST_URI: '/users',
+    HTTP_HOST: 'example.com',
+};
+
+const request = RequestFactory.fromGlobals(server, body, parsedBody);
+const jsonRequest = RequestFactory.jsonFromGlobals(server, body, parsedBody);
+```
+
+Each `HTTP_*` variable becomes a header, and so do `CONTENT_TYPE`, `CONTENT_LENGTH` and
+`CONTENT_MD5`. A missing method is `GET`, and a missing protocol is `1.1`. A protocol
+that is not known throws `HttpMessageInvalidProtocolVersionException`.
+
+`fromGlobals()` does not parse a form. Parse the body first, and pass the result:
+
+```ts
+const parsedBody = await RequestBodyFactory.getParsed(server.CONTENT_TYPE ?? '', body);
+```
 
 `MarshalUriFactory` builds the uri from the server variables that a CGI server
 or a proxy gives, and from the headers:
