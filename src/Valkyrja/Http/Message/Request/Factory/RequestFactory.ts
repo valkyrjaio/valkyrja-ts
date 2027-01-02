@@ -46,6 +46,8 @@ export abstract class RequestFactory {
     /**
      * Build a request from the server variables that a CGI server or a proxy gives.
      *
+     * @throws HttpHeaderInvalidNameException when a variable gives no valid header name
+     * @throws HttpHeaderInvalidValueException when a variable gives no valid header value
      * @throws HttpMessageInvalidProtocolVersionException when the server names no known protocol version
      * @throws HttpRequestInvalidMethodException when the server names no known method
      * @throws HttpUriInvalidFromStringException when the host header is not a valid host
@@ -55,8 +57,16 @@ export abstract class RequestFactory {
         body: Uint8Array = new Uint8Array(),
         parsedBody: ParsedRequestBody = new ParsedRequestBody(),
     ): ServerRequest {
+        const host = MarshalUriFactory.getHostFromFullUriTarget(server['REQUEST_URI'] ?? '');
+        const rawHeaders = HeaderFactory.marshalHeaders(server);
+
+        // RFC 9112, section 3.2.2: the host of a full uri target replaces the Host header
+        if (host) {
+            rawHeaders['host'] = host;
+        }
+
         const headers = new HeaderCollection(
-            ...Object.entries(HeaderFactory.marshalHeaders(server)).map(([name, value]) => new Header(name, value)),
+            ...Object.entries(rawHeaders).map(([name, value]) => new Header(name, value)),
         );
         const uri = MarshalUriFactory.marshalUriFromServer(server, headers.getAll());
 
@@ -77,6 +87,8 @@ export abstract class RequestFactory {
     /**
      * Build a json request from the server variables that a CGI server or a proxy gives.
      *
+     * @throws HttpHeaderInvalidNameException when a variable gives no valid header name
+     * @throws HttpHeaderInvalidValueException when a variable gives no valid header value
      * @throws HttpMessageInvalidProtocolVersionException when the server names no known protocol version
      * @throws HttpRequestInvalidMethodException when the server names no known method
      * @throws HttpUriInvalidFromStringException when the host header is not a valid host

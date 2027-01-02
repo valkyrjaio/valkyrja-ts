@@ -15,6 +15,8 @@ import { UploadedFileCollection } from '../../../../../../../src/Valkyrja/Http/M
 import { ParsedJsonParamCollection } from '../../../../../../../src/Valkyrja/Http/Message/Param/ParsedJsonParamCollection.ts';
 import { JsonServerRequest } from '../../../../../../../src/Valkyrja/Http/Message/Request/JsonServerRequest.ts';
 import { ServerRequest } from '../../../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
+import { HttpHeaderInvalidNameException } from '../../../../../../../src/Valkyrja/Http/Message/Header/Throwable/Exception/HttpHeaderInvalidNameException.ts';
+import { HttpHeaderInvalidValueException } from '../../../../../../../src/Valkyrja/Http/Message/Header/Throwable/Exception/HttpHeaderInvalidValueException.ts';
 import { HttpUriInvalidFromStringException } from '../../../../../../../src/Valkyrja/Http/Message/Uri/Throwable/Exception/HttpUriInvalidFromStringException.ts';
 import { Stream } from '../../../../../../../src/Valkyrja/Http/Message/Stream/Stream.ts';
 import { UploadedFileFactory } from '../../../../../../../src/Valkyrja/Http/Message/File/Factory/UploadedFileFactory.ts';
@@ -419,6 +421,27 @@ describe('RequestFactory', () => {
             });
         },
     );
+
+    it('replaces the host header with the host of a full request uri', () => {
+        const request = RequestFactory.fromGlobals({
+            REQUEST_URI: 'http://shop.example:8080/cart',
+            HTTP_HOST: 'other.example',
+        });
+
+        expect(request.getHeaders().getHeaderLine('Host')).toBe('shop.example:8080');
+        expect(request.getUri().toString()).toBe('http://shop.example:8080/cart');
+    });
+
+    it('gives a host header to a full request uri that comes with none', () => {
+        const request = RequestFactory.fromGlobals({ REQUEST_URI: 'http://shop.example/cart' });
+
+        expect(request.getHeaders().getHeaderLine('Host')).toBe('shop.example');
+    });
+
+    it('rejects a server variable that gives no valid header', () => {
+        expect(() => RequestFactory.fromGlobals({ HTTP_: 'a' })).toThrow(HttpHeaderInvalidNameException);
+        expect(() => RequestFactory.fromGlobals({ HTTP_A: '\u0100' })).toThrow(HttpHeaderInvalidValueException);
+    });
 
     it('rejects a host header in the server variables that is not a valid host', () => {
         expect(() => RequestFactory.fromGlobals({ HTTP_HOST: 'a b' })).toThrow(HttpUriInvalidFromStringException);
