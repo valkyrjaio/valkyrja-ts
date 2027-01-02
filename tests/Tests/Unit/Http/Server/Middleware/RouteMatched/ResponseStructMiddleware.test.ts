@@ -13,6 +13,13 @@ import { Response } from '../../../../../../../src/Valkyrja/Http/Message/Respons
 import { RequestMethod } from '../../../../../../../src/Valkyrja/Http/Message/Enum/RequestMethod.ts';
 import { Route } from '../../../../../../../src/Valkyrja/Http/Routing/Data/Route.ts';
 import { ResponseStructMiddleware } from '../../../../../../../src/Valkyrja/Http/Server/Middleware/RouteMatched/ResponseStructMiddleware.ts';
+import { ServerRequest } from '../../../../../../../src/Valkyrja/Http/Message/Request/ServerRequest.ts';
+import { TextResponse } from '../../../../../../../src/Valkyrja/Http/Message/Response/TextResponse.ts';
+import { RouteDispatchedHandler } from '../../../../../../../src/Valkyrja/Http/Routing/Middleware/Handler/RouteDispatchedHandler.ts';
+import { ResponseStructFixture } from '../../../../../Fixtures/Http/Struct/Vector/ResponseStructFixture.ts';
+import { StructVectorFixture } from '../../../../../Fixtures/Http/Struct/Vector/StructVectorFixture.ts';
+import { VectorAssertFixture } from '../../../../../Fixtures/Vector/VectorAssertFixture.ts';
+import { VectorLoaderFixture } from '../../../../../Fixtures/Vector/VectorLoaderFixture.ts';
 
 import type { ServerRequestContract } from '../../../../../../../src/Valkyrja/Http/Message/Request/Contract/ServerRequestContract.ts';
 import type { ResponseContract } from '../../../../../../../src/Valkyrja/Http/Message/Response/Contract/ResponseContract.ts';
@@ -69,5 +76,29 @@ describe('ResponseStructMiddleware', () => {
         expect(
             new ResponseStructMiddleware().routeDispatched(request, response, routeWithStruct(responseStruct), handler),
         ).toBe(response);
+    });
+
+    it.for(
+        VectorLoaderFixture.provide('http.server.middleware.route-matched.response-struct-middleware.route-dispatched'),
+    )('route-dispatched: $id', async (vectorCase, context) => {
+        await VectorAssertFixture.assertVector(vectorCase, context, (input) => {
+            const { struct, json, text } = input as {
+                struct: string | null;
+                json?: Record<string, unknown>;
+                text?: string;
+            };
+            const route = routeWithStruct(
+                struct === null ? undefined : new ResponseStructFixture(StructVectorFixture.getResponseFields(struct)),
+            );
+            const response = json === undefined ? new TextResponse(text) : new JsonResponse(json);
+            const result = new ResponseStructMiddleware().routeDispatched(
+                new ServerRequest(),
+                response,
+                route,
+                new RouteDispatchedHandler(),
+            );
+
+            return result instanceof JsonResponse ? result.getBodyAsJson() : result.getBody().toString();
+        });
     });
 });
