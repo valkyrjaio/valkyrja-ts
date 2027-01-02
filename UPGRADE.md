@@ -211,13 +211,15 @@ resolves to the parent application, which all requests share.
 
 #### The entry points read the request body
 
-This change affects an application that overrides or calls `handle()` of an
-HTTP entry class, that has its own implementation of `HttpConfigContract`, or that
-receives a request body above 8 MiB.
+This change affects an application that overrides `getRequest()` of an HTTP entry class, that
+overrides or calls its `handle()`, or that has its own implementation of `HttpConfigContract`.
+It also affects one that receives a request body above 8 MiB, or `multipart/form-data` without
+its boundary.
 
-Version 26 gives a request with an empty body. The entry points now read the body before
-they start on the request, so `handle()` returns a promise. They answer a body above
-`requestBodyLimit` with the status code 413, and no middleware runs.
+Version 26 gives a request with an empty body, an empty form and no files. The entry points
+now read the body before they start on the request, so `handle()` returns a promise. They
+answer a body above `requestBodyLimit` with the status code 413 and a multipart body that they
+cannot parse with the status code 400, and no middleware runs.
 
 1. Wait for `handle()`, and return a promise from an override.
 
@@ -229,7 +231,7 @@ Http.handle(config, nodeRequest, nodeResponse);
 await App.handle(config, nodeRequest, nodeResponse);
 ```
 
-2. Pass the body on in an override of `getRequest()`.
+2. Pass the body and the parsed body on in an override of `getRequest()`.
 
 ```ts
 // Before
@@ -238,8 +240,12 @@ static override getRequest(nodeRequest: IncomingMessage): ServerRequestContract 
 }
 
 // After
-static override getRequest(nodeRequest: IncomingMessage, body?: Uint8Array): ServerRequestContract {
-    return RequestFactory.jsonFromNodeRequest(nodeRequest, body);
+static override getRequest(
+    nodeRequest: IncomingMessage,
+    body?: Uint8Array,
+    parsedBody?: ParsedRequestBody,
+): ServerRequestContract {
+    return RequestFactory.jsonFromNodeRequest(nodeRequest, body, parsedBody);
 }
 ```
 

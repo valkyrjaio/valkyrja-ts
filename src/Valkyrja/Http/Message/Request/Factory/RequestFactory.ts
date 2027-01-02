@@ -9,6 +9,7 @@
 import type { ProtocolVersion } from '../../Enum/ProtocolVersion.ts';
 import type { IncomingMessage } from 'node:http';
 import { ServerRequest } from '../ServerRequest.ts';
+import { ParsedRequestBody } from '../Data/ParsedRequestBody.ts';
 import { JsonServerRequest } from '../JsonServerRequest.ts';
 import { HttpRequestInvalidMethodException } from '../Throwable/Exception/HttpRequestInvalidMethodException.ts';
 import { HeaderCollection } from '../../Header/Collection/HeaderCollection.ts';
@@ -29,12 +30,16 @@ import { UriFactory } from '../../Uri/Factory/UriFactory.ts';
 import { HttpUriInvalidFromStringException } from '../../Uri/Throwable/Exception/HttpUriInvalidFromStringException.ts';
 
 export abstract class RequestFactory {
-    static fromNodeRequest(req: IncomingMessage, body?: Uint8Array): ServerRequest {
-        return this.buildFromNodeRequest(req, body);
+    static fromNodeRequest(req: IncomingMessage, body?: Uint8Array, parsedBody?: ParsedRequestBody): ServerRequest {
+        return this.buildFromNodeRequest(req, body, parsedBody);
     }
 
-    static jsonFromNodeRequest(req: IncomingMessage, body?: Uint8Array): JsonServerRequest {
-        const request = this.fromNodeRequest(req, body);
+    static jsonFromNodeRequest(
+        req: IncomingMessage,
+        body?: Uint8Array,
+        parsedBody?: ParsedRequestBody,
+    ): JsonServerRequest {
+        const request = this.fromNodeRequest(req, body, parsedBody);
 
         return new JsonServerRequest(
             request.getUri(),
@@ -51,7 +56,11 @@ export abstract class RequestFactory {
         );
     }
 
-    protected static buildFromNodeRequest(req: IncomingMessage, body: Uint8Array = new Uint8Array()): ServerRequest {
+    protected static buildFromNodeRequest(
+        req: IncomingMessage,
+        body: Uint8Array = new Uint8Array(),
+        parsedBody: ParsedRequestBody = new ParsedRequestBody(),
+    ): ServerRequest {
         const rawHeaders = req.headers;
         const headers: Header[] = [];
 
@@ -94,8 +103,8 @@ export abstract class RequestFactory {
             new ServerParamCollection(serverParams),
             new CookieParamCollection(cookies),
             new QueryParamCollection(query),
-            new ParsedBodyParamCollection(),
-            new UploadedFileCollection(),
+            new ParsedBodyParamCollection(parsedBody.parsedBody),
+            new UploadedFileCollection(parsedBody.files),
         );
     }
 

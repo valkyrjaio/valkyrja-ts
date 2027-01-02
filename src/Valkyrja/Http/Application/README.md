@@ -150,7 +150,7 @@ it cannot build one, no middleware runs:
 
 | The node request                                        | The answer                        |
 | :------------------------------------------------------ | :-------------------------------- |
-| Is not valid, such as a request with the host `a:99999` | 400, by `handleInvalidRequest()`  |
+| Is not valid, such as a multipart body with no boundary | 400, by `handleInvalidRequest()`  |
 | Has a body above the limit                              | 413, by `handleTooLargeRequest()` |
 | Ends because the client breaks off                      | None                              |
 

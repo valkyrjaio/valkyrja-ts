@@ -302,14 +302,20 @@ export interface UrlContract {
 
 ```ts
 const body = await RequestBodyFactory.fromNodeRequest(nodeRequest, config.requestBodyLimit);
+const parsedBody = await RequestBodyFactory.getParsed(nodeRequest.headers['content-type'] ?? '', body);
 
-const request = RequestFactory.fromNodeRequest(nodeRequest, body);
-const jsonRequest = RequestFactory.jsonFromNodeRequest(nodeRequest, body);
+const request = RequestFactory.fromNodeRequest(nodeRequest, body, parsedBody);
+const jsonRequest = RequestFactory.jsonFromNodeRequest(nodeRequest, body, parsedBody);
 ```
 
 `RequestBodyFactory` reads the bytes of the body. It throws
 `HttpRequestBodyTooLargeException` for a body above the limit, and
 `HttpRequestIncompleteBodyException` where the client breaks off.
+
+`getParsed()` gives the form and the files of an `application/x-www-form-urlencoded` or a
+`multipart/form-data` body, and nothing for each other media type. It throws
+`HttpRequestInvalidFormBodyException` for a multipart body that it cannot parse. A file
+input that the user left empty gives no file.
 
 The factory joins a repeated header with `', '`, reads the scheme from the
 socket's `encrypted` flag, parses the cookie header, and reads the query from
@@ -655,17 +661,17 @@ Each sub-component except `Application` ships an abstract `…RuntimeException`
 and an abstract `…InvalidArgumentException`. `Client`, `Middleware`, `Server`, and the `Http`
 root ship those two and no concrete exception. The rest add their own:
 
-| Sub-component      | Concrete exceptions cover                                                              |
-| :----------------- | :------------------------------------------------------------------------------------- |
-| `Message`          | The three response exceptions above, an invalid param, and an invalid protocol version |
-| `Message/Header`   | An invalid name, an invalid value, and an unsupported call                             |
-| `Message/Request`  | An invalid method, request target, or JSON body                                        |
-| `Message/Response` | An invalid JSON callback and an invalid redirect status                                |
-| `Message/Stream`   | A read, a seek, a tell, and a write failure                                            |
-| `Message/Uri`      | An invalid path, port, or query                                                        |
-| `Message/File`     | Every uploaded file failure                                                            |
-| `Routing`          | An invalid path, regex, parameter, or route name                                       |
-| `Struct`           | The JSON request expectation                                                           |
+| Sub-component      | Concrete exceptions cover                                                                              |
+| :----------------- | :----------------------------------------------------------------------------------------------------- |
+| `Message`          | The three response exceptions above, an invalid param, and an invalid protocol version                 |
+| `Message/Header`   | An invalid name, an invalid value, and an unsupported call                                             |
+| `Message/Request`  | An invalid method, request target, JSON body, or form body, and a body that is too large or incomplete |
+| `Message/Response` | An invalid JSON callback and an invalid redirect status                                                |
+| `Message/Stream`   | A read, a seek, a tell, and a write failure                                                            |
+| `Message/Uri`      | An invalid path, port, or query                                                                        |
+| `Message/File`     | Every uploaded file failure                                                                            |
+| `Routing`          | An invalid path, regex, parameter, or route name                                                       |
+| `Struct`           | The JSON request expectation                                                                           |
 
 `HttpResponseException`, `HttpNotFoundResponseException`, and
 `HttpRedirectResponseException` sit at the `Message` root, and not under

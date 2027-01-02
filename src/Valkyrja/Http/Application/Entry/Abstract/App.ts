@@ -25,6 +25,7 @@ import type { ConfigContract } from '../../../../Application/Data/Contract/Confi
 import type { ApplicationContract } from '../../../../Application/Kernel/Contract/ApplicationContract.ts';
 import type { ContainerContract } from '../../../../Container/Manager/Contract/ContainerContract.ts';
 import type { ServerRequestContract } from '../../../Message/Request/Contract/ServerRequestContract.ts';
+import type { ParsedRequestBody } from '../../../Message/Request/Data/ParsedRequestBody.ts';
 
 export abstract class App extends AbstractApp {
     static getApplication(container: ContainerContract, config: ConfigContract): HttpApplicationContract {
@@ -56,7 +57,9 @@ export abstract class App extends AbstractApp {
         nodeResponse: ServerResponse,
     ): Promise<ServerRequestContract | undefined> {
         try {
-            return this.getRequest(nodeRequest, await this.readBody(config, nodeRequest));
+            const body = await this.readBody(config, nodeRequest);
+
+            return this.getRequest(nodeRequest, body, await this.getParsedBody(nodeRequest, body));
         } catch (error) {
             if (error instanceof HttpRequestIncompleteBodyException) {
                 return undefined;
@@ -85,8 +88,19 @@ export abstract class App extends AbstractApp {
         return RequestBodyFactory.fromNodeRequest(nodeRequest, config.requestBodyLimit);
     }
 
-    static getRequest(nodeRequest: IncomingMessage, body?: Uint8Array): ServerRequestContract {
-        return RequestFactory.fromNodeRequest(nodeRequest, body);
+    /**
+     * Get the form and the files of the body of a node request.
+     */
+    static async getParsedBody(nodeRequest: IncomingMessage, body: Uint8Array): Promise<ParsedRequestBody> {
+        return RequestBodyFactory.getParsed(nodeRequest.headers['content-type'] ?? '', body);
+    }
+
+    static getRequest(
+        nodeRequest: IncomingMessage,
+        body?: Uint8Array,
+        parsedBody?: ParsedRequestBody,
+    ): ServerRequestContract {
+        return RequestFactory.fromNodeRequest(nodeRequest, body, parsedBody);
     }
 
     /**
