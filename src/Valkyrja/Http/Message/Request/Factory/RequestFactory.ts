@@ -50,7 +50,8 @@ export abstract class RequestFactory {
      * @throws HttpHeaderInvalidValueException when a variable gives no valid header value
      * @throws HttpMessageInvalidProtocolVersionException when the server names no known protocol version
      * @throws HttpRequestInvalidMethodException when the server names no known method
-     * @throws HttpUriInvalidFromStringException when the host header is not a valid host
+     * @throws HttpUriInvalidFromStringException when the request names no valid host
+     * @throws HttpUriInvalidPortException when the request names no valid port
      */
     static fromGlobals(
         server: Record<string, string>,
@@ -90,8 +91,10 @@ export abstract class RequestFactory {
      * @throws HttpHeaderInvalidNameException when a variable gives no valid header name
      * @throws HttpHeaderInvalidValueException when a variable gives no valid header value
      * @throws HttpMessageInvalidProtocolVersionException when the server names no known protocol version
+     * @throws HttpRequestInvalidJsonBodyException when the body is not valid JSON
      * @throws HttpRequestInvalidMethodException when the server names no known method
-     * @throws HttpUriInvalidFromStringException when the host header is not a valid host
+     * @throws HttpUriInvalidFromStringException when the request names no valid host
+     * @throws HttpUriInvalidPortException when the request names no valid port
      */
     static jsonFromGlobals(
         server: Record<string, string>,

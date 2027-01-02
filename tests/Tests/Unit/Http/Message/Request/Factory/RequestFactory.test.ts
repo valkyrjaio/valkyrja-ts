@@ -363,11 +363,13 @@ describe('RequestFactory', () => {
         const request = RequestFactory.jsonFromGlobals(
             { REQUEST_METHOD: 'POST', CONTENT_TYPE: 'application/json' },
             Buffer.from('{"name":"a"}'),
+            new ParsedRequestBody({ id: ['1'] }),
         );
 
         expect(request).toBeInstanceOf(JsonServerRequest);
         expect(request.getMethod()).toBe(RequestMethod.POST);
         expect(request.getParsedJson().get('name')).toBe('a');
+        expect(request.getParsedBody().get('id')).toBe('1');
     });
 
     it('rejects the request method ANY in the server variables', () => {
