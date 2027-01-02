@@ -17,15 +17,15 @@ Node 22 or newer.
 
 1. Install Node 24.13 or newer where you develop, test and run the application. Version 26
    runs on it too, so make this change before you upgrade the framework.
-2. Correct `engines` in the `package.json` of the application:
+2. Correct `engines` in the `package.json` of the application, as the example below shows.
 
-   ```json
-   {
-       "engines": {
-           "node": ">=24.13"
-       }
-   }
-   ```
+```json
+{
+    "engines": {
+        "node": ">=24.13"
+    }
+}
+```
 
 ### Application
 
