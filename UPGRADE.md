@@ -429,6 +429,23 @@ try {
 }
 ```
 
+#### `RequestFactory` reads the target of a `CONNECT` request as a host and a port
+
+This change affects code, such as a test, that builds a `CONNECT` request itself and gives it
+to `RequestFactory.fromNodeRequest()` or `jsonFromNodeRequest()`. Both methods now throw
+`HttpUriInvalidFromStringException` for a target that is a path. In version 26 they read the
+path behind the `Host` header. Pass the host and the port as the target:
+
+```ts
+// Before
+nodeRequest.method = 'CONNECT';
+nodeRequest.url = '/path';
+
+// After
+nodeRequest.method = 'CONNECT';
+nodeRequest.url = 'example.com:443';
+```
+
 #### `UriFactory.fromString()` keeps the path as it is written
 
 In version 26 `UriFactory.fromString()` resolved a dot segment, such as the one in `/a/../b`,
