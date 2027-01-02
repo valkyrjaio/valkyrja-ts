@@ -18,8 +18,9 @@ export abstract class CookieFactory {
             // Both groups take part in every match
             const { name, value } = match.groups as Record<'name' | 'value', string>;
 
-            // decodeURIComponent throws for a malformed escape, and a client can send one
-            return [name, unescape(value)];
+            // decodeURIComponent throws for a malformed escape, and a client can send one. A plus sign is a space of
+            // a form, and it goes first, because an escaped plus sign stays a plus sign.
+            return [name, unescape(value.replaceAll('+', ' '))];
         });
 
         return ParamFactory.getGrouped(pairs);

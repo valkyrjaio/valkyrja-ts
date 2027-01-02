@@ -317,6 +317,8 @@ the parsed `Uri`. It takes the host and the port from the target of a `CONNECT` 
 throws `HttpMessageInvalidProtocolVersionException` for an HTTP version that does not exist,
 such as `2.1`.
 
+A cookie value reads `%20` and a bare plus sign as a space, and `%2B` as a plus sign.
+
 The query, the parsed body, and the cookies map each name to the list of its
 values, because a name can repeat. A name is a literal string, so `filter[tag]`
 is one name:
